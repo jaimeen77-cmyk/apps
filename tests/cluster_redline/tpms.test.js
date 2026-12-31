@@ -12,6 +12,16 @@ const T = require(app + '/tpms-hud'), DC = require(app + '/display-config'), { s
   assert.strictEqual(DC.tpmsLowIn('bar', 34, 'psi'), 2.3); assert.strictEqual(DC.tpmsLowIn('kpa', 34, 'psi'), 230); assert.strictEqual(DC.tpmsLowIn('psi', 220, 'kpa'), 32); }
 // units
 assert.strictEqual(T.shown(2.3, 'psi'), '33'); assert.strictEqual(T.shown(2.3, 'bar'), '2.3'); assert.strictEqual(T.shown(2.3, 'kpa'), '230');
+// (1.7.21, a cafe report: 493 psi) the car sends the pressures in its own unit: the same tyres in each show the same
+{ const { AuxInfo, SOURCES } = require(app + '/aux-info'), src = SOURCES.find((s) => s.field === 'statusTyrePressure'), B = require(app + '/briefing');
+  const read = (raw) => { const a = new AuxInfo(), v = {}; ['FL', 'FR', 'RL', 'RR'].forEach((c, i) => { v['actualValuePressureTyre' + c + 'H'] = raw[i]; }); a.sample(src, v, 1000); return a.read(1000).tyrePressure; };
+  const all = (raw, u) => { const p = read(raw); return ['FL', 'FR', 'RL', 'RR'].map((c) => p[c] === null ? null : T.shown(p[c], u)); };
+  assert.deepStrictEqual(all([340, 345, 360, 365], 'psi'), ['34', '35', '36', '37'], 'a car in psi'); assert.deepStrictEqual(all([340, 345, 360, 365], 'bar'), ['2.3', '2.4', '2.5', '2.5']);
+  assert.deepStrictEqual(all([23, 24, 25, 25], 'psi'), ['33', '35', '36', '36'], 'a car in bar'); assert.deepStrictEqual(all([23, 24, 25, 25], 'bar'), ['2.3', '2.4', '2.5', '2.5']);
+  assert.deepStrictEqual(all([2300, 2400, 2500, 2500], 'psi'), ['33', '35', '36', '36'], 'a car in kPa'); assert.deepStrictEqual(all([2300, 2400, 2500, 2500], 'kpa'), ['230', '240', '250', '250']);
+  assert.deepStrictEqual(all([50, 340, 340, 65535], 'psi'), ['5', '34', '34', null], 'a flat tyre in the unit of the others');
+  const cfg = settings({ hudTpms: 'on' }), item = B.of({ tyrePressure: read([340, 345, 360, 365]) }, cfg).items[0]; assert.deepStrictEqual([item.value, item.unit, item.tone], ['34', 'psi', 'text'], 'the briefing');
+  const a = new T.TpmsAlert(), p = read([310, 345, 360, 365]); a.tick(cfg, p, true, 0); const low = a.tick(cfg, p, true, T.HOLD_MS); assert.deepStrictEqual([low.low, T.shown(low.bar, 'psi')], [['FL'], '31'], 'the alert, its number not rounded to 0.1 bar'); }
 // read only while on
 { const has = (c) => demand(settings(Object.assign({ appEnabled: true, hudDesign: 'rl-standard', hudAuxConfig: JSON.stringify({ mode: 'off', items: [] }) }, c)), null).aux.has('tyres');
   assert(!has({}), 'off: not read'); assert(has({ hudTpms: 'on' }), 'on: read'); }
@@ -37,7 +47,7 @@ assert.strictEqual(T.shown(2.3, 'psi'), '33'); assert.strictEqual(T.shown(2.3, '
 // the worker: the alert, the badge, the warm-up badge giving way
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/tpmsNow = live && config\.appEnabled \? tpmsAlert\.tick\(config, auxNow && auxNow\.tyrePressure, driveOn, at\) : null;/.test(src));
-  assert(/DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src), '(1.6.8) in the danger alerts'); }
+  assert(/tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow, dpf: dpfNow \}/.test(src), '(1.6.8) in the danger alerts'); }
 // the settings screen (with a built stage)
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');

@@ -2,14 +2,403 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.58 (on the hour)
+
+- The user: an "On the hour" (정각 알림) row under Weather in HUD lamps, with a sound and the clock's colour, the colour on and the sound off by default.
+- Clock colour: a clock that is shown, on the HUD or the cluster (the Calm clock, Classic dial and Retro VU meters layouts and the Clock readout), is green for the hour's first minute (the VFD layout, green itself, yellow; the Classic dial's hands dark green). Nothing is added to a screen without a clock. A nixie clock is the plain bold one in that minute.
+- Sound: one of the car's sounds plays once as the hour turns, with or without a clock shown; a warning's sound comes first. Its number is chosen on the same screen or in Alert sounds, which now has 13 rows. No sound when the app starts just after the hour or the car's clock is set.
+- The hour is the Clock time setting's (Korean time in the Korean version).
+- New module `hour-chime.js`. Tested on a PC, not yet in a car. Tests cover every layout with a clock.
+- Phone app 1.50: the same settings, an "On the hour" (정각 알림) item under Weather in the HUD editor: the clock colour and the sound on or off; the sound's number is chosen in the car alone, where it is heard (the user). A screen keeps only what was chosen there; otherwise the car's own settings hold. Lead-car helper 0.15.57 carries it.
+
+## HUD Redline 1.7.57 (Ramp, drawn anew)
+
+- The user, from Figma drawings: Ramp (G80 M3/M4) lit from above, on the HUD and the cluster. The band starts slightly blue, then white, yellow and red towards the redline, with a soft light at its end; the part ahead is glass, yellow and red near the redline. The alert blocks and square figures have a light gradient; unlit blocks show the colour they will have.
+- As before: places and sizes (the parts are measured by the earlier drawing, so saved moves and sizes stay right), when the blocks light, the red flash at the shift point, electricity's colour.
+- Load, on a PC: drawing the moving parts 0.38 ms instead of 0.42, less picture data sent. The shades are kept while Ramp is drawn (1 to 2 MB) and let go a minute after it was last drawn; another design never makes them.
+- Phone app 1.49: its HUD pictures show the new Ramp, and the turn arrows, lane arrows and alert badge of 1.7.54 to 1.7.56. Lead-car helper 0.15.56 carries it.
+- Drawn on a PC, not yet seen in a car.
+
+## HUD Redline 1.7.56 (the speed camera alert, drawn anew)
+
+- The user, choosing from five drawings (Figma and Canva): the vehicle alerts' badge in relief. The speed limit sign, the camera and the traffic light are lit from above, and the way left is a row of 14 lights instead of a thin line. Speed cameras, sections, children's and elderly zones and speeding share it.
+- The letters are bolder and larger (the user): the camera's name, the distance and the speed now.
+- As before: the border and background shown or not (Vehicle alerts), what it says and when it comes, the colours for within the limit, a zone and over the limit, the place and the size.
+- Fixed: in a section the Korean title said '좌 4.2 km' (left as the side) for the way left; now '4.2 km 남음'.
+- Drawn on a PC, not yet seen in a car. The phone app (1.48) and the helper (0.15.55) are unchanged; the phone app's own HUD preview shows the earlier badge until its next version.
+
+## HUD Redline 1.7.55 (the turn arrows, drawn anew)
+
+- The user, choosing from four Figma drawings: the arrow lying on a road, in the app's three styles; Basic as the drawing without a road. 3D is a thick arrow on a road seen from the driver's seat, Glow a white arrow lit in the arrow colour on the same road, Basic a bevelled arrow alone with the roads not taken in grey.
+- Every maneuver is drawn (`nav-road.js`), no picture files: turns, U-turns, lane changes, forks, side roads, keep left / right, motorway entries and exits, roundabouts with the exit's own angle and number, and the destination as a red pin. The turn after the next one uses the same arrows without the road.
+- As before: the arrow and text colours, red near the turn, the distance steps, the place and size, and the settings. Neon now has the shapes of the other colours instead of its own pictures. The HUD, the cluster's guidance and the settings' preview share the drawing.
+- The lane guidance is unchanged. Drawn on a PC, not yet seen in a car.
+- The phone app (1.48) and the helper (0.15.55) are unchanged; the phone app's own HUD preview shows the earlier arrows until its next version.
+
+## HUD Redline 1.7.54 (the lane guidance's arrows)
+
+- The user, with a photo of the HUD: the lit and unlit arrows differed in thickness and height, the lanes were too narrow and the lines between them hard to see. Then, with a sheet of lane arrows: shorter and thicker, and a lane for straight on and a turn as one arrow that branches.
+- 3D, Basic and Glow now draw the same lane arrows, all of one height and thickness, lit or not. A lane with several directions is one stem that branches; the way to take is lit, the rest grey. The lanes are wider (40 instead of 29 at 100 %, narrower from six lanes) and the lines brighter and thicker. A board with more or wider arrows than fit makes all its arrows smaller together.
+- The turn arrow, the place and size of the lane guidance and its settings are unchanged. Drawn on a PC, not yet seen in a car.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.53 (Waze is now called Map)
+
+- The user: Waze to Map everywhere. "HUD · hide Waze" is "HUD · hide Map" (HUD · Map 가리기), and the settings' other texts and the guide follow. The setting's key (`hudHideWaze`), values and behaviour are unchanged. Older entries of the histories keep the names of their time.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.52 (the cluster's giving way, renamed)
+
+- The user: the cluster's "Give way while Waze guides" is about Map on cluster, not Waze alone. It is now "Give way to Map on cluster guidance" (Map on cluster 안내 시 양보), with its note, the mode list's short form and the turn zoom map's hint. The setting's keys, values and behaviour are unchanged.
+- "HUD · hide Waze" and the other places that name Waze are as before.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.51 (a phone's turn without its distance)
+
+- The user, with photos of Guidance now (1.7.50): over CarPlay TMAP gives `RIGHT 60 m`. Naver Map gave nothing (guiding on, information off, the list empty) until its own switch CarPlay HUD was turned on, then `intersection LEFT` with the distance blank and its unit NONE. The app took a turn only with a distance, so it left the HUD to the car.
+- A turn in a phone's event list whose distance is left out is now drawn: the arrow, its text and the lanes, no distance. A distance that cannot be read, or no direction, still is not. One blank reply after a distance keeps that distance for 2 s at most. The car's own navigation is as before.
+- The turn zoom map does not show for a turn without a distance (when to show it is not known); its page says so.
+- Guidance now says that the navigation app sends no turns, and to turn on CarPlay HUD in its settings if it has one, when CarPlay guides without turn information (Atlan too, the user's photo).
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.50 (the turn zoom map: Map on the cluster)
+
+- The user: Hidden is simply off, On follows the cluster (Stock shows the map; a layout shows it as its giving way is set). `zoomMapCluster` was only for modes whose cluster is Stock, and its row was only listed then; now the row is always there and Hidden also stops the cluster's giving way to a phone's guidance, so the layout stays. The car's own navigation is still given way to, and a BC page set to step aside still does.
+- The user, from the car over CarPlay: first calibration values for Atlan, KakaoNavi, TMAP and Naver Map in each box size.
+- The user: KakaoMap, Atlan and Naver Map show no guidance on the HUD over CarPlay; TMAP does. Not seen in the car; from the code, two ways this app left out guidance the car may have. A phone counted as guiding only by `projectedGuidanceActive`; an app that sets only `projectedGuidanceMetadataAvailable` now counts too while the car names that phone as its guide (not a route that was active and ended). And when the car names no guide (NONE, OTHER) while its own navigation is idle and one phone alone says it guides, that phone is the guide. The car's own route, and two phones at once, are left as before.
+- Guidance display → Guidance now also shows each phone's two flags (guiding, information), and the first event of the route's list when it cannot be drawn (kind, direction, distance; no street name), so a photo tells what the car got.
+- "Cluster now" → Yield says so when that is why the cluster does not give way.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.49 (the turn zoom map: less work)
+
+- The user: the music cut out over wireless Android Auto while calibrating with the turn zoom map on. The cause is not known yet (nothing measured in the car); this lowers the head unit's work only, not what the phone sends over Wi-Fi.
+- `zoomMapRate` (Map movement: Smooth 30, the default the user chose, or Light 15): the box's layer asks cluster-render for `others_fps` 15 while it shows, so the map is written, and its pictures made, at most 15 times a second. Every other app's video is held too, the cluster's map included. A renderer older than 0.8.0 ignores it.
+- The calibration hosts the map anew only once its values have rested for half a second.
+- `pictures.sock` is no longer kept open all the time: Maps on cluster copies each picture for whoever is connected. While the map is hosted it is asked every 5 s whether there is still a map (30 s with no turn near); it stays open only to draw a copy (the cluster's map kept), on the options page, or while there is no map. A map that goes away while hosted now takes its box with it.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.48 (the turn zoom map: values found in the car)
+
+- The user, from the car over Android Auto: first calibration values for Atlan, KakaoNavi and TMAP in each box size, 100 % in Large and more the smaller the box (Atlan 150 / 130 / 100 %, up-down +30 / +60 / +85; KakaoNavi 150 / 120 / 100 %, 0; TMAP 130 / 120 / 100 %, 0 / 0 / +20).
+- The calibration is kept for each box size (`zoomMapCal` keys `A.atlan.small`), chosen on its page too. One kept by 1.7.46 / 1.7.47 for all sizes holds until set again, but not for apps that have found first values now.
+- The user: Naver Map's box is the same as the others'. It was shown whole, a flat band in the box. Over Android Auto its first zoom is the widest (60 %, up-down +80, a guess), as it sends an arrow and no map.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
+## HUD Redline 1.7.47 (the turn zoom map's three sizes)
+
+- The user: 1.7.46's Small box (168 x 162) is now **Normal**, still the default; **Small** is 20 % smaller (134 x 130) and **Large** 20 % larger (202 x 194). 1.7.46's Large (328 x 228) is gone: saved as Large, it takes the new Large. Each size shows the same part of the map, so the calibration holds for all.
+- The setting's values are `mini` / `small` / `big`, `small` the normal one, so what 1.7.46 saved keeps its size.
+- Phone app 1.48 has the three sizes; lead-car helper 0.15.55 carries it. Not tried in a car.
+
+## HUD Redline 1.7.46 (the turn zoom map)
+
+- The user: the phone navigation's cluster map cut out and enlarged on the HUD before a turn, like [idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus), but in this app (none of its code used). **Turn zoom map** in the NAV tab, **off at first** (`zoom-map.js`). It needs **Maps on cluster** 0.11.4+ from the Store (its background tool waze-on-cluster 0.21+) with Show on set to Cluster, and a phone navigation guiding (Android Auto or CarPlay).
+- Shows from 300 m or 500 m before a turn, stays when the next turn is already that near, grows by up to 20 % by 100 m (can be off). Two box sizes; moved in Position / size, not resized. It lies under the layout, the arrow and the alerts. With no map there is no box and the arrow is as before. The page says how it stands and why nothing shows.
+- **Calibration**: zoom, left / right, up / down and the height of the cross as numbers, kept for each connection and each navigation app (Atlan, KakaoNavi, TMAP, Naver Map, other). The car goes on the cross, in the middle of the box at first, and stays there while the map grows. The first values are a guess. Naver Map is shown whole.
+- The user: a drive mode or BC page set up by itself follows *All modes common* for this feature's settings (and on / off until switched there itself); its place is each screen's own. A screen taken over from the phone app for one mode or page keeps what was made there (`bc-features.js` `FOLLOW`). The other features stay wholly apart (1.7.26).
+- Where the drive mode's cluster is left to the map, that map can be hidden or stay there (only then is the picture copied here, up to 8 times a second; otherwise cluster-render places the map itself).
+- **Stock · Waze map** is now called **Stock · Map on cluster**.
+- The NAV tab's rows are a little lower, so that six fit above the notes.
+- Phone app 1.47: the turn zoom map among the features and in the Decorate tab's picture. Lead-car helper 0.15.54 carries it.
+- **Not tried in a car**: what map each navigation app sends to the cluster is not known. Tests: `zoom-map`, `worker-navigation`.
+
+## HUD Redline 1.7.45 (the electric bar from the battery's own power)
+
+- The user: learn how [ghidorsi/bmw-330e-themes](https://github.com/ghidorsi/bmw-330e-themes) (MIT) handles electric driving and use it. The blue bar came from the cluster's eDRIVE needle alone, whose scale is not known and which went away under power for a driver of the cafe (1.7.18). It now shows the **motor's kW**: the high-voltage battery's voltage x current from its unit, read only (`hv-power.js`, written anew; the identifiers and scales are theirs and the upstream Redline app's). That project saw it answer in a 2022 330e.
+- What the battery gives besides the motor (air conditioning, heater, 12 V side) is learned standing and taken off driving, at most half of the reading. Standing, the bar is empty, not the air conditioning's.
+- Full is 80 kW, or more once the car held more; charging is full at 40 kW and shows from 0.7 kW. The needle still fills the bar while the battery unit does not answer.
+- Asked about three times a second and only while driven with the engine off; mostly one short question, the voltage being kept 8 s. Not while Comfort moves a seat. A car without such a battery is asked rarely (a 48 V one never counts).
+- The high-voltage battery's charge stays 10 minutes without an answer, not 3.
+- **Electric power check** also shows the battery's kW, V and A and the motor's part.
+- Not tried in a car. Helper and phone app unchanged. Tests: `edrive`, `electric-check`, `worker-navigation`.
+
+## HUD Redline 1.7.44 (several parts sized together in the phone app)
+
+- The user: with several parts chosen in the phone app, their size could not be changed. It was made for one at a time.
+- Phone app 1.46 (`web/engine.js` `groupScale`): the size slider also with several chosen, upright and on its side. All by the same factor about their middle, as the car's arrange screen does it. Where the HUD has no room for wider gaps they stay, and what would reach past the edge is moved inwards. One drag is one undo.
+- The number shown is the largest one's size; none goes under 50 % or over the HUD's largest. Width or height alone: one part at a time, as before.
+- Lead-car helper 0.15.53 carries it. The car app is otherwise unchanged. Not tried on a real phone. Test: `phone-sizes`.
+
+## HUD Redline 1.7.43 (Android app download at the top, Evening mode in HUD lamps)
+
+- The user: a menu at the top for downloading the Android app, its own screen with the APK and the linking with the car. **Android app download** is at the top of Basic settings: on the left a QR of the APK on GitHub (over the phone's own internet), on the right the Phone link page's QR and six digits, with a button that switches Phone link on when it is off. Opening the screen changes no setting; the pairing page closes with it. Phone link in HUD lamps stays.
+- **First setup helper** moved from the last row of Basic settings to the first (the user), above it.
+- **Evening mode** moved from Basic settings into HUD lamps (the user). What was chosen is kept.
+- The Korean name of **Export settings** (Favorites, bottom) is now 폰으로 보내기 (the user). The helper's page says so too.
+- Lead-car helper 0.15.52 (that page's words only). The phone app is unchanged. Not tried in a car. Test: `phone-app-menu`.
+- 기본설정 맨 위로 **처음 설정 도우미**를 옮기고, 그 아래에 **안드로이드 앱 다운로드**가 생겼습니다. 왼쪽 QR로 APK를 받고 오른쪽 QR이나 숫자로 차와 연동합니다. **저녁 모드**는 HUD 표시등 안으로, 즐겨찾기의 **설정 내보내기**는 **폰으로 보내기**로 바뀌었습니다.
+
+## HUD Redline 1.7.42 (Japanese song titles, bolder camera letters)
+
+- The user: a Japanese song title came out as `??` on the HUD, and signs came out broken too. The fonts in the package had no kana, no accented letters and few signs, and the Latin ones an empty box for the arrows.
+- Now drawn: Japanese (kana and the 6,355 kanji of JIS X 0208), accented Latin, Greek, Cyrillic and signs such as ☆ ♪ ♥ □ ①, mixed with Korean and English in one title. An emoji, which the fonts still lack, is left out instead of a `?`. Simplified Chinese beyond the shared characters is still `?`.
+- How: `more-glyphs.pack` (Noto Sans CJK Bold, 1.7 MB, `tools/more-glyphs/build.py`), read a page at a time and only for a text with such a letter (`more-glyphs.js`); other texts are drawn as before. The settings screen, drawn by the GPU renderer, does not use it.
+- Japanese lyrics, left out until now for want of letters, can show too.
+- The user: the enforcement camera's letters bolder. The badge's Hangul is in the true bold face, all its letters are thicker and its title is white. Its size and place are the same.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `more-glyphs`.
+- 일본어 노래 제목과 특수 기호가 `??`나 빈 네모로 나오던 것을 고쳤습니다(일본어 가사도 나옵니다). 그림 이모지는 `?` 대신 빼고 보여 줍니다. 단속 카메라 알림의 글자를 더 진하게 했습니다.
+
+## HUD Redline 1.7.39 (warnings and greetings hide other apps on the HUD)
+
+- The user: a danger alert, a vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps on the HUD too; the greeting and the goodbye also hide the cluster.
+- While one of them shows, other apps' HUD pictures drawn through `cluster-render` (Waze on Map, the original Redline) are hidden, and come back after it. Our own layout and features stay as they were. A cut-in or pedestrian warning on the lane picture counts too; the engine warm-up badge alone does not.
+- How: a layer of a few black pixels, `exclusive`, above the others and below all of ours (`others-off.js`); the HUD face, a content layer, is lifted above it meanwhile (`controller.js` `lift`).
+- The cluster's greeting already hid the layers below it; its layer is now higher (z 900, was 120), so apps drawn above 120 go too.
+- The car's own displays (speed, limit, ACC) stay, and so does an app that draws in the `alert` class or higher than ours. Not in a drive mode on the stock display, nor in the settings' preview. No setting.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `others-off`.
+- 위험 알림, 차량 알림, 문 열림, 주차 레이더, 환영 인사, 작별 인사가 나오는 동안 HUD의 다른 앱 그림(Waze 등)을 가립니다. 환영·작별 인사는 계기판의 다른 앱 그림도 더 확실히 가립니다. 순정 표시는 그대로입니다.
+
 ## Seats Easy Access 0.20.0 (cars where Comfort never sees the ignition)
 
 - The G30 530i (ID6.5) of 0.19.2 / 0.19.3: Comfort said off all along, while the head unit's power state read `FULL_ON_USER_ON` with the ignition on and `ENTERTAINMENT_MODE_USER_..` once switched off. On such a car the power state now stands in for Comfort's `carOn`: the exit position at the switch-off, the memory on the door shut or 8 s after the ignition on.
 - Only there: a car where Comfort said on even once keeps going by Comfort alone (kept in `drivers.json`, `ignition`), and goes back to it for good if Comfort says on later.
 - Safety: it starts after one drive, once Comfort's "parked" was seen going from true to false with the power state on for 30 s, so Comfort does know there when the car rolls. The display or the sound switched off (`FULL_ON_USER_OFF`), a drop under 2 s and names that tell nothing do not count as off.
 - Until that drive the screen says *On · works after one drive*. Long power state names no longer run over their label.
-- Not tried in a car. An auto start-stop stop left the power state as it was on the user's car; not checked on the G30. Tests: `seats-ignition` (new).
+- Not tried in a car. An auto start-stop stop leaves the power state as it was: on the user's car (2026-12-12), and on such a car (the user's three photos of 2026-12-28: `FULL_ON_USER_ON` with the ignition on and with the engine stopped by it, `ENTERTAINMENT_MODE_USER_..` switched off). Tests: `seats-ignition` (new).
 - 시트 0.20.0: Comfort가 시동을 켜도 계속 '꺼짐'으로 알려 주는 차에서는 iDrive의 전원 값으로 시동을 판단합니다. 한 번 주행한 뒤부터 작동합니다. Comfort가 시동을 알려 주는 차는 전과 같습니다. 긴 전원 값이 글자와 겹치던 것도 고쳤습니다.
+
+## MSA value check 0.1.0 (a new app: can auto start-stop be switched off from an app?)
+
+- The user: a separate app that only reads the auto start-stop (MSA) values. Korean, iDrive 7. It has no setter and no method in its package, so it sends nothing to the car.
+- It shows whether the car offers MSA (`statusMSAAvailability`), the button's state, the setting, ECO PRO's forced MSA, and the last seven changes in order, all in one photo.
+- From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
+- Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
+
+## HUD Redline 1.7.41 (the phone app links as soon as Android Auto does)
+
+- The user: Android Auto connected, the phone app not linked, so no lyrics; it linked after some trying about. The app went by the Wi-Fi's own news, gave up after 6 tries (no Wi-Fi of the car's) or about 6 minutes, and looked through all of a Wi-Fi's addresses only while it was open. Which of these it was on that phone is not known.
+- Phone app 1.45 (`Auto.java`): Android Auto's own word whether it is connected (the state androidx.car.app's CarConnection reads). Once connected the car is looked for at once, at all addresses, with the phone kept awake up to 10 minutes, and not given up; then a round every 45 s instead of 3 minutes, so the car's wish for lyrics is known soon.
+- A button in the connection tab lets the user take the app out of the phone's battery saving, which may hold it back while the screen is off.
+- The user's later photo (the lyrics screen opened, then it linked): that screen only shows the state and starts nothing; four songs were already waiting there.
+- Lead-car helper 0.15.51 carries it. The car app is otherwise 1.7.40. Not tried in a car or on a real phone. Test: the phone app's `AutoTest`.
+
+## HUD Redline 1.7.40 (the RPM gauge in 30 rpm steps by default)
+
+- The user: "each 30 rpm of change, at 20 frames a second, as the default". **RPM gauge steps** (Hidden settings) is 30 by default, was 60 since 1.5.99; **RPM gauge frames** stays 20. A value chosen there before is kept.
+- The 20 frames a second now start one chosen step away from the car's rpm (30 by default), was 60 whatever the step; never under 30, so the 10 rpm step does not hold an idling engine at 20 frames.
+- Cost, simulated: a steady climb of 200 rpm a second repaints the gauge 6.6 times a second, was 3.3. An idle wandering by 25 rpm either way repaints it about 80 times a minute, was 2. The 60 rpm step in Hidden settings still holds it.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `rpm-frame-rate`, `rpm-ease`.
+
+## HUD Redline 1.7.38 (lyrics over the phone app, no hotspot needed)
+
+- The user: Android Auto connected, the hotspot off, and the lyrics screen says the internet is not connected. The lyrics only used the Store's uplink, the car on the phone's hotspot.
+- With the phone app linked, the lyrics' site is now asked over the phone's own internet (`lyrics-net.js` `PhoneWay`; helper 0.15.50 `lyrics-way.js`, `POST /msg/lyrics`; phone app 1.44 `Lyrics.java`). The phone is told in its own round that the car wants it, then waits at the car for requests; it asks lrclib.net's search only and sends back what the app reads. The hotspot goes first when it is there; the phone when that does not get through, for ten minutes.
+- The lyrics screen says which way is used, and names the phone app when there is none.
+- `bundle.js`: FineVu's camera data left out of the phone app, as the public list's is.
+- Not tried in a car or on a real phone. Tests: `lyrics-phone`, the phone app's `LyricsTest`.
+
+## HUD Redline 1.7.35 (1.7.34 taken back, a note that BC mode is set apart)
+
+- The user: take 1.7.34 back, and say where the features are set that BC mode has to be set separately. The names of the screens that differ and the button that set them the same are gone from the **Traffic light** screen; the settings work as in 1.7.33.
+- The note is on the lists (Navigation display settings, HUD lamps, Alerts) and on each feature's own screen: BC mode and the drive modes set apart are set in **HUD display setting** (`settings-ui.js` `apartNote`).
+- The helper and the phone app are unchanged. Not tried in a car. Test: `apart-note`.
+
+## HUD Redline 1.7.34 (the traffic light switched off, yet still showing)
+
+- A report: the traffic light is off on its screen, yet it goes on showing. That screen sets the common screen only; a drive mode or BC page set up by itself keeps its own setting (since 1.7.26 wholly), and nothing said so there. Reproduced with a mode of its own; that it is this in the reporter's car is concluded from the photo (the camera's lights were still counted while off), not measured.
+- The **Traffic light** screen names the screens that show now and have it otherwise, with one button that sets them the same (`settings-deco.js` `apartScreens`, `drawApart`). Only that setting changes there. A favorite is named only: it stays as registered.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `light-apart`.
+
+## HUD Redline 1.7.33 (FineVu's speed camera data in the app)
+
+- The user: FineVu (파인뷰) approved the use of its speed camera data by mail (free of charge, not commercial, the source named); put it in the app.
+- `fine-cams-data.js`, from the `speedcam.bin` of 2026-12-01 by `tools/speed-cams/fill.js`: only the 17,024 of 39,651 cameras that the app's list uses (11,599 added, the way of 2,756 filled in). The file itself is not in the repository.
+- `speed-cams.js` merges it as it does the driver's own file, which takes its place when there is one. A newer public CSV is applied first, as before.
+- The source is named on the **Speed cameras** screen, in the data file, NOTICE, the READMEs and the guides.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `my-cams`.
+
+## HUD Redline 1.7.32 (the public speed camera list's CSV uploaded, an iPhone's QR upload)
+
+- The user: the public list's file, uploaded whenever it is updated; one button, the kind found out by itself; by the phone app, or straight from the car's QR code, an iPhone too.
+- Lead-car helper 0.15.49 (`cams.js`): the CSV of 전국무인교통단속카메라표준데이터 (cp949 or UTF-8, alone or in a zip), the whole country's only, kept apart as `pub-cams.bin`. Read some rows at a time. Uploads up to 16 MB.
+- `speed-cams.js` `Update`: the app's list brought up to it. A camera still there (30 m, also by the place the public list has for the 510 moved ones) keeps its place and way and takes the new limit; one gone goes, a new one comes without a way. Section starts and ends stay. Older than the app's list: not used. The driver's own file fills up the result.
+- `tools/speed-cams/build.py` takes the CSV before `places.py` too and writes the moved ones' public places; the list itself is the same.
+- The car's file screen shows each kind; Delete goes back to the app's list. The QR page reads the file before it sends it and has words for an iPhone. Phone app 1.43 the same.
+- Not tried in a car or on a real phone. Tests: `my-cams`, the phone app's `ScreenTest`.
+
+## HUD Redline 1.7.31 (the registered car found again at another address)
+
+- The user: Android Auto is connected, but the phone app says *not connected*; *Find the car* does find it. The app only asked the address kept at registering, while the car answered at another one (concluded from the screenshot and the code, not measured in the car).
+- When the kept address does not answer, the app looks for the car in the network the phone is in: in the background only the one that gives out the Wi-Fi, and the neighbours on the phone's own hotspot; the whole Wi-Fi only while the app is open. Every 20 s, at most 18 times in one network. The new address is kept only when that car opens and answers what is sealed with the registered key (`Moved.java`, `Pair.ours`).
+- *Find the car* on a registered car links it without the digits. After registering or finding, the battery and the weather go at once. The texts say that it is HUD Redline's own screen that must be open, not Android Auto's.
+- HUD message app **1.42**, lead-car helper 0.15.48; the car app's own code is unchanged. Not tried in a car or on a real phone. Test: `MovedTest`.
+
+## HUD Redline 1.7.30 (the BC pages matched with one button, the sounds beside the alerts)
+
+- The user: the first page found in the car and *Start: the first page* pressed, nothing happens; the BC screen should be put to it. That button only chose where the next start of the app begins counting. New beside it: **The car shows page 1: match** puts the count to the first page and shows its screen at once, and says so for four seconds, also when it was there already. The setting is named **App start: page 1 / last page**. On the HUD's and the cluster's first screen.
+- The user: the warning sounds' settings are gone. They were where they have been, the last row of *HUD lamps*, not among the alerts: **Alert sounds** is in *Basic → Alerts* too now.
+- The user: the alerts need the window that chooses the sound. The chooser of the *Alert sounds* screen (off / on, `<` number `>`, Listen) is in each alert's own window: cut-in, pedestrian / cyclist (these had off / on only), tyre pressure, ice and cold tyres, rest, battery low, door open. The same settings as that screen. The engine warm-up, the DPF and the vehicle alerts (speeding, school zone, camera) have no sound in the app.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `bc-sync`, `alert-sounds`.
+
+## HUD Redline 1.7.29 (the bar and the circle alert as one on the phone)
+
+- The user: no whole layout to choose on *Jam top alert bar* and *Jam circle alert*. On the phone these two designs never had it (a Redline layout's first part is its whole, theirs is the RPM gauge). **Whole layout** is first in the list now: dragged, moved by the arrows, sized (width and height too) and put back as one, exactly the places and sizes the car's own button gives; the readouts' empty places go along. In *several* it takes all of the layout's parts in or out. The car's button was there and works; its code is unchanged.
+- HUD message app **1.41**, lead-car helper 0.15.47. Not tried on a real phone. Test: `phone-whole`.
+
+## HUD Redline 1.7.28 (the parking radar that did not show)
+
+- A cafe report (G30 LCI, iDrive 7, 1.7.25): in R everything goes and the parking radar does not come, nor in Position / size; it did some weeks ago. Two states of the code give exactly this: the radar's picture refused once by the renderer (its pixel memory full, too many layers), as each overlay kept the refused layer and never asked again, and a leftover `hudPdcHidden`. Which one it was in that car is not known.
+- A refused or lost HUD overlay is made again under its ref with its whole picture while it should show: after 2, 5 and 10 s, then every 30 s (`overlay-hold.js` `tick`, `cluster_render_client.js` `renew`). For every HUD feature drawn through it, not only the radar.
+- What is under the radar is hidden, and messages wait, only while the radar can be shown (`pdc-overlay.js` `usable`). With the renderer's memory full for good the radar still does not come, but the rest stays.
+- Parking radar **On** clears a leftover Hidden. The problem report's `pdc` says whether the picture was refused, why, and how often it was asked again.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `layer-retry`.
+
+## HUD Redline 1.7.27 (the gear as a readout, nixie digits on Readouts only)
+
+- The user: the gear with its number among the auxiliary items ("D4 S1 M1"). **Gear position** is one, for the HUD and the cluster, as text or in the gauges' place (it has no bar). It says what the layouts' own gear says, `--` when not known, and the gear is asked of the car while only this readout shows it. As the clock, it is not on Hexagon and Classic dial with their upright gauges.
+- The user, from mock-ups: **Nixie digits** also on the **Readouts only** layout, where it had no figure to change: the values, with their decimals, degrees and per cent. The names keep their colour (the user's choice), and a cold blue or hot red value its plain bold figures.
+- HUD message app **1.40**, lead-car helper 0.15.46: both on the phone too. Not tried in a car or on a real phone. Test: `gear-readout`.
+
+## HUD Redline 1.7.26 (every screen keeps its own settings)
+
+- The user: lane lines switched on in the third saved screen came on in the first too. That was the choice of 1.7.3 (feature settings the same in all saved screens); now what is saved stays in its own screen. A new screen still starts with the feature settings changed last. Screens already changed together stay as they are.
+- In the car too: a HUD drive mode set up by itself is wholly apart. Since 1.7.9 it kept only what was changed there and followed the common screen for the rest; now all of its screen is kept, and only the modes never set up follow *All modes common*. Modes set up before are kept as they show the first time the app is opened (`settings-deco.js` `modesApart`). BC pages were apart already.
+- HUD message app **1.39**, lead-car helper 0.15.45. Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.25 (eight saved screens)
+
+- The user: eight screens on the phone instead of six, and as many in the car's *From phone* list. Up to six are shown as before, in three columns; seven and eight in four, with a smaller picture and the date and the HUD size on lines of their own.
+- HUD message app **1.38**, lead-car helper 0.15.44; all three hold the limit, so an older helper or car app shows the first six. Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.24 (a saved screen copied in the phone app)
+
+- The user: copy a screen into a new one, under *New screen* in the phone app's list. A row there asks which saved screen (its picture, name and layout; with only one it is taken at once) and opens the same screen under a free name. It is kept once saved; the first one stays as it is. The button inside a screen stays.
+- HUD message app **1.37**, lead-car helper 0.15.43. The car app's own code is unchanged. Not tried on a real phone.
+
+## HUD Redline 1.7.23 (the phone's battery did not show)
+
+- The user: the phone's battery is chosen as a readout, but no charge comes. Found in the code: the phone app's switch *배터리가 적을 때 알림* (the news at 15 %) also stopped the charge itself. Now the charge always goes to the car, and the switch is only for the news. Whether this was the cause on the user's phone is not known.
+- The phone app tells the charge as soon as it or the charging changes, not only every 3 minutes, and an alarm wakes a sleeping phone for the next round while it is with the car.
+- The helper keeps the last charge and gives it to an app that connects later (the app started again); its age counts from when the phone told it.
+- The phone app's 알림 tab shows the charge the car got last, with its time, and has *배터리 지금 보내기* (send now). The car's readout picker says when nothing has come from the phone.
+- HUD message app **1.36**, lead-car helper 0.15.42. Not tried in a car or on a real phone. Tests: `phone-link`, `phone-readout`, `LinkTest`.
+
+## HUD Redline 1.7.22 (what is being set stays on the HUD with nothing selected)
+
+- The user: the whole layout made smaller in the car is large again once it is not selected any more. The size was kept; the HUD showed something else. A selected part's preview shows what is being set; with none selected the HUD went by the drive mode: its differences from the common screen, its whole screen, its favourite, or the BC page's features.
+- The code of 1.6.99 and 1.7.4 meant to prevent it for the features, but the background app never read `bcEditBefore` (not one of its setting keys), so it never worked in the car. It is read now, and `mode-fav.js` `Editing` does the same for whole screens and favourites.
+- The user: moved and resized it changes in the arrange screen, the real place does not. HUD arrangement in Basic settings always set the common screen; with a drive mode's own screen (or a BC page with its own features) on the HUD it sets that one up now, and a mode set to a favourite is said on both screens.
+- HUD message app **1.35** (lead-car helper 0.15.41), the user: a saved screen held down in the list asks whether to delete it. Letting go presses nothing, and scrolling the list does not ask.
+- Only while the settings screen is really shown; a mode on the stock display stays on it. New test `edit-shown`, on the background app's own lines.
+- Not tried in a car.
+
+## HUD Redline 1.7.21 (tyre pressures of a car set to psi or kPa)
+
+- A cafe report with a photo: the greeting's tyre pressure read 493 psi. The car sends the tyre pressures in the unit set in the car (0.1 a step); the app always took them for bar, so 34.0 psi became 34 bar = 493 psi. The unit is now told from the values (bar, psi and kPa pressures of a road car do not overlap), as the original Redline and Car Vitals do. This covers the greeting's briefing, the tyre pressure alert (which could not come on in such a car) and the Tyres & trip layout.
+- The alert's number is no longer rounded to 0.1 bar first, which could be 1 psi off in a car set to psi.
+- Not tried in a car yet.
+
+## HUD Redline 1.7.20 (no From phone in Favorites)
+
+- The user, from a mock-up: From phone is not needed on every favourite's row. Taken out; Register, Load and Check settings are wider. A phone screen goes into a favourite by taking it over in HUD display setting and registering it.
+- The turn after the next one in the Glow style: its arrow is a little smaller, the box cut off its foot.
+- HUD message app **1.34** (lead-car helper 0.15.40): its Decorate tab no longer names Favorites as a place with the button.
+- Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.19 (the sizes in sight in the phone app, the next turn's arrow in the chosen style)
+
+- The user: the size is gone in the phone app. A part chosen in the list under 배치 stays under the finger, so its size, above the list, was scrolled away behind the picture. The size row (whole / width / height and the slider) is now under the picture and its buttons, always in sight; on a low screen in one line. HUD message app **1.33** (lead-car helper 0.15.39).
+- The car's Position / size screens were checked: whole / width / height are there for every part but the whole layout, the AR street name and messages, as in the phone app.
+- The user: the turn after the next one should follow Drawn / 3D / Glow. Drawn and 3D did; with Glow its arrow was the 3D one and now glows (car and phone app).
+- Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.18 (the electric bar's empty moment kept, the music line only for a new song)
+
+- A plug-in hybrid driver of the cafe: the electric bar filled to its end in 4th gear and was gone in 5th at 60 km/h with the pedal pressed. What the car sent then is not known, so **Electric power check** keeps it now: the values before the drive value was none (15, over 100), that pair and the speed (**Value gone**, one on the move before a parked one), and the last few (**Last values**).
+- Two faults in the bar whatever the cause: a value over 100 emptied it, now it is full; once the car sends per cent, 15 is 15 % and not nothing. The scale (full at 10 or the largest seen) stays until the car's values are known, so the bar may still empty.
+- The same driver: with the radio on, a song of the USB came up now and then. With **New song, 3 s** any moment the line was covered (the ACC display, an alert, a message) made the same song a new one. It is remembered now, for each source. A paused song goes from the line in both ways of showing it, once its source was seen playing; one that never says it plays is shown as before. The Music layout and the cluster are unchanged.
+- Not tried in a car. Helper and phone app unchanged. Tests: `edrive`, `electric-check`, `music-layout`.
+
+## HUD Redline 1.7.17 (the preferred lane)
+
+- A CarPlay driver of the cafe: when two lanes turn right, CarPlay and the car's own HUD mark the better one, HUD Redline showed both alike. The user, from mock-ups: a tile in the arrow's colour behind that lane.
+- The car sends it with the lanes (`recommendedCarPositionLaneIndex`), unread until now. It is marked only when more than one lane fits the route and the index names one of them; otherwise the lanes look as before. The Navigation Focus layout marks it too.
+- The car's own navigation says it another way (the user's logs of 2026-12-24 and 26: no index, only the preferred lane highlighted, the others that fit just with their directions). Those others were grey; now every lane that fits is lit and the preferred one has the tile, as with CarPlay.
+- Android Auto sends no lanes. Not tried in a car: whether the index is always the lane CarPlay prefers is to be checked. Helper and phone app unchanged. Tests: `lane-guidance`, `lane-render`.
+
+## HUD Redline 1.7.16 (the diesel's particulate filter)
+
+- A diesel driver of the cafe asked for the DPF. The user, from mock-ups: a danger alert while it is being regenerated (**DPF regeneration**, `hudDpf`, off by default; `hudDpfShow`: while it lasts, or 10 s at the start) with the soot and **Keep the engine on**, and 10 s in green when it is done. It shares the danger alerts' place and turns.
+- Two readouts: **DPF soot** (g) and **Since DPF regeneration** (km). The alert's settings screen shows what the engine unit says now: regenerating, soot, ash, pressure across the filter, distance since the last one.
+- Only on a diesel car (`D.isDiesel()`): the engine unit is asked once for its SGBD index (22 F150), kept in `diesel.json` whatever the answer; the vehicle type Diesel counts too. On another car nothing of it is offered or shown; a stored or shared choice is kept.
+- `dpf.js` only reads (UDS 22, `kit/readonly-diag`), and only while the alert, a readout or the settings screen wants it. The identifiers and scales are those documented by the public hr_diesel app (Hubert-Rybak/bmw-apps, checked there on one G05 xDrive40d). The regeneration bit counts alone once this car has shown it both 0 and 1, before that with the exhaust heat. Done: the distance since the last regeneration starts from 0. Fault codes are not read.
+- HUD message app **1.32** (lead-car helper 0.15.38): the car tells that it is a diesel, the phone remembers it like the HUD's size and offers the same alert and readouts.
+- Not tried on a diesel car or a real phone. Test: `dpf`.
+
+## HUD Redline 1.7.15 (the Pedal gauge as large as the Fuel economy gauge)
+
+- The user: the two have the same shape but not the same size. The Pedal gauge was drawn about 26 % larger, since a layout is sized by its height and it has no average line above its bar. It now has the Fuel economy gauge's size and place, also when moved or sized, in the car and in the HUD message app **1.31** (lead-car helper 0.15.37).
+- Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.14 (a drive mode on the stock display shows the car's own HUD alone)
+
+- A cafe user, passed on: Eco is on the stock display, yet the turn signals show on the HUD. That was meant so since 1.3.4 (every feature lay over the stock HUD too). The user chose: on the stock display everything is hidden.
+- In a drive mode of the HUD set to **Stock display** (or a favorite registered as such) nothing of the app shows on the HUD: guidance, vehicle and danger alerts, turn signals, blind spot, lane lines (also with that mode among their own drive modes), headway, traffic light, weather, music, parking radar, door, 0-100, messages and calls, the greeting. A message waits meanwhile and the roller is left alone. Sounds, the cluster, BC pages and the settings' preview are as before. The mode's menu says so (`stockHud`, `stockOnly` in `worker.js`).
+- An install with every drive mode on the stock display (a new one before the setup) shows no features until a mode is set to another choice.
+- The first setup helper's **Stock display** means the same (the user: stock display means stock): every drive mode on the stock display, no question on alerts, the features' settings untouched. It added guidance and alerts before. With **Only in Sport** the other modes show no guidance or alerts, said there.
+- The drive mode is read also where only the features depend on it. For the features alone over the car's own HUD: a mode on the Redline app with **No layout** (1.7.13). Helper and phone app unchanged. Not tried in a car. Test: `stock-only`.
+
+## HUD Redline 1.7.13 (no HUD layout, only the features)
+
+- The user: some want no HUD layout, only the features. **No layout** (선택 안 함, `rl-none`) is the last of the HUD's layouts in the car (common screen, drive modes, BC pages) and the first design in the HUD message app **1.30** (lead-car helper 0.15.36). The car's list has five columns now. It draws nothing of its own: the car's HUD stays as it is and the features that are on show over it. No M mark, nixie digits or auxiliary information with it. The status line says so.
+- Each layout keeps its places as before, so choosing one again brings them back. Not on the cluster. Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.12 (the phone's 배치: display turned, several parts, width and height)
+
+- The user, for the phone app's 꾸미기 → 배치 (Arrangement), from mock-ups. HUD message app **1.29** (lead-car helper 0.15.35).
+- With the phone's auto-rotate off, **가로모드 전환** under the tabs lays the display on its side; **세로모드 전환** in the row under the picture, or the back key, brings it back. Afterwards the phone turns the display by its own setting again. Not on tablets.
+- **여러 개 선택**, or a long press on a part: taps in the picture or the list take parts in or out, dragging one or the arrows moves all with the distances kept, held where the first one meets its edge; one step to undo. A whole and its part are never both chosen, they move together anyway. Sizes stay one by one.
+- The size as in the car: the whole, or the width or the height alone (70 to 145 %, at most 30 % apart).
+- KakaoTalk, texts and calls have one place, so they are one button there (카톡·문자·전화); their switches stay apart under 표시 항목.
+- The alert badges' border and background are chosen for the danger alerts (with the engine warm-up) and for the vehicle alerts (과속·카메라) each, under their own settings in the phone app and in the car (`hudDangerBox`, `hudCarAlertBox`; until chosen as `hudBadgeBox`, the switch for all before, said). That switch is gone from both; the weather's box goes with its own style (box / text only).
+- With the layout Music, 표시 항목 (Shown items) has its lyrics on or off and the look as in the car (four with lyrics, two without), what shows for a song without lyrics, and the cover colour; the picture shows it. Before, only the car had these.
+- Not tried on a real phone or in a car.
+
+## HUD Redline 1.7.11 (the danger alerts in one place, the features by kind)
+
+- The user: join the HUD's alerts to take less of the screen. The engine warm-up is one of the danger alerts, in their place (its own place, `hudWarmOffset*`, is not used any more). Speed cameras, zones and speeding (now **과속·카메라** in Korean) and the door-open warning keep their own.
+- Two at once are two lines of one badge, from three on two at a time in turn every 2 s (the user chose it from mock-ups); the ice warning and the cold tyres count as two. A cut-in, pedestrian or cyclist cuts the turn short at once, alone; then the same turn goes on and the others' 10 s are kept (`choose`, `hold` in `danger-hud.js`).
+- What is under a danger alert is hidden, as with the vehicle alerts: a new setting `hudDangerHides`, on by default, since the old one's default (off) could not be told from a choice. Over a vehicle alert it moves beside it (`beside`), sideways rather than over the speed; with no room it waits.
+- Its first place is 8 px higher, clear of the speed; one moved or resized stays. Codes shared before keep the old one.
+- HUD arrangement lists the features by kind: Navigation, Danger alerts, Drive assist, Others. The kinds' names are red with a bar, a feature on has a green line, one off is dim (the user could not tell names from buttons).
+- The M mark in the layout's row also while it is off, switched on and off there (the user missed it: it came only once shown in HUD design).
+- The Position / size preview also shows, faintly, what a feature shows only at times (the user: "Go" with the traffic light, the same for the headway and the lanes, and find the others; `faint.js`): "Go" under the light; "Moving off" and the two red bars of the headway; a cut-in, "Moving off", our turn signal and a car on the left in the lane picture; "Slow down" of the vehicle alerts; "NEW BEST" of the 0-100. Not while driving, and not in a saved or shared screen's picture. The vehicle alerts' sample has its speed line now. "Rain starts" is not added: it takes the weather's own place. Test: `faint-parts`.
+- HUD message app 1.28: its list in the kinds and the order of the car's HUD arrangement (the user, from a screenshot; the guidance's parts and the traffic light by themselves, no switch for all of them), the engine warm-up among the danger alerts. Compared setting by setting with the car (the user: no detail missing): the turn after next (`navThen`) and the rerouting notice (`navReroute`) were only in the car; now in a screen when chosen there, else the car's (`LIMITS`). A page saved before keeps the common ones (`set` in `bc-features.js`). Lead-car helper 0.15.34 carries it. Not tried in a car or on a real phone. Tests: `danger`, `warm-up`, `hud-arrange`, `phone-settings`.
+
+## HUD Redline 1.7.10 (KakaoTalk, texts and calls, each a feature)
+
+- The user, with a picture of the Phone link screen: these three among the features and in the phone app too, working like the other features and not only in a favorite. HUD arrangement lists **KakaoTalk**, **Text** and **Call** apart (one **Calls / messages** for all three before), each switched on and off by itself.
+- They were already kept with a screen's features; now one alone can differ: in a drive mode only that one, named and with its dot, in a BC page, a favorite and a screen from the phone. The three share one place and size.
+- Like the other features they are also in each driver's settings (a driver kept before starts with what was set for all) and in **All settings: default**. A favorite registered before 1.6.110 still leaves them as set. A favorite's Check settings names them under HUD.
+- With Phone link off, one switched on turns it on with that one alone.
+- HUD message app 1.27: a row with a switch for each under Shown items; they were inside Calls / messages, closed at first. Its hint names the car's menus of 1.7.9. Lead-car helper 0.15.33 carries it. Not tried in a car or on a real phone. Tests: `phone-kinds`.
+
+## HUD Redline 1.7.9 (the HUD and cluster settings start from the screen)
+
+- The user, from mock-ups: design, features and places in one place, each screen by itself. **HUD display setting** and **CLUSTER display setting** first show the screens (**모든 모드 공통**, Sport, Comfort, Eco, Other modes, the BC pages) with how each is set; one pressed opens its menu with a picture and a button for each thing. The rows Drive-mode display, Design and BC mode screens are gone; the 0-100 screen, Hide Waze and Give way to ACC stay on the HUD's first screen.
+- A HUD drive mode keeps **only what differs** from the common screen (`over` in `hudModeSetup`, `mode-own.js`); the rest follows it, also as it changes later. **모든 모드 공통 따르기** (pressed twice) deletes what is set apart. Screens kept whole by 1.7.4 to 1.7.8 or taken from the phone stay whole; those of 1.7.3 and before go on following the common features.
+- BC pages are kept whole, page by page, with **공통 기능 가져오기** (pressed twice). A page opened and left as it was is not written.
+- The cluster has no common screen: every mode by itself, **다른 모드에도 똑같이**, and **웨이즈 안내 시 양보** for each mode (`waze` in `clusterModeSetup`, in a mode of BC pages or a favorite too; the old setting is carried over).
+- **Back** takes back what was changed since the menu opened (pressed twice). Another driver recognised meanwhile closes the menu, so nothing of the driver before goes into theirs. **From phone** and **받기 전으로** are in each HUD screen's menu.
+- The first setup helper writes the common screen and leaves the modes set to a favorite, BC mode or a screen of their own; it names them at the end. With "Only in Sport" or "Stock display" the other modes change to the stock display, a favorite or BC mode chosen for them too; those are named as well, and the screens made are kept.
+- Fixed: a Redline part's height that was never set jumped to 100 % after a change in BC mode instead of staying with its width; the suggested arrangement put features over the RPM while every drive mode showed the stock display.
+- What was set before shows the same: 900 made-up setups of 1.7.8, each in 7 drive modes, gave the same HUD, cluster and giving way with both versions. Not tried in a car. Helper and phone app unchanged. Tests: `mode-own`, and the tests of the old menus moved to the new ones.
+
+## HUD Redline 1.7.8 (a shared HUD screen without the phone app)
+
+- The user: someone without the HUD message app, on an iPhone too, can take a shared screen. In the car **화면 받기** (From phone) shows a QR; the phone's camera opens the car's own page; there the shared picture is chosen or its code pasted. No app and no internet: the phone reads the picture by itself and sends the code alone.
+- The car shows the screen first (its layout, readouts and what is on) and changes nothing until **이 화면으로 바꾸기** is pressed. In HUD position / size, Favorites, BC mode and the drive modes alike, with Undo. A screen of the other HUD size comes without its places and sizes; a code that cannot be read changes nothing.
+- The page is open only while its screen asks: 30 minutes, or until 완료 or **페이지 닫기**.
+- The button **앱에서 받기** is now called **화면 받기**, and it is no longer dim without a connected phone: then it shows the QR. With the phone app connected its saved screens are listed as before, with **QR로 받기** beside them.
+- HUD message app 1.26: the shared picture tells both ways. Lead-car helper 0.15.32 (`screen-in.js`, jsQR 1.4.0). Tried in a PC's browser, not on an iPhone, a real phone or in a car. Tests: `screen-in`.
+
+## HUD Redline 1.7.7 (fine moves in the phone app, also with the phone on its side)
+
+- The user: HUD message app 1.25, Decorate tab. With the phone on its side one low row lies under the large picture: the chosen part's size, its X and Y, and four arrows. A tap in the picture chooses a part whichever tab was open.
+- Upright, 배치 (Arrange) has the X, Y and arrows under the size too. A press moves by one, held it goes on; it stops at the edge of what the windscreen shows. X and Y are the numbers of the car's own arrange screen. Presses in a row are one change to undo.
+- The route arrow lies where it was put, to the pixel: the car app rounded its place to 10, unlike every other part. One dragged on the phone before can shift by up to 5.
+- Lead-car helper 0.15.31 carries the phone app; the car app is otherwise as 1.7.6. Not tried on a real phone. Tests: `phone-nudge`.
 
 ## HUD Redline 1.7.6 (the speed camera file from the phone app)
 

@@ -8,7 +8,7 @@ const resolve = Module._resolveFilename; Module._resolveFilename = function (q, 
 const { Engine } = require('../../native/hud-message/web/engine'), PS = require(path.join(root, 'phone-screens')), P = require(path.join(root, 'policy'));
 const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/app.json'), 'utf8')).settings, KEYS = PS.keys(schema, P.DEFAULTS), CH = PS.choicesOf(schema), dof = (k) => { const s = schema.find((x) => x.key === k); return s && s.default !== undefined ? s.default : P.DEFAULTS[k]; };
 const taken = (v, small, m) => { const l = PS.checkList([{ id: 'a', name: 'n', small, savedAt: 1, values: JSON.parse(JSON.stringify(v)) }], KEYS, dof, CH); assert.strictEqual(l.length, 1, m); assert.deepStrictEqual(l[0].values, v, m + ': the car takes every value as it is'); };
-assert.strictEqual(Engine.MOST, 6);
+assert.strictEqual(Engine.MOST, 8);
 [false, true].forEach((small) => {
     const e = new Engine(null, small), V = e.draw().view; assert(small ? V.w > V.h * 3 : V.w < V.h * 2.2, 'each HUD in its own shape');
     const inside = (r) => { const x = r.x + r.w / 2, y = r.y + r.h / 2; return x > V.x && x < V.x + V.w && y > V.y && y < V.y + V.h; };
@@ -21,7 +21,7 @@ assert.strictEqual(Engine.MOST, 6);
         e.toggle(f.id, false);
     });
     assert.strictEqual(e.draw().layers.length, bare);
-    e.designs().forEach((d) => { e.setDesign(d.id); assert.strictEqual(e.design(), d.id, d.name); const x = e.draw(); let lit = 0; for (let i = 3; i < x.face.d.length; i += 4) if (x.face.d[i]) lit++; assert(lit > 300 || /AR/.test(d.name), d.name + ' draws: ' + lit); e.layoutParts().filter((p) => p.on).forEach((p) => e.rects(p).forEach((r) => assert(inside(r), d.name + ', ' + p.name + ' in view'))); taken(e.values(), small, d.name); });
+    e.designs().forEach((d) => { e.setDesign(d.id); assert.strictEqual(e.design(), d.id, d.name); const x = e.draw(); let lit = 0; for (let i = 3; i < x.face.d.length; i += 4) if (x.face.d[i]) lit++; assert(d.id === 'none' ? lit > 0 === !!e.features().find((f) => f.key === 'Direction').on : lit > 300 || /AR/.test(d.name), d.name + ' draws: ' + lit); e.layoutParts().filter((p) => p.on).forEach((p) => e.rects(p).forEach((r) => assert(inside(r), d.name + ', ' + p.name + ' in view'))); taken(e.values(), small, d.name); });
     assert(e.stock().every((r) => inside(r)), 'the car\'s own things in view'); e.suggest(); taken(e.values(), small, 'suggested');
 });
 // changed, saved and opened again: the same picture
@@ -77,7 +77,7 @@ e.setDesign('standard'); const p = mid('l:RlReadB'), keys = (n) => { const l = [
     const e = new Engine(null, false), has = () => PS.ACC.filter((k) => k in e.values()).length; assert.strictEqual(has(), 0); e.setDesign('rings'); assert.strictEqual(has(), 0); e.select('f:Acc'); const m = e.dragStart(); e.drag(m, -40, 20); e.settle(); const X = D.defaults.hudAccOffsetX - 40, Y = D.defaults.hudAccOffsetY + 20; assert.deepStrictEqual([e.values().hudAccOffsetX, e.values().hudAccOffsetY, has()], [X, Y, 5]); e.setSize(130); assert.strictEqual(e.size().v, 130); taken(e.values(), false, 'with the ACC area');
     assert.strictEqual(new Engine(Engine.check(e.values()), false).values().hudAccOffsetX, X); e.undo(); e.undo(); assert.strictEqual(has(), 0, 'undone'); assert.strictEqual(new Engine(Engine.check(e.values()), false).values().hudAccOffsetX, undefined);
 }
-[false, true].forEach((small) => new Engine(null, small).designs().forEach((d) => {   // 1.15 (the user: "no M mark to add or move, no nixie digits"): the M mark on, moved, sized, off; the nixie digits
+[false, true].forEach((small) => new Engine(null, small).designs().filter((d) => d.id !== 'none').forEach((d) => {   // 1.15 (the user: "no M mark to add or move, no nixie digits"): the M mark on, moved, sized, off; the nixie digits
     const e = new Engine(null, small), x = (id) => e.extras().find((o) => o.id === id), name = d.name + (small ? ', small' : ''); e.setDesign(d.id); assert.strictEqual(x('mark').on, false); assert.strictEqual(e.markPart(), null); const V = e.draw().view, off = Buffer.from(e.draw().face.d);
     e.setExtra('mark', true); const m = e.markPart(); assert(m && m.on, name + ': a part of the layout'); assert.strictEqual(e.sel, m.id, 'chosen'); const r = e.rects(m)[0]; assert(r && r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h, name + ' in view ' + JSON.stringify(r)); assert(!Buffer.from(e.draw().face.d).equals(off), name + ' drawn');
     const s = e.dragStart(); assert(s, name + ' dragged'); e.drag(s, r.x > 400 ? -30 : 30, 20); e.settle(); assert.notStrictEqual(S(e.rects(e.markPart())), S([r]), name + ' moves'); e.setSize(130); e.settle(); assert.strictEqual(e.size().v, 130, name); taken(e.values(), small, name + ', M mark');

@@ -11,9 +11,9 @@ const FEATURES = [
     ['hudHeadway', 'Headway', 'simple', 1, 'Headway'], ['hudTurnBlindSpot', 'Blind', 'on', 1, 'Blind spot'], ['hudIce', 'Danger', 'on', 1, 'Icy road'],
     ['hudWeather', 'Weather', 'always', 2, 'Weather'], ['hudTurnSignals', 'Turn', 'on', 2, 'Turn signals'], ['hudLaneLines', 'LaneLines', 'on', 2, 'Lanes'], ['hudRest', 'Danger', 'on', 2, 'Rest']];
 const named = (tier, on) => FEATURES.filter((f) => (f[3] <= TIERS.indexOf(tier)) === on).map((f) => f[4]);
-/** The question after one: the stock look has no "when". */
-function next(step, a) { const i = STEPS.indexOf(step) + 1; return STEPS[i] === 'when' && a.look === 'stock' ? 'alerts' : STEPS[i] || 'view'; }
-function before(step, a) { if (step === 'view') return 'alerts'; const i = STEPS.indexOf(step) - 1; return STEPS[i] === 'when' && a.look === 'stock' ? 'look' : STEPS[i] || 'intro'; }
+/** The question after one: (1.7.14, the user: "stock display means stock") the stock look has no "when" and no alerts. */
+function next(step, a) { const i = STEPS.indexOf(step) + 1; return STEPS[i] === 'when' && a.look === 'stock' ? 'view' : STEPS[i] || 'view'; }
+function before(step, a) { if (step === 'view') return a.look === 'stock' ? 'look' : 'alerts'; const i = STEPS.indexOf(step) - 1; return STEPS[i] || 'intro'; }
 /** The answers nearest to what is set now. */
 function nearest(cfg) {
     const all = D.modeSetup(cfg, 'hud'), rpm = all.sport.out === 'redline';
@@ -22,9 +22,12 @@ function nearest(cfg) {
 /** The settings of the answers. cfg: the settings now; design: those of changing over to a layout (settings-ui designSwitch);
  *  config(values): the settings with these over them. A feature already on keeps how it is set (Detailed, When it changes). */
 function values(a, cfg, design, config) {
-    const v = { engineProfile: a.engine }, red = { out: 'redline' }, stock = { out: 'stock' }, rpm = a.look !== 'stock', tier = TIERS.indexOf(a.alerts);
+    const v = { engineProfile: a.engine }, rpm = a.look !== 'stock', tier = TIERS.indexOf(a.alerts);
     if (rpm) { Object.assign(v, design(a.look)); v.hudRpmGaugeHidden = false; }
-    v.hudModeSetup = JSON.stringify(D.MODE_GROUPS.reduce((o, g) => { o[g] = rpm && (a.when !== 'sport' || g === 'sport') ? red : stock; return o; }, {}));
+    // (1.7.9, the user) only where the common screen shows is set; what a mode has of its own, a favourite or BC mode chosen for it stay
+    const all = D.modeSetupCopy(cfg, 'hud'); D.MODE_GROUPS.forEach((g) => { all[g].out = !rpm || a.when === 'sport' && g !== 'sport' ? 'stock' : /^(bc|fav[1-5]|comfort)$/.test(all[g].out) ? all[g].out : 'redline'; });
+    v.hudModeSetup = D.modeSetupText(all);
+    if (!rpm) return v;   // (1.7.14) the car's own HUD alone: the layout and the features stay as they are set, unseen
     FEATURES.forEach(([k, part, on, least]) => {
         if (least > tier) { v[k] = 'off'; return; }
         v[k] = cfg[k] && cfg[k] !== 'off' ? cfg[k] : on;
@@ -60,9 +63,10 @@ function sign(c, r) { const x = r.x + r.w / 2, y = r.y + r.h / 2, k = Math.min(r
 /** The HUD with these settings on c, whose units are the HUD's own (800 x 480), only its HUD_VIEW to be seen. What shows only
  *  for a moment (cameras, doors, dangers) is left out. rpm: with the layout. */
 function sketch(c, cfg, rpm) {
-    const at = (k) => { const p = AB.FEATURE_PARTS.find((x) => x.key === k); return [].concat(AB.partOn(cfg, p) ? AB.rectOf(cfg, p.kind, k) || [] : []); }, one = (k, f) => at(k).forEach((r) => f(c, r));
+    // (1.7.14) the stock look: the car's own HUD alone
+    const at = (k) => { if (!rpm) return []; const p = AB.FEATURE_PARTS.find((x) => x.key === k); return [].concat(AB.partOn(cfg, p) ? AB.rectOf(cfg, p.kind, k) || [] : []); }, one = (k, f) => at(k).forEach((r) => f(c, r));
     if (rpm) {
-        const sample = { config: cfg, rpm: 3500, gear: 'D4', shift: false, flash: false, mode: 'COMFORT', torqueNm: 250, powerPS: 125, aux: { boost: 0.85, oil: 96, coolant: 92, gearbox: 81, outside: 6, clock: '10:08', batteryCharge: 78, hvCharge: 72, phoneCharge: 62, batteryVoltage: 14.2, economy: 11.2, avgSpeed: 62 } }, face = placement(cfg, 'hud', require('./hud-draw'));
+        const sample = { config: cfg, rpm: 3500, gear: 'D4', shift: false, flash: false, mode: 'COMFORT', torqueNm: 250, powerPS: 125, aux: { boost: 0.85, oil: 96, coolant: 92, gearbox: 81, outside: 6, clock: '10:08', batteryCharge: 78, hvCharge: 72, phoneCharge: 62, dpfSoot: 18.4, dpfKm: 312, batteryVoltage: 14.2, economy: 11.2, avgSpeed: 62 } }, face = placement(cfg, 'hud', require('./hud-draw'));
         if (RL.active(cfg, 'hud')) RL.scene(sample, RL.rect(cfg, face, 'hud'), 'hud', face).forEach((n) => n.painter.into(c.at(n.r.x, n.r.y), sample));
     }
     const NAV = require('./nav-draw'), nav = { visible: true, maneuver: 'RIGHT', color: cfg.navColor, textColor: cfg.navTextColor, distanceText: '300 m', arrowStyle: 'drawn' };
@@ -75,6 +79,7 @@ function sketch(c, cfg, rpm) {
 function places(cfg) { return Object.keys(cfg).filter((k) => /^(hud|nav)/.test(k) && !/ModeSetup$|RlLayouts$/.test(k)).map((k) => cfg[k]); }
 /** The layout preview's marker (without its time) for what is on and stays on the HUD: a part of the navigation first (its sample route). */
 function marker(cfg, rpm) {
+    if (!rpm) return '';
     const nav = ['Direction', 'Text', 'Lanes'], on = nav.concat(['Light', 'Headway', 'Weather', 'Turn', 'Blind', 'LaneLines']).filter((k) => AB.partOn(cfg, AB.FEATURE_PARTS.find((x) => x.key === k))).map((k) => (k === 'Blind' && cfg.hudTurnSignals !== 'on' ? 'BlindAlone' : k)).concat(rpm ? ['RpmGauge'] : []);
     return on.length ? (nav.indexOf(on[0]) >= 0 ? 'nav:' : 'hud:') + on.join('+') : '';
 }

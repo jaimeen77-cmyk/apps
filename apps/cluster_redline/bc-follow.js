@@ -100,7 +100,9 @@ function forDriver(settings,saved,has){
   Object.assign(out,own);if(shared.now[d]&&bcOf(get,d))all[d]=own;else delete all[d];});
  if(were||Object.keys(all).length)out.bcCommon=JSON.stringify(all);return out;}
 /** A setting; one of the screens' never set: its default. */
-function valueOf(settings,k){const v=settings.get(k);if(v!==undefined)return v;const c=known(settings);return c.screen.has(k)?c.defaults[k]:undefined;}
+// (1.7.9) a Redline part's height never set is its width, as the HUD draws it: kept as the default, a screen came back squashed
+const widthKey=k=>/^(hud|cluster)Rl[A-Za-z]+HeightScale$/.test(k)?k.replace('HeightScale','WidthScale'):null;
+function valueOf(settings,k){const v=settings.get(k);if(v!==undefined)return v;const c=known(settings);if(!c.screen.has(k))return undefined;return widthKey(k)?valueOf(settings,widthKey(k)):c.defaults[k];}
 function isAt(settings,k,x){return valueOf(settings,k)===x;}
 class BcFollow {
  // o: { settings, signals, log, apply: (values) => void (sets the cluster's design, keeping each design's layout), changed, clock }
@@ -187,7 +189,7 @@ class BcFollow {
  keep(d){const all=this.saved();if(all[d])return;const v={},c=known(this.settings),was=this.edited(d)||{};
   // (1.6.94) a setting never changed is kept as its default (left out, the page's place stayed); while a page or a mode's
   // own screen is being set up, the settings before it
-  c[d].forEach(k=>{let x=k in was?was[k]:this.get(k);if(x===undefined)x=c.defaults[k];if(x!==undefined)v[k]=x;});
+  const from={schema:this.settings.schema,get:k=>k in was?was[k]:this.get(k)};c[d].forEach(k=>{const x=valueOf(from,k);if(x!==undefined)v[k]=x;});
   all[d]=v;this.settings.set('bcCommon',JSON.stringify(all));}
  /** Back to the common screen kept, as the display leaves BC mode. */
  // (1.4.12, the user's bug: changes made in BC mode were gone after Sport and Comfort again) before the common screen

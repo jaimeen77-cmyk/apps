@@ -1,21 +1,32 @@
 'use strict';
 const {decodeDart,oddEvent}=require('./native-navigation');
 const {INTERFACE,INSTANCE,METHODS,queryParams}=require('./route-events-config');
-function decodeReply(reply) {
+// (1.7.50, the user: over CarPlay only TMAP's guidance shows) an event the HUD does not draw, in a few words for the guidance
+// screen: its kind, its direction as sent, its distance and unit. No street names.
+function rawEvent(e) {
+    if(!e||typeof e!=='object')return null;
+    const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null),b=keys.length===1?e[keys[0]]:null;
+    if(!b||typeof b!=='object')return keys.slice(0,3).join('+').slice(0,48)||null;
+    const w=v=>typeof v==='string'||typeof v==='number'?String(v).replace(/[^\w.,-]/g,'').slice(0,24):'',f=b.formattedDistance||{};
+    const dir=['direction','branchType','exitNumber','mainRoadDirection','changeSide','position'].map(k=>w(b[k])).filter(Boolean)[0]||'-';
+    return [keys[0].slice(0,24),dir,(w(f.distance)||'-')+' '+(w(f.unit)||'-')].concat(b.unreliable===true?['unreliable']:[]).join(' ');
+}
+/** phone: the list is a phone's: its turn is taken without a distance too (native-navigation.js noDistance). */
+function decodeReply(reply,phone) {
     if(!reply||(reply.GuidanceEventListError!==0&&reply.GuidanceEventListError!=='NO_ERROR'))return {state:'query_rejected',value:null};
     const views=reply.viewContent;
     if(!Array.isArray(views)||views.length!==1||!views[0]||!Array.isArray(views[0].eventsInView))return {state:'query_shape_invalid',value:null};
     // a passive junction (along the highway, no turn to make) is not a turn to show: left out (1.3.75, with the query
     // asking for them); any other kind the decoder does not know stays, so it is never skipped over
     const events=views[0].eventsInView.filter(e=>!(e&&typeof e==='object'&&e.passiveManeuver&&typeof e.passiveManeuver==='object'));
-    if(!events.length)return {state:'no_route_events',value:null};
+    if(!events.length)return {state:'no_route_events',value:null,raw:rawEvent(views[0].eventsInView[0])};
     if(events.length>10)return {state:'query_limit_exceeded',value:null};
     // The viewport begins at the current car position. Never skip an unknown
     // first event to display a later turn as if it were the upcoming one.
-    const value=decodeDart({maneuver:events[0]});
+    const value=decodeDart({maneuver:events[0]},phone===true);
     // (1.6.15) the events in view the HUD does not draw (a tunnel...), for the probe log
     const odd=views[0].eventsInView.map(oddEvent).filter(Boolean).slice(0,4);
-    return {state:value?'maneuver_ready':'first_event_unreadable',value,then:value?nextTurn(events[0],events[1]):null,odd};
+    return {state:value?'maneuver_ready':'first_event_unreadable',value,then:value?nextTurn(events[0],events[1]):null,odd,raw:value?null:rawEvent(events[0])};
 }
 // The turn after the next one (1.3.35, HUD only; back in 1.6.117 for the car's own navigation, which sends its turns with
 // their distances): the list's second event, shown under the first when it follows
@@ -64,10 +75,13 @@ class RouteEvents {
         Promise.resolve().then(()=>this.call(sub.proxy,'queryContent',queryParams(),1000)).then(reply=>{
             if(!current())return;
             if(this.onReply)try{this.onReply(reply);}catch(e){}
-            const decoded=decodeReply(reply);
+            const decoded=decodeReply(reply,/:(CAR_PLAY|ANDROID_AUTO)$/.test(key));
+            // (1.7.51) one reply without the distance in between: the same turn's last distance stays, for 2 s at most (read)
+            const v=decoded.value,was=this.value;
+            if(v&&!v.distanceText&&was&&was.distanceText&&was.maneuver===v.maneuver&&was.kind===v.kind&&this.at!==null&&this.clock()-this.at<=2000){this.state=decoded.state;this.raw=null;this.lastError=null;return;}
             this.value=decoded.value?Object.assign({source:'route_event_list'},decoded.value):null;
             this.first=decoded.value||null;this.then=decoded.then||null;this.odd=decoded.odd||null;
-            this.at=this.value?this.clock():null;this.state=decoded.state;this.lastError=null;
+            this.at=this.value?this.clock():null;this.state=decoded.state;this.raw=decoded.raw||null;this.lastError=null;
         },e=>{
             if(!current())return;
             this.value=null;this.at=null;this.state='read_failed';this.lastError=String(e&&e.message||e).slice(0,160);
@@ -86,6 +100,6 @@ class RouteEvents {
         return maneuver&&maneuver.maneuver===this.first.maneuver&&(maneuver.exitNumber||null)===(this.first.exitNumber||null)?this.then:null;
     }
     status(now) {return {state:this.state,available:!!(this.sub&&this.sub.available===true&&!this.sub.error),pending:this.pending,
-        ageMs:this.at===null?null:Math.max(0,now-this.at),error:this.lastError};}
+        ageMs:this.at===null?null:Math.max(0,now-this.at),error:this.lastError,raw:/^(no_route_events|first_event_unreadable)$/.test(this.state)?this.raw||null:null};}
 }
 module.exports={RouteEvents,decodeReply,nextTurn,gapText,THEN_M,INTERFACE,INSTANCE,METHODS};

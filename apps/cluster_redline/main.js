@@ -70,7 +70,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const drivers = new DriverProfiles({ settings: ctx.settings, signals: ctx.signals, log: ctx.log, fs, file: path.join(ctx.dataDir, 'driver-profiles.json'),
         keys: () => require('./settings-ui').driverKeys(ctx.settings.schema || []), changed: () => queue.request(),
         greet: (name, change) => require('./driver-greeting').driver(name, change), active: (on) => require('./driver-greeting').setEnabled(on),
-        before: () => { if (page.bcFollow) page.bcFollow.driverLeaves(); }, applied: () => { if (page.bcFollow) page.bcFollow.show(); } });
+        before: () => { if (page.bcFollow) page.bcFollow.driverLeaves(); page.driverLeaves(); }, applied: () => { if (page.bcFollow) page.bcFollow.show(); } });
     page.driverStatus = () => drivers.status();
     page.dataDir = ctx.dataDir;   // (My picture's GIFs for the settings previews: <data>/my-pictures/)
     // The BC button check (bc-diag.js): read once its screen is opened, redrawn on every change
@@ -101,6 +101,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // and the page for it never left open by an earlier run
     if (ctx.settings.get('navShare') === 'on') ctx.settings.set('navShare', 'off');
     if (ctx.settings.get('msgPageUntil')) ctx.settings.set('msgPageUntil', 0);   // (1.6.91) nor the phone's pairing
+    if (ctx.settings.get('dpfPageUntil')) ctx.settings.set('dpfPageUntil', 0);   // (1.7.16) nor the DPF's values
     if (ctx.settings.get('bcFollow') === 'on') { if (ctx.settings.get('allClusterOutput') !== 'bc' && ctx.settings.get('sportClusterOutput') !== 'bc') ctx.settings.set('allClusterOutput', 'bc'); ctx.settings.set('bcFollow', 'off'); }
     // A preview left by an earlier process ends now; leaving the settings screen ends Position / size.
     if (ctx.settings.get('layoutPreview')) ctx.settings.set('layoutPreview', '');

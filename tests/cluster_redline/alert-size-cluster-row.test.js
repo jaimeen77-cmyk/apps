@@ -25,9 +25,9 @@ function page(extra){const v={};spec.settings.forEach(s=>v[s.key]=s.default);Obj
  for(let n=0;n<40;n++)pg.adjust(2,-1);assert.strictEqual(v.hudCarAlertSize,50,'down to 50 %');pg.adjust(2,-1);assert.strictEqual(v.hudCarAlertSize,50,'not under');}
 // a favourite saved before (the old key only) loads its size on the new scale
 {const {pg}=page();assert.strictEqual(pg.favValues({values:{hudCarAlertScale:60}}).hudCarAlertSize,180);assert.strictEqual(pg.favValues({values:{}}).hudCarAlertSize,100);assert.strictEqual(pg.favValues({values:{hudCarAlertScale:50}}).hudCarAlertSize,100,'the old default: the new default');}
-// the cluster's Position / size row
+// (1.7.9) no Cluster position / size among the basic settings: each mode has its own, on the Cluster tab
 const lang=S.language,run=(l,fn)=>{S.language=()=>l;try{fn();}finally{S.language=lang;}};
-run('ko',()=>{let {pg}=page({clusterMenu:'off'});pg.tab=0;assert(!pg.keys().includes('clusterPlace'),'cluster hidden: no Cluster position / size');assert(pg.keys().includes('hudPlace'));
- ({pg}=page({clusterMenu:'on'}));pg.tab=0;assert(pg.keys().includes('clusterPlace'),'Cluster settings menu on: offered');});
-run('en',()=>{let {pg}=page({clusterMenu:'off'});pg.tab=0;assert(!pg.keys().includes('clusterPlace'),'1.5.59: English as Korean, cluster hidden');({pg}=page({clusterMenu:'on'}));pg.tab=0;assert(pg.keys().includes('clusterPlace'));});
+run('ko',()=>{let {pg}=page({clusterMenu:'off'});pg.tab=0;assert(!pg.keys().includes('clusterPlace'));assert(pg.keys().includes('hudPlace'));
+ ({pg}=page({clusterMenu:'on'}));pg.tab=0;assert(!pg.keys().includes('clusterPlace'));pg.selectTab(2);assert(pg.keys().includes('mode-sport')&&!pg.keys().includes('mode-common'));});
+run('en',()=>{let {pg}=page({clusterMenu:'off'});pg.tab=0;assert(!pg.keys().includes('clusterPlace'));});
 console.log('alert-size-cluster-row: ok');

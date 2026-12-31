@@ -8,18 +8,19 @@ const spec=require(root+'/kit/app-spec.json');
 function store(old){const values={};spec.settings.forEach(s=>values[s.key]=s.default);Object.assign(values,old);const writes=[];return {schema:spec.settings,get:k=>values[k],set:(k,v)=>{writes.push([k,v]);values[k]=v;},writes,values};}
 function draw(page){const cv=page.draw(new Canvas(1600,520));for(const target of cv.targets)assert(target.x>=0&&target.y>=0&&target.x+target.w<=1600&&target.y+target.h<=520);return cv;}
 assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');assert.strictEqual(TABS[5],'Hidden settings');assert(!TABS.some(x=>/Advanced/.test(x)));
+const M=require('./screens-menu');
 for(const tab of [1,2]){
- const s=store(),page=new SettingsPage(s,null,'test');page.selectTab(tab);const disp=tab===1?'hud':'cluster';draw(page);
+ const s=store({clusterMenu:'on'}),page=new SettingsPage(s,null,'test');page.selectTab(tab);const disp=tab===1?'hud':'cluster',what=tab===1?'mode-common':'mode-sport',aux0=()=>M.shown(page)[disp+'AuxConfig'],shown=k=>M.shown(page)[k];draw(page);
  assert.deepStrictEqual(D.auxConfig(s.get(disp+'AuxConfig')),{mode:'gauges',items:['boost','torque']});
- const aux=()=>{page.activate(page.keys().indexOf('design'));page.choose(0);assert.strictEqual(page.open,'auxMode','a design, then its auxiliary values (1.3.48)');};
- aux();page.choose(1);assert.strictEqual(page.draft.items.length,0);const old=s.get(disp+'AuxConfig');
- page.toggleMetric('oil');page.toggleMetric('boost');page.back();assert.strictEqual(s.get(disp+'AuxConfig'),old,'Back must not commit a draft');
+ const aux=()=>M.step(page,'aux',disp,what);   // (1.7.9) the button of that screen's menu
+ aux();page.choose(1);assert.strictEqual(page.draft.items.length,0);const old=aux0();
+ page.toggleMetric('oil');page.toggleMetric('boost');page.back();assert.strictEqual(aux0(),old,'Back must not commit a draft');
  page.choose(1);['outside','power','boost','oil','torque'].forEach(id=>page.toggleMetric(id));assert.deepStrictEqual(page.draft.items,['outside','power','boost','oil']);draw(page);
- const count=s.writes.length;page.commitAux();assert.strictEqual(s.writes.length-count,1,'mode plus ordered selection is one atomic setting');assert.deepStrictEqual(D.auxConfig(s.get(disp+'AuxConfig')).items,['outside','power','boost','oil']);
+ const count=s.writes.filter(w=>w[0]===disp+'AuxConfig').length;page.commitAux();draw(page);if(tab===1)assert.strictEqual(s.writes.filter(w=>w[0]===disp+'AuxConfig').length-count,1,'mode plus ordered selection is one atomic setting');else assert.deepStrictEqual(D.auxConfig(s.get(disp+'AuxConfig')).items,['boost','torque'],'the other modes as they were');assert.deepStrictEqual(D.auxConfig(aux0()).items,['outside','power','boost','oil']);
  aux();page.choose(0);['oil','boost','power'].forEach(id=>page.toggleMetric(id));assert.deepStrictEqual(page.draft.items,['oil','boost']);page.commitAux();
- aux();page.choose(1);page.toggleMetric('torque');page.selectTab(0);assert.deepStrictEqual(D.auxConfig(s.get(disp+'AuxConfig')).items,['oil','boost'],'changing tab discards draft');
- page.selectTab(tab);page.activate(page.keys().indexOf('design'));draw(page);page.choose(0);assert.strictEqual(s.get(disp+'AlertStyle'),'bar');page.activate(page.keys().indexOf('design'));page.choose(1);assert.strictEqual(s.get(disp+'AlertStyle'),'circle');page.choose(2);assert.strictEqual(D.auxConfig(s.get(disp+'AuxConfig')).mode,'off','no auxiliary information');
- page.activate(page.keys().indexOf('design')+1);draw(page);page.selectLayoutPart(0,true);for(let n=0;n<50;n++)page.adjust(2,1);let cfg=page.config();assert(cfg[disp+'RpmGaugeWidthScale']/cfg[disp+'RpmGaugeHeightScale']<=1.3);
+ aux();page.choose(1);page.toggleMetric('torque');page.selectTab(0);M.open(page,disp,what);assert.deepStrictEqual(D.auxConfig(aux0()).items,['oil','boost'],'changing tab discards draft');
+ M.step(page,'design');draw(page);page.choose(0);assert.strictEqual(shown(disp+'AlertStyle'),'bar');M.step(page,'design');page.choose(1);assert.strictEqual(shown(disp+'AlertStyle'),'circle');M.step(page,'aux');page.choose(2);assert.strictEqual(D.auxConfig(aux0()).mode,'off','no auxiliary information');
+ M.step(page,'place');draw(page);page.selectLayoutPart(0,true);for(let n=0;n<50;n++)page.adjust(2,1);let cfg=page.config();assert(cfg[disp+'RpmGaugeWidthScale']/cfg[disp+'RpmGaugeHeightScale']<=1.3);
  for(let n=0;n<50;n++)page.adjust(3,-1);cfg=page.config();assert(cfg[disp+'RpmGaugeWidthScale']/cfg[disp+'RpmGaugeHeightScale']<=1.3);
  const gear=s.get(disp+'GearOffsetX');page.selectLayoutPart(D.partsFor(disp,page.config()).findIndex(p=>p.key==='RpmValue'),true);page.adjust(0,1);assert.strictEqual(s.get(disp+'GearOffsetX'),gear,'editing RPM number must leave gear placement unchanged');
 }

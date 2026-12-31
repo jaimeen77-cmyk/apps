@@ -121,7 +121,19 @@ const WHITE_ART = { size: (n) => WHITE_CARS[n] ? { w: 150, h: 100 } : require('.
 // hold (1.5.11): an object the caller keeps, the canvas reused while its size is the same (the overlay redraws at the
 // camera's rate: a new canvas each time grew the app's memory)
 const FLOOR = { key: '', d: null };   // (1.5.35) the static floor's pixels
+/** v.faint (the Position / size preview; {alert, depart}): what comes only at times laid faintly on the picture: a cut-in or a
+ *  pedestrian with its words, 'Moving off' (under those words here, as they share the corner), our car's turn signal and,
+ *  with the side lanes, a car beside us on the left too. */
 function draw(v, w, h, hold) {
+    const cv = drawLane(v, w, h, hold), x = v.faint; if (!x) return cv;
+    const bare = Object.assign({}, v, { lead: null, alert: null, turn: null }), one = drawLane(bare, w, h), F0 = require('./faint'), over = (o, area) => F0.lay(cv, one, drawLane(Object.assign({}, bare, o), w, h), area);
+    if (x.alert) over({ alert: x.alert });
+    if (x.depart) over({ lead: { gap: v.lead.gap, level: 'ok', closing: null, type: v.lead.type, go: true } }, { x1: 0.42, y1: 0.24, dy: !x.alert ? 0 : v.look === '8bit' ? 0.42 : 0.34 });
+    over({ turn: { indicator: 'both', lit: true } });
+    if (v.wide) over({ blind: { left: 1, right: 1 } }, { x1: 0.5 });
+    return cv;
+}
+function drawLane(v, w, h, hold) {
     if (v.look === '8bit') return require('./lane-8bit').draw(v, w, h, hold);   // (1.6.63)
     const { ScaledCanvas } = require('./kit/canvas');
     // (1.6.63, the user) the Basic+ look: the bend, a frame round the car ahead, the road up to a near one, turn arrows
@@ -286,6 +298,7 @@ class LaneOverlay {
         let v = preview ? { left: { y: 1.7, type: 'dashed', color: 'white', margin: 0.75 }, right: { y: -1.05, type: 'solid', color: 'white', margin: 0.1 }, levels: { left: 'ok', right: 'near' }, lead: { gap: 22, level: 'ok', closing: -3, type: 3 } } : value;
         // (1.4.46) the preview with the lanes beside ours when they are on: a car ahead on the left, one beside us on the right
         if (preview && v && cfg.hudLaneLines === 'on' && cfg.hudLaneSides === 'on') v = Object.assign({}, v, { wide: true, others: [{ x: 14, y: 3.4, type: 3 }], blind: { left: 0, right: 1 } });
+        if (preview && v && require('./faint').on()) v = Object.assign({}, v, { faint: { depart: cfg.hudHeadwayDepart !== 'off', alert: cfg.hudCutin !== 'off' ? { type: 3, x: 12, y: -1.2, level: 'amber', label: 'Cut-in' } : cfg.hudVru !== 'off' ? { type: 0, x: 12, y: -1.2, level: 'amber', label: 'Pedestrian' } : null } });
         if (!v || (cfg.hudLaneLines !== 'on' && !preview) || (cfg.hudLaneLinesHidden && !preview)) { this.hide(); return false; }   // (1.5.95) its own Hide selected
         const g = require('./display-config').laneRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
@@ -307,7 +320,7 @@ class LaneOverlay {
         // line's kind and colour (it is drawn at a fixed place), not its centimetres, angle and the lane's width, which
         // redrew and sent the same picture each time the camera moved a line by 5 cm
         const side = (s) => (s ? [s.type, s.color] : null);
-        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars, look, v.arrows, v.bend, ct]);
+        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars, look, v.arrows, v.bend, ct, v.faint || null]);
         // (1.5.109, the user: probe-5, the lane picture still 4-7.5 % of a core: the car ahead's gap and the cars beside
         // redrew it 4-5 times a second) at most twice a second for places alone: the car ahead's gap and closing speed,
         // the cars beside and a road alert's place wait up to 0.5 s and the newest is drawn then. What it warns of (a

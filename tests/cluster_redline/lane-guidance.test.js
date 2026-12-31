@@ -7,6 +7,20 @@ assert.strictEqual(decode({rows:[]}),null);assert.strictEqual(decode({rows:[{lan
 assert.strictEqual(decode({rows:[{lanes:Array(9).fill(row.rows[0].lanes[1])}]}),null,'do not crop road lanes');
 assert.strictEqual(decode({rows:[{lanes:[{}]}]}),null);
 const blocked=JSON.parse(JSON.stringify(row));blocked.rows[0].lanes[1].additionalLaneInfo='BLOCKED';assert(!decode(blocked).lanes[1].highlighted,'blocked lane cannot be recommended');
+// (1.7.17) the preferred lane: only among several highlighted ones, and only a highlighted one
+{const L=(d,h,o)=>Object.assign({directionToFollow:h?d:'NONE',directionsToFollow:h?[d]:[],otherDirections:h?[]:[d],isHighlighted:h,additionalLaneInfo:'NONE'},o),of=(lanes,i)=>decode({rows:[{lanes,recommendedCarPositionLaneIndex:i}]}).lanes.map(l=>!!l.best);
+ const two=[L('STRAIGHT_ON',false),L('RIGHT',true),L('RIGHT',true)];
+ assert.deepStrictEqual(of(two,1),[false,true,false]);assert.deepStrictEqual(of(two,2),[false,false,true]);
+ for(const i of [0,3,255,-1,null,undefined,'1',1.5])assert.deepStrictEqual(of(two,i),[false,false,false],'index '+i);
+ assert.deepStrictEqual(of([L('STRAIGHT_ON',false),L('RIGHT',true)],1),[false,false],'one lane to take: as before');
+ assert.deepStrictEqual(of([L('RIGHT',true),L('RIGHT',true),L('RIGHT',true,{additionalLaneInfo:'BLOCKED'})],2),[false,false,false],'a blocked lane is not preferred');
+ // the car's own navigation: no index (255), one highlighted, the other lanes to take only with their directions
+ const own=(d,f,h)=>({directionToFollow:0,otherDirections:d,isHighlighted:h,additionalLaneInfo:0,directionsToFollow:f}),lit=v=>v.lanes.map(l=>(l.highlighted?'1':'0')+(l.best?'*':''));
+ const row0=lanes=>decode({rows:[{lanes,recommendedCarPositionLaneIndex:255}],carPositionLaneIndex:255});
+ assert.deepStrictEqual(lit(row0([own([2],[2],true),own([2],[2],false),own([1],[],false),own([1,5],[],false)])),['1*','1','0','0'],'two left turns, the left one preferred');
+ assert.deepStrictEqual(lit(row0([own([2],[],false),own([1],[1],true),own([1,5],[1],false)])),['0','1*','1']);
+ assert.deepStrictEqual(lit(row0([own([1,2],[],false),own([5],[5],true)])),['0','1'],'one lane to take: as before');
+ assert.deepStrictEqual(lit(row0([own([1],[],false),own([1],[],false)])),['0','0']);}
 const flush=async()=>{for(let i=0;i<10;i++)await Promise.resolve();};
 (async()=>{
  let now=0,requests=[];const s={available:true,proxy:{getValue(field,timeout){assert.strictEqual(field,FIELD);assert.strictEqual(timeout,1000);return new Promise((resolve,reject)=>requests.push({resolve,reject}));}}};

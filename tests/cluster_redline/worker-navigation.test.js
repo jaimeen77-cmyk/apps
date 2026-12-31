@@ -47,6 +47,7 @@ function harness(options) {
         };
         if (name === 'path') return path;
         if (name === './outputs') return { Outputs };
+        if (name === './others-off'||name === './zoom-map') return require('../../apps/cluster_redline/'+name.slice(2));
         if (name === './cluster_render_client') return { ClusterRender: FakeClient };
         if (name === './draw') return painter;
         if (name === './hud-compose') return Object.assign({}, painter, { W: 800, H: 353 });
@@ -62,8 +63,10 @@ function harness(options) {
         if (name === './gear') return require('../../apps/cluster_redline/gear');
         if (name === './renderer') return { inspect: () => ({ compatible: true, version: '0.4.0', hudGuidanceSafe: true }) };
         if(name==='./battery-voltage')return require('../../apps/cluster_redline/battery-voltage');
+        if(name==='./dpf')return Object.assign({},require('../../apps/cluster_redline/dpf'),{Dpf:class{constructor(){this.known=false;this.busy=false;}tick(){}asking(){return false;}read(){return null;}state(){return null;}status(){return {};}release(){}}});   // (1.7.16) its engine unit has said it is no diesel
+        if(name==='./hv-power'&&opt.electric)return {HvPower:class{constructor(){this.known=false;}tick(now,wanted,speed,engineOn){opt.electric.power={wanted,speed,engineOn};}read(){const v=opt.electric.kw;if(typeof v==='number')this.known=true;return typeof v==='number'?v:null;}status(){return {};}release(){}}};
         if(name==='./hv-battery'&&opt.electric)return {HvBattery:class{get known(){return opt.electric.known;}tick(now,awake,probe,wanted){opt.electric.last={awake,probe,wanted};}asking(){return !this.known;}read(){return this.known?72:null;}status(){return {known:this.known};}release(){}}};
-        if(['./hv-battery','./electric-power','./arrange-boxes','./mode-fav','./bc-features','./small-hud','./phone-message','./phone-plan','./phone-link','./phone-screens','./lane-bend','./lane-opposite','./nav-cam-log','./guide-face','./overlay-hold','./briefing','./work-meter','./power-check','./comfort-power','./app-log','./alloc-watch','./profile-watch','./weather-recognition','./park-distance','./pdc-radar','./pdc-overlay','./weather-hud','./weather-overlay','./warm-hud','./tpms-hud','./ice-hud','./danger-hud','./badge-box','./evening','./trip-meter','./music-overlay','./music-draw','./gong','./sound-alerts','./compass-heading','./ar-turn-check','./ar-nav','./acc-overlay','./grid-overlay','./traffic-light','./traffic-lights','./light-overlay','./gearbox-temp','./demand-signals','./data-demand','./turn-signal','./turn-overlay','./preview-presence','./vehicle-alerts','./alert-overlay','./traffic-signs','./traffic-live','./greeting-overlay','./driver-greeting','./door-alert','./blind-spot','./electric-drive','./electric-check','./blind-spot-overlay','./lead-vehicle','./position','./economy-check','./economy-gauge','./headway-overlay','./lane-lines','./lead-departure','./lead-helper','./speed-cams','./road-alerts','./road-log','./launch-overlay','./launch-timer','./bc-follow','./nav-probe'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
+        if(['./hour-chime','./lyrics-net','./hv-battery','./hv-power','./dpf','./electric-power','./arrange-boxes','./mode-fav','./bc-features','./small-hud','./phone-message','./phone-plan','./phone-link','./phone-screens','./lane-bend','./lane-opposite','./nav-cam-log','./guide-face','./overlay-hold','./briefing','./work-meter','./power-check','./comfort-power','./app-log','./alloc-watch','./profile-watch','./weather-recognition','./park-distance','./pdc-radar','./pdc-overlay','./weather-hud','./weather-overlay','./warm-hud','./tpms-hud','./ice-hud','./danger-hud','./badge-box','./evening','./trip-meter','./music-overlay','./music-draw','./gong','./sound-alerts','./compass-heading','./ar-turn-check','./ar-nav','./acc-overlay','./grid-overlay','./traffic-light','./traffic-lights','./light-overlay','./gearbox-temp','./demand-signals','./data-demand','./turn-signal','./turn-overlay','./preview-presence','./vehicle-alerts','./alert-overlay','./traffic-signs','./traffic-live','./greeting-overlay','./driver-greeting','./door-alert','./blind-spot','./electric-drive','./electric-check','./blind-spot-overlay','./lead-vehicle','./position','./economy-check','./economy-gauge','./headway-overlay','./lane-lines','./lead-departure','./lead-helper','./speed-cams','./road-alerts','./road-log','./launch-overlay','./launch-timer','./bc-follow','./nav-probe'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
         throw new Error('Unexpected dependency ' + name);
     }, process: {
         hrtime: () => [Math.floor(time / 1000), Math.round((time % 1000) * 1000000)],
@@ -86,6 +89,7 @@ function harness(options) {
         },
         loadConfig(iface) {
             loads.push(iface);
+            if(opt.electric&&iface==='de.bmw.infotainment.vehicle.Vehicle2')return {fields:{statusCarSpeed2:{getter:{id:1},notifier:{id:32769}}}};
             if(opt.electric&&iface===EC.IFACE)return {fields:{[EC.FIELD]:{getter:{id:1}}}};
             if(opt.lanes&&iface===LANES)return {fields:{[LANE_FIELD]:{getter:{id:7}}}};
             if(opt.aux&&SOURCES.some(s=>s.iface===iface)){const fields={};SOURCES.filter(s=>s.iface===iface).forEach(s=>{fields[s.field]=s.field==='ExteriorTemperature'&&opt.outsideNotifyOnly?{notifier:{id:32770}}:s.field==='ExteriorTemperature'&&opt.outsideBoth?{getter:{id:1},notifier:{id:32770}}:{getter:{id:1}};});return {fields};}
@@ -138,7 +142,7 @@ function harness(options) {
             return Promise.resolve(sub);
         },
     };
-    const worker = box.module.exports.start({ dataDir: '/data', app, signals, settings: { get: key => config[key] }, log: { warn() {} } });
+    const worker = box.module.exports.start({ dataDir: '/data', app, signals, settings: { get: key => config[key] }, log: { warn() {} }, mapPictures: opt.mapPictures });
     // Navigation tests use tiny placeholder pixels; real budget/transport
     // ordering is exercised separately by outputs.test.js and handoff.test.js.
     worker.controller.upload.ready = () => true;
@@ -281,6 +285,20 @@ async function composedNavigation() {
         h.feeds[PROJECTED.ANDROID_AUTO.iface].projectedGuidanceActive(false);h.feeds[PROJECTED.CAR_PLAY.iface].projectedGuidanceActive(false);h.navigate('INACTIVE',1400);h.tick(1450);h.both();
         assert(!h.worker.controller.navigation.visible);assert.strictEqual(h.client.active.get(h.worker.controller.hud.ref).contend,false);
     } finally {h.worker.stop();await flush();h.stopped();}
+}
+/** (1.7.46, the user) the turn zoom map: the phone's map on the HUD before a turn, under the face; nothing far from one, nor after it. */
+async function turnZoomMap() {
+    const Module=require('module'),load=Module._load;Module._load=function(n){if(n==='./kit/canvas')return {Canvas:class{constructor(w,h){this.d=Buffer.alloc(w*h*4);}clear(){}strokeRoundRect(){}stroke(){}blit(){}}};return load.apply(this,arguments);};
+    const feed={state:'open',shown:true,last:null,count:1,rows:()=>null,close(){feed.closed=true;}},h=harness({withManeuvers:true,phoneStatus:true,config:{hudZoomMap:'on'},mapPictures:()=>feed});
+    const dart=(distance)=>({maneuver:{intersection:{direction:'RIGHT',unreliable:false,formattedDistance:{distance,unit:'METER'}}}}),hosts=[];h.client.hostLayers=true;h.client.hostHide=true;h.client.host=(into,o)=>hosts.push(Object.assign({into},o));h.client.unhost=()=>hosts.push(null);
+    try {
+        await flush();h.navigate('ACTIVE');h.feeds[PROJECTED.ANDROID_AUTO.iface].projectedGuidanceActive(true);h.feeds[PROJECTED.ANDROID_AUTO.iface].projectedGuidanceMetadataAvailable(true);
+        h.feeds[guidance.INTERFACE].guidingProvider('ANDROID_AUTO');h.feeds[guidance.INTERFACE].conclusiveDart(dart('800'));h.tick(1000);await flush();h.both();assert.strictEqual(hosts.filter(x=>x&&x.shown).length,0,'far from the turn');
+        h.feeds[guidance.INTERFACE].conclusiveDart(dart('200'));h.tick(1100);h.tick(1200);const on=hosts.filter(x=>x&&x.shown);assert(on.length>=1&&on[0].into==='hud'&&on[0].target==='map','near it');
+        const face=h.client.active.get(h.worker.controller.hud.ref),box=Array.from(h.client.active.values()).find(l=>l.target==='hud'&&l.iw===87);assert(box&&box.visible&&(box.klass===face.klass?box.z<face.z:true),'under the face');
+        h.feeds[guidance.INTERFACE].conclusiveDart(dart('900'));h.tick(1300);assert(!box.visible,'past it');assert.strictEqual(h.worker.controller.navigation.distanceText,'900 m','the arrow as always');
+        h.config.hudZoomMap='off';h.tick(1400);h.tick(2500);assert(feed.closed,'off: the pictures are not asked for');
+    } finally { h.worker.stop();await flush();h.stopped();Module._load=load; }
 }
 async function repeatedNotificationsWhilePolling() {
     const h=harness({withManeuvers:true,phoneStatus:true});
@@ -465,7 +483,7 @@ async function unusedAuxiliaryDoesNotCompeteWithNavigation(){
  } finally {h.worker.stop();await flush();h.stopped();}
 }
 async function lanesOnlyNeedsNoHiddenRpmOrTurnData(){
- const h=harness({withManeuvers:true,phoneStatus:true,lanes:true,routeEvents:true,renderedHUD:true,config:{allHudOutput:'stock',allClusterOutput:'stock',sportHudOutput:'stock',sportClusterOutput:'stock',hudNavHidden:true,hudTextHidden:true,hudLanesHidden:false,hudCarAlertHidden:true}});
+ const h=harness({withManeuvers:true,phoneStatus:true,lanes:true,routeEvents:true,renderedHUD:true,config:{hudDesign:'rl-standard',hudRpmGaugeHidden:true,allHudOutput:'redline',allClusterOutput:'stock',sportHudOutput:'redline',sportClusterOutput:'stock',hudNavHidden:true,hudTextHidden:true,hudLanesHidden:false,hudCarAlertHidden:true}});
  try{
   await flush();h.navigate('INACTIVE');h.feeds[guidance.INTERFACE].guidingProvider('CAR_PLAY');h.feeds[PROJECTED.CAR_PLAY.iface].projectedGuidanceActive(true);
   h.tick(1000);await flush();h.tick(1050);await flush();assert.strictEqual(h.laneReads.length,1);
@@ -474,6 +492,8 @@ async function lanesOnlyNeedsNoHiddenRpmOrTurnData(){
   assert.strictEqual(h.worker.controller.navigation.maneuverVisible,false);assert(h.worker.controller.navigation.visible&&h.worker.controller.navigation.lanes);
   assert(!h.watches.some(w=>w.handlers.statusEngineSpeed2||w.handlers.conclusiveDart||w.iface===ROUTE_EVENTS||w.iface===HUD_GUIDANCE),'lane-only display does not request hidden RPM/turn/text streams');
   assert(h.polls.every(p=>p.field!=='conclusiveDart'));
+  // (1.7.14) the drive mode on the stock display: no guidance of ours over it
+  h.config.allHudOutput=h.config.sportHudOutput='stock';h.tick(1110);assert.strictEqual(h.worker.controller.hud.ref,0,'stock: no guidance');h.config.allHudOutput=h.config.sportHudOutput='redline';h.tick(1120);assert(h.worker.controller.hud.ref);
   h.config.hudLanesHidden=true;h.tick(1200);await flush();assert(h.watches.every(w=>w.sub.shutdowns===1));assert.strictEqual(h.worker.controller.hud.ref,0);
  }finally{h.worker.stop();await flush();h.stopped();}
 }
@@ -500,7 +520,10 @@ async function electricDriving(){
   needle(15,15);h.tick(1300);assert.strictEqual(c().ev,null,'15 is no value');
   needle(5,0);rpm(0);h.tick(1350);h.tick(2350);assert(c().ev.f===0.5&&!c().ev.regen,JSON.stringify(c().ev));
   needle(0,4);rpm(0);h.tick(2400);rpm(0);h.tick(3400);assert(c().ev.f===0.4&&c().ev.regen);
-  rpm(1400);h.tick(3450);assert.strictEqual(c().ev,null,'the engine runs: as ever');
+  assert.strictEqual(E.power.wanted,false,'(1.7.45) not driven yet: the battery unit is left alone');const V='de.bmw.infotainment.vehicle.Vehicle2',speed=()=>h.feeds[V]&&h.feeds[V].statusCarSpeed2;
+  assert(h.worker.status().collection.fields.includes(V+'.statusCarSpeed2'));
+  assert(speed(),'the speed is read');{const go=(t)=>{speed()({speedVehicleCentreOfGravity:50*64});rpm(0);h.tick(t);};E.kw=40;go(3500);go(4500);assert(E.power.wanted&&!E.power.engineOn,JSON.stringify(E.power));assert(c().ev.f===0.5&&!c().ev.regen,'the battery before the needle: '+JSON.stringify(c().ev));E.kw=-10;go(4600);go(5600);assert(c().ev.f>0.2&&c().ev.regen);E.kw=null;go(5700);go(6700);assert(c().ev.f===0.4&&c().ev.regen,'no answer: the needle');}
+  rpm(1400);h.tick(6750);assert.strictEqual(c().ev,null,'the engine runs: as ever');
  }finally{h.worker.stop();await flush();}
 }
 async function hiddenComponentsStopTheirStreams(){
@@ -590,6 +613,6 @@ async function emptyTurnListGapHoldsArrow(){
 }
 (async () => {
     await slowAuxiliaryCadence();await notifierOnlyOutsideTemperature();await outsideTemperatureLikeEDrive();
-    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await ownNavigationLanes();await electricDriving();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
+    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await ownNavigationLanes();await electricDriving();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await turnZoomMap();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
     console.log('PASS: actual worker native-guidance getter gating/instance, immediate HUD-only yield, fresh recovery, optional/stale/provider safety, bounded polling, event/read/provider-reconnect races and complete late-work shutdown');
 })().catch(error => { console.error(error); process.exitCode = 1; });

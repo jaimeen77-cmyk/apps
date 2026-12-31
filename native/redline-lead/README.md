@@ -180,6 +180,26 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
+- 0.15.33: the phone app 1.27 (app 1.7.10): KakaoTalk, texts and calls each with its own switch in the list. The helper is otherwise 0.15.32.
+- 0.15.47: the phone app 1.41 (app 1.7.29): the whole layout of the bar and the circle alert as one. The helper is otherwise 0.15.46.
+- 0.15.50: the lyrics' site asked over the phone's own internet (app 1.7.38, `lyrics-way.js`); the phone app 1.44.
+- 0.15.49: the public speed camera list's CSV, uploaded the same way (app 1.7.32, `cams.js`), kept as `pub-cams.bin`; the QR page for an iPhone; the phone app 1.43.
+- 0.15.48: the phone app 1.42 (app 1.7.31): the registered car found again at another address. The helper is otherwise 0.15.47.
+- 0.15.46: the phone app 1.40 (app 1.7.27): the gear as a readout, nixie digits on Readouts only. The helper is otherwise 0.15.45.
+- 0.15.45: the phone app 1.39 (app 1.7.26): the features' settings kept per screen. The helper is otherwise 0.15.44.
+- 0.15.44: up to eight screens saved on the phone instead of six; the phone app 1.38 (app 1.7.25).
+- 0.15.43: the phone app 1.37 (app 1.7.24): a saved screen copied from the list. The helper is otherwise 0.15.42.
+- 0.15.42: the phone's battery is told again to an app that connects later, and comes also with the phone's low-battery news off (phone app 1.36, app 1.7.23).
+- 0.15.41: the phone app 1.35 (app 1.7.22): a saved screen held down is deleted. The helper is otherwise 0.15.40.
+- 0.15.40: the phone app 1.34 (app 1.7.20): its words only. The helper is otherwise 0.15.39.
+- 0.15.39: the phone app 1.33 (app 1.7.19): the sizes in sight. The helper is otherwise 0.15.38.
+- 0.15.38: the phone app 1.32 (app 1.7.16): `now` also says whether the car is a diesel (`diesel`), for its DPF items.
+- 0.15.37: the phone app 1.31 (app 1.7.15): the Pedal gauge's size. The helper is otherwise 0.15.36.
+- 0.15.36: the phone app 1.30 (app 1.7.13): no HUD layout can be chosen. The helper is otherwise 0.15.35.
+- 0.15.35: the phone app 1.29 (app 1.7.12): more under 배치: the display turned with a button, several parts moved together, width and height alone, the alerts' border each for itself. The helper is otherwise 0.15.34.
+- 0.15.34: the phone app 1.28 (app 1.7.11): the features by kind, the engine warm-up in the danger alerts' one place. The helper is otherwise 0.15.33.
+- 0.15.32: a shared HUD screen from a phone without the app (app 1.7.8, `screen-in.js`): `/screen` opens only while the car's screen asks (`screen: true`); the phone reads the picture's QR by itself (`jsqr.js`, jsQR 1.4.0, Apache-2.0, `LICENSE-jsQR.txt`) and sends the code alone, kept as `screen-in.txt` in the app's data folder. The phone app 1.26.
+- 0.15.31: the phone app 1.25 (app 1.7.7): size, coordinates and arrows also with the phone on its side. The helper is otherwise 0.15.30.
 - 0.15.30: the same file from the paired phone app 1.24 (app 1.7.6): `/msg/cams`, sealed with its key; the car's screen need not be open.
 - 0.15.29: a speed camera file of the driver's own from a phone (app 1.7.5, `cams.js`): `/cams` takes `speedcam.bin` or the zip with it while the app's screen asks (`cams: true`), checks it and keeps only a small list, `my-cams.bin`, in the app's data folder. Nothing gives it out again.
 - 0.15.28: the phone app 1.23 (app 1.7.3): the features' settings the same in every saved screen. The helper is otherwise 0.15.27.

@@ -120,5 +120,5 @@ function cameraOf(nav,list){
  return nav||list||null;
 }
 // A sample for the Position / size preview: every alert at once.
-const SAMPLE={speeding:{limit:30},school:{m:150,text:'150 m',inside:false,limit:30},camera:{m:420,text:'420 m',signal:true,section:false,inside:false,limit:60}};
+const SAMPLE={speed:52,speeding:{limit:30},school:{m:150,text:'150 m',inside:false,limit:30},camera:{m:420,text:'420 m',signal:true,section:false,inside:false,limit:60}};
 module.exports={shownDistance,cameraOf,VehicleAlerts,decode,params,TYPES,KINDS,SAMPLE,FRESH_MS};

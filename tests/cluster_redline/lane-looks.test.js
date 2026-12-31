@@ -82,5 +82,5 @@ assert.deepStrictEqual([undefined,'off','on','x'].map(v=>settings({hudLaneClosin
  const show=(open)=>{const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');p.open=open;const r=new Recorder(1600,520);assert.strictEqual(typeof r.drawImage,'undefined');p.draw(r,'',{});assert(!r.images||!r.images.size,'no pixel images: the Store renderer drops them');const c=new Canvas(1600,520);play(r.words(),c);return c;};
  let c=show('laneLines');if(process.env.SHOT)require('fs').writeFileSync(process.env.SHOT,c.png());
  [1,2,3].forEach(i=>{const x=84+i*367+25;assert(count(c,lit,x,x+300,169,295)>200&&count(c,red,x,x+300,169,295)>60,'card '+i+': '+count(c,lit,x,x+300,169,295)+' / '+count(c,red,x,x+300,169,295));});
- c=show('badgeBox');[[120,230],[420,270],[800,270]].forEach(([x,w])=>assert(count(c,(r,g,b)=>r+g+b>300,x,x+w,380,480)>150,'badge at '+x));}
+ c=show('carAlerts');assert(count(c,(r,g,b)=>r+g+b>300,105,335,306,388)>150,'the badge, drawn from words');}
 console.log('PASS: the lane picture\'s looks (Basic as before, Basic+, 8-bit), the opposite lane not drawn, the picture cards');

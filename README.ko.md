@@ -12,11 +12,18 @@
 | 설치 방법 | **[허드레드라인과 폰 앱 설치 (그림 설명)](docs/INSTALL-HUD-REDLINE.ko.md)** · [모든 앱 설치 안내](docs/INSTALL.ko.md) |
 | 네이버 블로그 | [blog.naver.com/jaimeen77](https://blog.naver.com/jaimeen77) |
 
+android app(apk) 다운로드.
+https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/hud-message.apk
+
 ## 앱 소개
 
-### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.6 · iDrive 7·8 · 한국어/English
+### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.58 · iDrive 7·8 · 한국어/English
 
-
+> **내 BMW, 내가 만드는 화면.**
+>
+> HUD Redline은 HUD와 계기판을 온전히 내 것으로 바꿔 줍니다. RPM, 다음 회전, 주변 상황을 시선을 돌리지 않고 보고, 주행 모드마다 다른 모습으로 꾸밀 수 있습니다.
+>
+> *디자인을 고르고, 원하는 대로 배치하고, 달리세요.*
 
 | HUD 모든 기능 | AR 길안내 |
 |---|---|
@@ -34,12 +41,31 @@
 | 앱 | 하는 일 | 설치 |
 |---|---|---|
 | 계기판 렌더러 `cluster-render` 0.4.2 이상 | HUD와 계기판에 그림을 띄움 | 필수. 함께 설치됨(Store 기본 소스) |
-| 앞차 도우미 `redline-lead` 0.15.30 | 앞차, 차선, 위치 같은 차의 값을 읽고 폰과 연결 | 필수. 함께 설치됨(이 소스) |
+| 앞차 도우미 `redline-lead` 0.15.57 | 앞차, 차선, 위치 같은 차의 값을 읽고 폰과 연결 | 필수. 함께 설치됨(이 소스) |
 | `mgu-deploy` 0.7.17 이상 | Store의 설치 도구 | 필수. 함께 설치됨(Store 기본 소스) |
-| HUD 메시지 앱 1.24 (안드로이드폰) | 카톡·문자·전화, 일정, 폰 날씨와 배터리, 전화 거절 메시지, HUD 꾸미기 | 선택. 기본설정 → HUD 표시등 → 전화기 연동의 QR로 폰에 설치 |
+| HUD 메시지 앱 1.50 (안드로이드폰) | 카톡·문자·전화, 일정, 폰 날씨와 배터리, 전화 거절 메시지, HUD 꾸미기 | 선택. 기본설정 → 안드로이드 앱 다운로드의 QR로 폰에 설치 |
 | 컨트롤러 게이트 `mgu-inputgate` 1.3.0 이상 | 롤러를 쓸 때 순정 목록이 같이 열리지 않게 하고, 전화를 받거나 거절할 때 롤러를 앱이 쓰게 함 | 선택. Store에 `jaimeen77-cmyk/appsKOR` 소스를 등록하고 **Controller gate**를 설치한 뒤 차 화면을 재시작 |
 
 → **[업데이트 소개 (스크린샷)](docs/WHATS-NEW.ko.md)** · **[설명서](docs/CLUSTER-REDLINE.ko.md)** · **[폰에서 꾸민 화면을 BC 모드로 불러오기](docs/PHONE-TO-BC.ko.md)**
+
+### 확대지도 (1.7.46부터)
+
+![확대지도가 작동하는 모습](screenshots/cluster_redline/manual/hud-zoom-map-ko.gif)
+
+회전 전에 **폰 내비의 지도를 확대해서 HUD에** 띄웁니다. 처음에는 꺼져 있습니다. 위 GIF는 앱의 HUD 화면으로 만든 예시이고, 지도는 그린 것입니다.
+
+- **나오는 때**: 회전 300 m 또는 500 m 전부터 나오고, 100 m까지 가까워질수록 20 % 더 커집니다.
+- **크기와 자리**: 작게, 보통, 크게 중에서 고르고 자리는 옮길 수 있습니다.
+- **내비**: 안드로이드 오토와 카플레이의 티맵, 카카오내비, 네이버 지도, 아틀란을 고를 수 있고, 앱마다 지도 위치를 맞추는 칼리브레이션이 있습니다.
+- **지도가 안 나올 수 있는 경우**: 순정 내비로 안내받을 때, 내비 앱이 회전 거리를 차에 보내지 않을 때(카플레이의 아틀란 등)는 나오지 않습니다. 안드로이드 오토의 네이버 지도는 지도 대신 화살표가 나옵니다.
+
+**켜는 방법**
+
+1. Store에서 **Maps on cluster**를 설치하고, 그 앱의 **Show on**을 **Cluster**로 바꿉니다.
+2. 허드레드라인의 **길안내 표시 설정 → 확대지도**에서 **켜짐**을 누릅니다.
+3. 아이폰은 내비 앱의 카플레이 HUD 설정도 켭니다. 네이버 지도는 **설정 → 내비게이션 → 카플레이 HUD**입니다.
+
+→ **[확대지도 설명서](docs/CLUSTER-REDLINE.ko.md#7-4-확대지도)**
 
 ### 아이드라이브 회로 1.0.5 · iDrive 7·8 · 한국어/English
 
@@ -76,6 +102,11 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 계기판 지도 자리에** 보여 줍니다. 360° 카메라(위에서 보기)와 계기판 가운데 지도가 필요합니다. 보조 기능일 뿐이니 거울과 어깨 너머를 꼭 보세요. 원본: SzymonStach19/szs-blindspot(G05·G20에서 확인).
 → **[설명서](apps/szs_blindspot/README.ko.md)**
 
+### MSA 값 확인 0.1.0 · iDrive 7 · 한국어 · 확인용
+
+오토 스타트·스톱(MSA)을 앱에서 끌 수 있는 차인지 알아보는 확인용 앱입니다. 값을 읽기만 하며 MSA를 끄거나 켜지 않습니다.
+→ **[설명서](apps/msa_check/README.ko.md)**
+
 ### 시트 Easy Access 0.20.0 · iDrive 7·8 · 영어·한국어 · Comfort 필요
 
 <img src="apps/seats_easy_access/screenshots/seats-ko.jpg" width="640" alt="시트 Easy Access">
@@ -107,4 +138,5 @@ D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 
 - **스포티파이**: 원본 Spotify(hexlay/idrive7-custom-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.spotify.md)).
 - **사각지대 카메라**: 앱은 원본(SzymonStach19/szs-blindspot)의 MIT, 영상 프로그램 `szs-sidecam`은 GPL-3.0-or-later이며 소스가 [native/szs-sidecam](native/szs-sidecam)에 있습니다([NOTICE](apps/szs_blindspot/NOTICE)).
 - **8게임즈**: 원작 Parked Games의 MIT([NOTICE](apps/parked_games/NOTICE)).
+- `apps/cluster_redline/fine-cams-data.js`: 단속 카메라 데이터, **출처: 파인뷰**. 파인뷰의 승인을 받아 비영리 무료로만 쓰고 출처를 표시합니다. 이 저장소의 라이선스가 적용되지 않습니다.
 - 그 밖의 앱과 런타임 킷: MIT([LICENSE](LICENSE)).

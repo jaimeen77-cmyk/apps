@@ -32,5 +32,5 @@ const root=process.argv[2]?path.join(process.argv[2],'source/javascript'):path.j
  assert(/cluster-render\)$/.test(P.hudStatus.call(st({reason:'renderer_unavailable'}))));
  assert(/\(not_sport\)$/.test(P.hudStatus.call(st({reason:'not_sport'}))));
  assert(P.hudStatus.call({liveState:null}).length>5);
- const src=fs.readFileSync(root+'/settings-ui.js','utf8');assert(/if\(this\.tab===1\)\{cv\.text\(fit\(this\.hudStatus\(\),21\),84,462/.test(src));}
+ assert(/this\.hudStatus\(\)/.test(fs.readFileSync(root+'/settings-deco.js','utf8')),'on the HUD tab\'s first screen');}
 console.log('renderer-quarantine ok');

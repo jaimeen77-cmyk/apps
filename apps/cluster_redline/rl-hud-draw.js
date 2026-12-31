@@ -20,7 +20,7 @@
  *     vfd       the same as a teal vacuum-fluorescent display, unlit segments always faintly lit
  *     vector    the standard layout in outline only (rings, outlined segments, outlined digits)
  *     arc       after the F80/F82 M3/M4's HUD: 8 curved lights over a curved band, the gear under it
- *     ramp      after the G80/G82 M3/M4's: a band climbing then flat, fields going yellow then red
+ *     ramp      after the G80/G82 M3/M4's: a band climbing then flat, shaded, blue-white going yellow then red
  *     dial      after the E60 M5's: a 3/4 dial round the gear, green / orange / red
  *               (these three: hud-m.js, in the originals' colours)
  *   Palettes (setting "hudPalette"): colour (green / yellow / red), amber (night), ice (white / blue);
@@ -47,11 +47,12 @@ const isNum = (x) => typeof x === 'number' && isFinite(x);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /** Colours per palette. low/mid/high: the lights' and bar's three steps; flash: the shift flash. */
+const HOUR = require('./hour-chime').HOUR;   // (1.7.58) hour: the clock on the hour; the VFD's own figures are green, so there yellow
 const PALETTES = {
-    colour: { low: '#2fd27a', mid: '#ffc21a', high: '#ff2a2a', flash: '#ff2a2a', limit: '#ff2a2a', text: '#ffffff', cold: '#3d8bff', warm: '#ffc21a', hot: '#ff2a2a', arrow: '#22e0ff', peak: '#ffffff' },
-    amber: { low: '#c27400', mid: '#ffa000', high: '#ff5a1a', flash: '#ff5a1a', limit: '#ff3a1a', text: '#ffbe55', cold: '#b07a20', warm: '#ffa000', hot: '#ff3a1a', arrow: '#ffbe55', peak: '#ffbe55' },
-    vfd: { low: '#3ef0d0', mid: '#a8fff0', high: '#ff6a3a', flash: '#ff6a3a', limit: '#ff4a2a', text: '#5ff6dc', cold: '#46b4ff', warm: '#ffd34a', hot: '#ff5a3a', arrow: '#5ff6dc', peak: '#d8fff8' },
-    ice: { low: '#8fcfff', mid: '#e6f4ff', high: '#ff3a3a', flash: '#ff3a3a', limit: '#ff3a3a', text: '#ffffff', cold: '#5aa8ff', warm: '#e6f4ff', hot: '#ff3a3a', arrow: '#8fcfff', peak: '#ffffff' },
+    colour: { low: '#2fd27a', mid: '#ffc21a', high: '#ff2a2a', flash: '#ff2a2a', limit: '#ff2a2a', text: '#ffffff', cold: '#3d8bff', warm: '#ffc21a', hot: '#ff2a2a', arrow: '#22e0ff', peak: '#ffffff', hour: HOUR },
+    amber: { low: '#c27400', mid: '#ffa000', high: '#ff5a1a', flash: '#ff5a1a', limit: '#ff3a1a', text: '#ffbe55', cold: '#b07a20', warm: '#ffa000', hot: '#ff3a1a', arrow: '#ffbe55', peak: '#ffbe55', hour: HOUR },
+    vfd: { low: '#3ef0d0', mid: '#a8fff0', high: '#ff6a3a', flash: '#ff6a3a', limit: '#ff4a2a', text: '#5ff6dc', cold: '#46b4ff', warm: '#ffd34a', hot: '#ff5a3a', arrow: '#5ff6dc', peak: '#d8fff8', hour: '#ffd34a' },
+    ice: { low: '#8fcfff', mid: '#e6f4ff', high: '#ff3a3a', flash: '#ff3a3a', limit: '#ff3a3a', text: '#ffffff', cold: '#5aa8ff', warm: '#e6f4ff', hot: '#ff3a3a', arrow: '#8fcfff', peak: '#ffffff', hour: HOUR },
 };
 const VERDICT = { 'SPOT ON': 'low', EARLY: 'mid', LATE: 'high', LIMITER: 'limit', 'COLD REV': 'cold', KNOCK: 'limit' };
 const palette = (name) => PALETTES[name] || PALETTES.colour;
@@ -438,6 +439,8 @@ function scaled(r, k, ox, oy, ky) {
         // (1.6.105) a figure as a nixie tube's, as wide as the plain one; n: day 0 .. 1 night
         nixie: (s, x, y, size, n, o) => { if (typeof r.blit !== 'function') return r.text(s, X(x), Y(y), size * m, '#ffb45a', o); const w = r.textWidth(s, size * m, o), al = o && o.align; require('./nixie').draw(r, s, X(x) - (al === 'center' ? w / 2 : al === 'right' ? w : 0), Y(y), size * m, w, n); return w; },
         textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,
+        // (1.7.57) the canvas under this surface and where its units land on it: fn(canvas, kx, ky, ox, oy) (ramp-lit.js)
+        raw: (fn) => { if (typeof r.raw === 'function') r.raw((c, a, b, x, y) => fn(c, k * a, ky * b, x + ox * a, y + oy * b)); else if (r.d) fn(r, k, ky, ox, oy); },
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)
         reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * ky); },

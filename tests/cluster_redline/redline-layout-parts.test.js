@@ -19,7 +19,7 @@ const expected={standard:['mode','gear','alert','gauge','rpm','read'],minimal:['
  shift:['alert','gear','mode','rpm','read'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD'],needle:['gauge','gear','mode','readA','readB','readC','readD'],
  rings:['gmeter','gauge','gear','mode','rpm','read'],ribbon:['gauge','gear','mode','readA','readB','readC','readD'],
  calm:['gauge','clock','speed','readA','readB','readC','readD'],
- aux:['gauge','readA','readB','readC','readD'],eco:['gauge','gear','readA','readB','readC','readD'],fuel:['gauge','gear','readA','readB','readC','readD'],music:['gauge'],arnav:['readA','readB','readC','readD'],   /* (1.5.112) text readouts */
+ aux:['gauge','readA','readB','readC','readD'],eco:['gauge','gear','readA','readB','readC','readD'],fuel:['gauge','gear','readA','readB','readC','readD'],music:['gauge'],none:[],arnav:['readA','readB','readC','readD'],   /* (1.5.112) text readouts */
  gg:['gauge','gmeter','gnow','gear','speed','rpm'],compass:['compass','heading','readA','readB','readC','readD'],vu:['gauge','readA','gear','mode','clock'],navfocus:['nav','gauge','speed','gear'],
  hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],classic:['gauge','alert','readA','readB','readC','readD'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD']};
 RL.stylesFor('hud').forEach(st=>{
@@ -53,7 +53,7 @@ const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});values.hudD
 const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}};
 const page=new SettingsPage(store,null,'test');page.selectTab(1);page.openLayout();
 const parts=page.layoutParts();
-assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD']);
+assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD','RlMark']);
 assert.strictEqual(parts[0].label,'Whole layout');
 page.selectLayoutPart(1,true);page.adjust(0,1);page.adjust(1,-1);
 assert.strictEqual(values.hudRlGearOffsetX,10);assert.strictEqual(values.hudRlGearOffsetY,-10);
@@ -89,7 +89,7 @@ const ribbon=mode=>{const st=Object.assign(stateOf(settings({hudDesign:'rl-ribbo
  const n={};for(let i=0;i<cv.d.length;i+=4)if(cv.d[i+3]>200){const k=cv.d[i]>200&&cv.d[i+2]<80?'orange':cv.d[i+2]>200&&cv.d[i]<120?'blue':cv.d[i+1]>180&&cv.d[i]<120?'green':'';if(k)n[k]=(n[k]||0)+1;}return Object.keys(n).sort((x,y)=>n[y]-n[x])[0];};
 assert.strictEqual(ribbon('SPORT'),'orange');assert.strictEqual(ribbon('COMFORT'),'blue');assert.strictEqual(ribbon('ECO_PRO'),'green');
 // 6. (1.6.89, the user) the M mark on every layout once shown (not over the cluster's album cover), its first place clear of every other element
-['hud','cluster'].forEach(d=>RL.stylesFor(d).forEach(st=>{const has=c=>RL.elements(c,d).some(e=>e.id==='mark'),part=c=>D.partsFor(d,c).some(p=>p.key==='RlMark'),off=settings({[d+'Design']:'rl-'+st});assert(!has(off)&&!part(off),d+' '+st+': off until shown');
+['hud','cluster'].forEach(d=>RL.stylesFor(d).filter(s=>s!=='none').forEach(st=>{const has=c=>RL.elements(c,d).some(e=>e.id==='mark'),part=c=>D.partsFor(d,c).some(p=>p.key==='RlMark'),off=settings({[d+'Design']:'rl-'+st});assert(!has(off)&&!part(off),d+' '+st+': off until shown');
  const cover=d==='cluster'&&st==='music',face=d==='hud'?require(root+'/layout').placement(off,'hud',require(root+'/hud-draw')):{x:0,y:0,w:1088,h:480};
  [['values',['boost','torque','outside','oil']],['values',['boost']],['gauges',['boost','oil']],['off',['boost']]].forEach(([mode,items])=>{const cfg=settings({[d+'Design']:'rl-'+st,[d+'RlMarkHidden']:false,[d+'AuxConfig']:JSON.stringify({mode,items})}),what=d+' '+st+' '+mode+items.length;assert.strictEqual(has(cfg),!cover,what);assert.strictEqual(part(cfg),!cover,what);if(cover)return;
   const s=Object.assign(stateOf(cfg),{rpm:cfg.maxRpm-100});s.aux=Object.assign({torque:300},s.aux,{music:require(root+'/music-draw').sample()});const pl=RL.placed(s,RL.rect(cfg,face,d),d,face),m=pl.find(e=>e.id==='mark').r;assert(m.w>30&&m.h>9,what);
@@ -106,12 +106,12 @@ for(const d of ['hud','cluster'])for(const st of ['calm','music','aux','compass'
 // two own-design pictures stay themselves while a Redline layout is chosen.
 {const {placement}=require(root+'/layout'),HUDP=require(root+'/hud-draw'),pv={};spec.settings.forEach(x=>{pv[x.key]=x.default;});pv.hudAuxConfig=AUX;
  const pg=new SettingsPage({schema:spec.settings,get:k=>pv[k],set:(k,v)=>{pv[k]=v;},setMany(c){Object.assign(pv,c);}},null,'1.2.18');pg.selectTab(1);
- const pick=st=>{pg.activate(pg.keys().indexOf('design'));pg.choose(2+RL.stylesFor('hud').indexOf(st));pg.back();};
+ const M=require('./screens-menu'),pic=()=>M.step(pg,'design','hud','mode-common'),pick=st=>{pic();pg.choose(2+RL.stylesFor('hud').indexOf(st));pg.decoLeave();};
  pick('arc');pg.openLayout();pg.selectLayoutPart(1,true);pg.adjust(0,1);pg.adjust(0,1);pg.back();assert.strictEqual(pv.hudRlGearOffsetX,20);
  pick('ramp');assert.strictEqual(pv.hudRlGearOffsetX,0,'another layout starts from its own (default) positions');pv.hudRlGearOffsetX=-30;
  pick('arc');assert.strictEqual(pv.hudRlGearOffsetX,20,'back on Arc: its positions again');pick('ramp');assert.strictEqual(pv.hudRlGearOffsetX,-30);
- pg.activate(pg.keys().indexOf('design'));pg.choose(0);pg.back();assert.strictEqual(pv.hudDesign,'own');assert.strictEqual(pv.hudRlGearOffsetX,0);
- pg.activate(pg.keys().indexOf('design'));assert.strictEqual(pg.choice,0,'own design focused (Jam top alert bar)');pg.back();pick('arc');pg.activate(pg.keys().indexOf('design'));assert.strictEqual(pg.choice,2+RL.stylesFor('hud').indexOf('arc'),'Redline layout focused');pg.back();pg.back();
+ pic();pg.choose(0);pg.decoLeave();assert.strictEqual(pv.hudDesign,'own');assert.strictEqual(pv.hudRlGearOffsetX,0);
+ pic();assert.strictEqual(pg.choice,0,'own design focused (Jam top alert bar)');pg.back();pg.decoLeave();pick('arc');pic();assert.strictEqual(pg.choice,2+RL.stylesFor('hud').indexOf('arc'),'Redline layout focused');pg.back();pg.back();
  assert(D.partsFor('hud',settings({hudDesign:'rl-arc'}))[0].uniform,'Whole layout: one Size control');
  const inside=(r,f)=>r.x>=f.x-1&&r.y>=f.y-1&&r.x+r.w<=f.x+f.w+1&&r.y+r.h<=f.y+f.h+1;
  for(const d of ['hud','cluster'])for(const st of RL.stylesFor(d))for(const ex of [{},{[d+'RpmGaugeWidthScale']:200,[d+'RpmGaugeOffsetX']:900,[d+'RpmGaugeOffsetY']:900},{[d+'RpmGaugeOffsetX']:-900,[d+'RpmGaugeOffsetY']:-900},{[d+'RlGearWidthScale']:200,[d+'RlGearOffsetX']:700}]){
@@ -119,7 +119,7 @@ for(const d of ['hud','cluster'])for(const st of ['calm','music','aux','compass'
   RL.placed({config:c,rpm:0,gear:'--',aux:{}},l,d,f).forEach(e=>assert(inside(e.r,RL.room(f,d)),[d,st,JSON.stringify(ex),e.id,JSON.stringify(e.r)].join(' ')));}
  const own=settings({clusterDesign:'rl-hexagon'}),a1=CL.draw({config:Object.assign({},own,{clusterDesign:'own',clusterAlertStyle:'bar'}),rpm:4000,gear:'D3',aux:{}});
  const page2=new SettingsPage({schema:spec.settings,get:k=>({clusterDesign:'rl-hexagon'})[k]!==undefined?'rl-hexagon':pv[k],set(){},setMany(){}},null,'1.2.18');
- let calls=[];page2.preview=function(cv,c,x,y,w,d){calls.push(c[d+'Design']);};page2.selectTab(2);page2.activate(page2.keys().indexOf('design'));page2.draw(new Canvas(1600,520),null,null);
+ let calls=[];page2.preview=function(cv,c,x,y,w,d){calls.push(c[d+'Design']);};M.step(page2,'design','cluster','mode-sport');calls=[];page2.draw(new Canvas(1600,520),null,null);
  assert.deepStrictEqual(calls,['own','own'],'the two design pictures stay the own designs');}
 {const rb=settings({hudDesign:'rl-ribbon'}),m0=RL.bounds({config:rb,rpm:0,gear:'--',aux:{}},'mode','hud'),m1=RL.bounds({config:rb,rpm:0,gear:'--',aux:{},mode:'SPORT'},'mode','hud');
  assert.deepStrictEqual(m0,m1,'mode extent independent of the live drive mode');const {Canvas:C2}=require(root+'/kit/canvas'),w=new C2(1,1).textWidth(require(root+'/strings').language()==='ko'?'컴포트':'COMFORT',34*400/1088,{font:'bold'});assert(m0.w>=w,'room for the longest drive-mode name');}

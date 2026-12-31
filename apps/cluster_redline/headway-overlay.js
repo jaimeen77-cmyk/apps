@@ -22,6 +22,16 @@ function content(v,mode) {
 // beside it in thin figures; a thin rule under them with a short stroke of the colour, then the distance and the
 // closing speed (in the colour). Red (under 1.0 s) adds the gap bars under the car.
 const RGB={red:[255,52,58],amber:[255,154,31],ok:[62,200,245]};
+// (1.7.11, the user) the Position / size preview: what comes only at times, faintly: 'Moving off' (it takes the time gap's
+// place then; beside it here, a word a line, as both could not be read) and the two bars under a car too close
+function faintParts(cv,v,x) {
+    const a=Math.round(255*require('./faint').ALPHA),o={font:'bold',literal:true};
+    [36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,RGB.red.concat([a])));
+    if(!v.depart)return;
+    const words=require('./strings').tr('Moving off').split(' ');let size=14;
+    while(size>7&&Math.max(...words.map(t=>cv.textWidth(t,size,o)))>W-x)size-=0.5;
+    words.forEach((t,i)=>cv.text(t,x,31-(words.length-1-i)*(size+1),size,[61,220,106,a],o));
+}
 function paint(cv,v,mode) {
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
     // (1.3.80) the icon cut from the user's reference picture, its glow included (hud-art.js)
@@ -37,6 +47,7 @@ function paint(cv,v,mode) {
     let x=6;
     if(c.dist){B.text(cv,c.dist,x,57,14,'#eef2f6',bold);x+=cv.textWidth(c.dist,14,bold)+9;}
     if(c.closing)B.text(cv,c.closing,x,57,14,col,bold);
+    if(v.faint)faintParts(cv,v,38+cv.textWidth(c.big,size,bold)+5);
     return cv;
 }
 // hold (1.5.11): the caller's object, its canvas reused while the size is the same
@@ -47,12 +58,12 @@ class HeadwayOverlay {
     constructor(client){this.client=client;this.layer=null;}
     // value: lead-vehicle read() or null; mode: 'simple' / 'detail'; preview: the sample, whatever the car says
     tick(value,cfg,mode,preview) {
-        const v0=preview?SAMPLE:value,v=v0&&cfg.hudHeadwayColor==='white'?Object.assign({},v0,{white:true}):v0;   // (1.5.25) Usual colour
+        const v0=preview?require('./faint').on()?Object.assign({faint:true,depart:cfg.hudHeadwayDepart!=='off'},SAMPLE):SAMPLE:value,v=v0&&cfg.hudHeadwayColor==='white'?Object.assign({},v0,{white:true}):v0;   // (1.5.25) Usual colour
         if(!v||(cfg.hudHeadwayHidden&&!preview)){this.hide();return false;}
         const g=require('./display-config').headwayRect(cfg),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h};let l=this.layer;
         if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
         if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return false;l=this.layer={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,visible:false};}
-        const c=content(v,mode),key=[mode,c.big,c.dist,c.closing,c.color].join('/');
+        const c=content(v,mode),key=[mode,c.big,c.dist,c.closing,c.color,v.faint?v.depart?'faint-go':'faint':''].join('/');
         if(l.key!==key){const im=draw(v,mode,r.w,r.h,l),px=l.px&&l.px.length===r.w*r.h*4?l.px.fill(0):(l.px=Buffer.alloc(r.w*r.h*4));
             for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
             this.client.pixels(l.ref,null,px);l.key=key;}

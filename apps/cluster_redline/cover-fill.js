@@ -97,7 +97,7 @@ function reads(state) {
     if (ids === held.ids && now - held.at < HOLD_MS && now >= held.at) return held.list;
     held = { key: k, ids, list, at: now }; return list;
 }
-const TONE = { cold: [120, 190, 255, 255], hot: [255, 90, 80, 255], text: [255, 255, 255, 255] }, GREY = [190, 198, 210, 255];
+const TONE = { cold: [120, 190, 255, 255], hot: [255, 90, 80, 255], text: [255, 255, 255, 255], hour: require('./hour-chime').HOUR }, GREY = [190, 198, 210, 255];
 function readouts(cv, list, w, h) {
     const k = h / H, s = Math.min(w, h), x0 = Math.round((w - s) / 2), xr = x0 - Math.round(16 * k), xl = x0 + s + Math.round(16 * k), tw = xr - Math.round(24 * k);
     const vz = Math.round(56 * k), lz = Math.round(22 * k), uz = Math.round(20 * k), row = Math.round(100 * k), bottom = h - Math.round(40 * k), gap = Math.round(6 * k);

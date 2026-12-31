@@ -1,7 +1,7 @@
 'use strict';
 // node bundle.js <the car app's built sources (dev-test.sh's stage)/source/javascript> <out dir>: index.html, app.js, app.css
 const esbuild = require('esbuild'), fs = require('fs'), path = require('path'), [car, out] = process.argv.slice(2).map((p) => path.resolve(p)), here = __dirname;
-const EMPTY = /^(crypto|http|https|net|os|v8|vm|child_process|dgram|tls|url|perf_hooks|inspector|worker_threads)$/, HEAVY = /\/(speed-cams-data|traffic-lights-data|lyrics-net|worker|settings-bg|car-meter-frames|my-picture-source|report)$/;
+const EMPTY = /^(crypto|http|https|net|os|v8|vm|child_process|dgram|tls|url|perf_hooks|inspector|worker_threads)$/, HEAVY = /\/(speed-cams-data|fine-cams-data|traffic-lights-data|lyrics-net|worker|settings-bg|car-meter-frames|my-picture-source|report)$/;
 esbuild.build({
     entryPoints: [path.join(here, 'app.js')], bundle: true, minify: true, platform: 'browser', target: 'chrome80', charset: 'utf8', outfile: path.join(out, 'app.js'), define: { __dirname: '"/car"', __filename: '"/car/x.js"', global: 'window' }, inject: [path.join(here, 'shim/globals.js')], nodePaths: [path.join(here, 'node_modules')], logLevel: 'error', legalComments: 'none',
     plugins: [{ name: 'car', setup(b) {

@@ -28,8 +28,8 @@ function valuesOf(fav, schema) { const { SettingsPage } = require('./settings-ui
 function withoutFavs(text, d, values, get, schema) {
     if (typeof text !== 'string' || text.indexOf('"fav') < 0) return text;
     const all = D.modeSetupCopy(values, d), out = {};
-    D.MODE_GROUPS.forEach((g) => { const n = numberOf(all[g].out), fav = n && parse(get('favorite' + n)); out[g] = !n ? { out: all[g].out } : fav ? { out: entryOf(valuesOf(fav, schema), d, g).out } : { out: 'stock' }; if (all[g].screen) out[g].screen = all[g].screen; });
-    return JSON.stringify(out);
+    D.MODE_GROUPS.forEach((g) => { const n = numberOf(all[g].out), fav = n && parse(get('favorite' + n)); out[g] = Object.assign({}, all[g], !n ? null : fav ? { out: entryOf(valuesOf(fav, schema), d, g).out } : { out: 'stock' }); });
+    return D.modeSetupText(out);
 }
 /** The background app's settings for the drive mode now. */
 class ModeFav {
@@ -52,9 +52,9 @@ class ModeFav {
         const over = Object.assign({}, raw), schema = this.o.schema();
         ['hud', 'cluster'].forEach((d) => {
             if (typeof raw[d + 'ModeSetup'] !== 'string' || raw[d + 'ModeSetup'].indexOf('"fav') < 0) return;
-            const all = D.modeSetupCopy(base, d), p = pick[d], fav = p.n && held !== d ? parse(text[d]) : null;
-            if (fav) { const v = valuesOf(fav, schema); Object.keys(v).forEach((k) => { if (mine(d, k) && !(d === 'hud' && STAY.test(k))) over[k] = v[k]; }); all[p.entry] = Object.assign(entryOf(v, d, p.group), { fav: p.n }); }
-            else if (p.n) all[p.entry] = { out: held === d ? 'redline' : 'stock', fav: p.n };   // the slot empty: the car's own display
+            const all = D.modeSetupCopy(base, d), p = pick[d], fav = p.n && held !== d ? parse(text[d]) : null, waze = all[p.entry].waze;
+            if (fav) { const v = valuesOf(fav, schema); Object.keys(v).forEach((k) => { if (mine(d, k) && !(d === 'hud' && STAY.test(k))) over[k] = v[k]; }); all[p.entry] = Object.assign(entryOf(v, d, p.group), { fav: p.n, waze }); }
+            else if (p.n) all[p.entry] = { waze, out: held === d ? 'redline' : 'stock', fav: p.n };   // the slot empty: the car's own display
             over[d + 'ModeSetup'] = JSON.stringify(all);
         });
         const config = this.o.settings(over);
@@ -62,4 +62,28 @@ class ModeFav {
         return config;
     }
 }
-module.exports = { ModeFav, numberOf, used, entryOf, valuesOf, withoutFavs, parse, mine, STAY, COUNT };
+/** The display a screen is being set up for (bcEditBefore, bc-follow.js editBefore), or null. */
+function editedDisplay(text) { let v = null; try { v = JSON.parse(text || 'null'); } catch (e) { v = null; } return v && (v.display === 'hud' || v.display === 'cluster') ? v.display : null; }
+/** (1.7.22, the user's report: "the whole layout made smaller is large again once it is no longer selected") A screen is being set up on
+ *  the settings screen (bcEditBefore) while the drive mode now shows a favourite, or a screen kept whole for it. A selected part's preview
+ *  shows what is set; with nothing selected the favourite or the mode's own screen came back at its own size. Until the setup ends the
+ *  display keeps showing what is set. A mode on the stock display stays on it. */
+class Editing {
+    // o: { settings(raw) }
+    constructor(o) { this.o = o; this.mode = null; this.memo = null; }
+    /** {raw, base} themselves when nothing is being set up, or the mode shows the settings anyway. */
+    use(raw, base, mode) {
+        if (mode) this.mode = mode;   // the mode not heard for a moment: the last one
+        if (!raw.bcEditBefore) { this.memo = null; return { raw, base }; }
+        if (!presence.fresh() || !this.mode) return { raw, base };
+        const m = this.memo; if (m && m.base === base && m.mode === this.mode) return m.v;
+        const d = editedDisplay(raw.bcEditBefore), e = d && D.modeEntry(base, d, this.mode);
+        let v = { raw, base };
+        if (e && (numberOf(e.out) || e.out === 'redline' && e.screen)) {
+            const all = D.modeSetupCopy(base, d), waze = all[e.group].waze; all[e.group] = Object.assign({ out: 'redline' }, waze ? { waze } : null);
+            const r = Object.assign({}, raw, { [d + 'ModeSetup']: D.modeSetupText(all) }); v = { raw: r, base: this.o.settings(r) };
+        }
+        this.memo = { base, mode: this.mode, v }; return v;
+    }
+}
+module.exports = { ModeFav, Editing, editedDisplay, numberOf, used, entryOf, valuesOf, withoutFavs, parse, mine, STAY, COUNT };

@@ -3,18 +3,21 @@
 // and for each drive mode; only while the phone app and the car are connected; the small and the large HUD kept apart")
 // A saved screen is {id, name, small, savedAt, values}: every setting of the HUD's look, its places and what is on, nothing
 // else (keys). The phone app 1.13 makes them with this app's own code (native/hud-message/web) and the helper (0.15.15,
-// screens.js) hands them on; every value is checked here again before it is used.
+// screens.js) hands them on; every value is checked here again before it is used. (1.7.25, the user) up to eight.
 const D = require('./display-config'), MF = require('./mode-fav');
-const MOST = 6, LONG = 20000;
+const MOST = 8, LONG = 20000;
 // (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
 // (1.7.0, the user: "set all of it in the phone app") the features' limits: in a screen only when chosen there, else the car's
-const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity'];
+// (1.7.58, the user: "in the phone app too") on the hour (hour-chime.js), the same way; the sound's number
+// is chosen in the car alone, where it is heard (the user)
+const HOUR = ['hourClock', 'soundHour'];
+const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity', 'navThen', 'navReroute'].concat(HOUR);
 // kept as one text, not among the defaults. arrangeWas: what a feature switched off was set to, brought back with it
 const TEXTS = ['hudRlLayouts', 'arrangeWas'];
 const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC, LIMITS);   // link...: Phone call / message, switched on HUD arrangement
 // not the HUD's look: kept as set in each car (limits, units, sources, what the car's own signals need, checks)
-const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|navShare|navProbeLog|navProbeReset95|navReroute|navThen)$|LayoutSlot\d$/;
+const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|navShare|navProbeLog|navProbeReset95)$|LayoutSlot\d$/;
 /** The settings a saved screen holds, from the schema and the defaults. */
 function keys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), TEXTS))).filter((k) => (TEXTS.indexOf(k) >= 0 || MF.mine('hud', k) || MORE.indexOf(k) >= 0) && !OWN.test(k)); }
 /** A place or a size: only right on a HUD of the same size. */
@@ -73,20 +76,20 @@ const SETTLE_MS = 20000, SEND_MS = 2000, FRESH_MS = 3000;
 /** The background app's side: the phone's list from the helper, and the car's screen to it. */
 class PhoneScreens {
     // send(object): to the helper; list, defaultOf, choices as above
-    constructor(send, list, defaultOf, choices, app) { this.send = send; this.keys = list; this.defaultOf = defaultOf; this.choices = choices; this.app = app; this.v = null; this.list = []; this.on = false; this.askedAt = -Infinity; this.sentAt = -Infinity; this.mine = null; this.config = null; this.small = null; this.linkedAt = null; }
+    constructor(send, list, defaultOf, choices, app) { this.send = send; this.keys = list; this.defaultOf = defaultOf; this.choices = choices; this.app = app; this.v = null; this.list = []; this.on = false; this.askedAt = -Infinity; this.sentAt = -Infinity; this.mine = null; this.config = null; this.small = null; this.diesel = false; this.linkedAt = null; }
     event(m) { this.v = String(m.v || ''); this.list = checkList(m.list, this.keys, this.defaultOf, this.choices); }
     /** Each frame's end, cheap: st: the helper's word ({on, v, now}) and its age, config: what the HUD shows now, small: the
-     *  smaller HUD, stored(key): the places each layout keeps and what was switched off (not among the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
-    tick(at, st, age, config, small, linked, stored) {
+     *  smaller HUD, diesel (1.7.16): a diesel car, which the phone app remembers, stored(key): the places each layout keeps and what was switched off (not among the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
+    tick(at, st, age, config, small, linked, stored, diesel) {
         if (!linked) this.linkedAt = null; else if (this.linkedAt === null) this.linkedAt = at;
         this.on = !!(st && st.on && age <= FRESH_MS && st.v === this.v);
         if (!st || age > FRESH_MS) return; if (st.v === null || st.v === undefined) { if (this.v !== null && !st.on) { this.v = null; this.list = []; } return; }
         if (st.v !== this.v && at - this.askedAt >= 1000) { this.askedAt = at; this.send({ t: 'screensGet' }); }
         // the size not sure yet: nothing said, so that the phone never takes the large HUD for the small one's
         if (this.linkedAt === null || !small && at - this.linkedAt < SETTLE_MS) return;
-        if (this.config !== config || this.small !== !!small) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; const values = valuesOf(this.keys, (k) => (TEXTS.indexOf(k) >= 0 ? stored && stored(k) || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values])), values }; }
-        if (this.mine && st.now !== this.mine.v && at - this.sentAt >= SEND_MS) { this.sentAt = at; this.send({ t: 'screenNow', v: this.mine.v, small: this.small, app: this.app, values: this.mine.values }); }
+        if (this.config !== config || this.small !== !!small || this.diesel !== !!diesel) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; this.diesel = !!diesel; const values = valuesOf(this.keys, (k) => (TEXTS.indexOf(k) >= 0 ? stored && stored(k) || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values].concat(this.diesel ? ['diesel'] : []))), values }; }
+        if (this.mine && st.now !== this.mine.v && at - this.sentAt >= SEND_MS) { this.sentAt = at; this.send({ t: 'screenNow', v: this.mine.v, small: this.small, app: this.app, values: this.mine.values, diesel: this.diesel }); }
     }
     status() { return { on: this.on, list: this.on ? this.list : [] }; }
 }
-module.exports = { MOST, ACC, LIMITS, TEXTS, wasOf, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };
+module.exports = { MOST, ACC, HOUR, LIMITS, TEXTS, wasOf, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };

@@ -22,7 +22,9 @@ the other apps'; it does not cover Cluster Redline 1.3.10 and later.
 See [`apps/cluster_redline/NOTICE`](apps/cluster_redline/NOTICE) for the full list and license texts:
 
 - `apps/cluster_redline/cluster_render_client.js`: Robert Nisipeanu, MPL-2.0 (`LICENSES/MPL-2.0.txt`),
-  based on `robertnisipeanu/idrive-apps`; locally modified (deferred initial visibility).
+  based on `robertnisipeanu/idrive-apps`; locally modified (deferred initial visibility, `host` messages).
+- `apps/cluster_redline/cluster_map_pictures.js`: Robert Nisipeanu, MPL-2.0, from Maps on cluster (waze-on-cluster)
+  in `robertnisipeanu/idrive-apps`; locally modified (rows read only when asked for).
 - Runtime kit and build/install tooling: `cauliflowermossgrape/idrive7-apps`, MIT (`LICENSE`).
 - `apps/cluster_redline/rl-hud-draw.js`, `rl-hud-m.js`: the Redline app's HUD drawing
   (`cauliflowermossgrape/idrive7-apps` Redline, HUD output by @biscotit), MIT.
@@ -42,6 +44,8 @@ See [`apps/cluster_redline/NOTICE`](apps/cluster_redline/NOTICE) for the full li
   `apps/speedcam_ua/position.js` (Zakh294/bmw-sugar-apps, MIT, Copyright (c) 2026 Zakhar Vityk), written anew in
   JavaScript for this app with Korea's bounds. MIT licence: the above copyright notice and this permission notice shall
   be included in all copies or substantial portions of the Software (https://opensource.org/license/mit).
+- `native/redline-lead/jsqr.js` (the QR reader of the shared-screen page, 1.7.8): jsQR 1.4.0, Cosmo Wolfe, Apache-2.0
+  (`native/redline-lead/LICENSE-jsQR.txt`), minified, otherwise unchanged.
 - Korean font: Noto Sans CJK KR, OFL-1.1, supplied by the Korean-enabled kit.
 - `patches/`: the optional native parked-recovery patch, a modification of the GPL-3.0-or-later
   cluster-render SlotManager from `robertnisipeanu/idrive-apps`, provided as corresponding source

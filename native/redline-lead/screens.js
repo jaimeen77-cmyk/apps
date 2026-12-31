@@ -1,16 +1,16 @@
 'use strict';
-// redline-lead 0.15.15 (app 1.6.98, phone app 1.13, the user: up to six HUD screens kept on the phone, taken over in the car
+// redline-lead 0.15.15 (app 1.6.98, phone app 1.13, the user: up to six HUD screens, eight since 0.15.44, kept on the phone, taken over in the car
 // "only while the app and the car are connected"). The car cannot call the phone, so the phone asks:
 //   POST /msg/screens  {id, screens: true, phone, v, now, list?}, sealed as its messages are (messages.js)
 //     phone: which phone; v: the version of its saved screens; now: the version of the car's screen it has
 //     list: the saved screens [{id, name, small, savedAt, values}], sent only after the car asked for them
 //   answered sealed too, at once when there is something to say, else after HOLD_MS, and the phone asks again:
 //     {for: id, need: true}            the car does not have that version: send the list
-//     {for: id, now: {v, small, app, values}}  the HUD screen the car shows now
+//     {for: id, now: {v, small, app, values, diesel}}  the HUD screen the car shows now (diesel: a diesel car, 0.15.38)
 //     {for: id, other: true}           another phone is connected
 // Connected: a request is open, or the last one ended at most GAP_MS ago. The list is only in memory, forgotten
 // when the phone is gone for FORGET_MS or the phone link is switched off. The app checks every value again itself.
-const HOLD_MS = 10000, GAP_MS = 4000, FORGET_MS = 60000, MOST = 6, KEYS = 700, LONG = 20000, ALL = 240 * 1024, KEEP = 400;
+const HOLD_MS = 10000, GAP_MS = 4000, FORGET_MS = 60000, MOST = 8, KEYS = 700, LONG = 20000, ALL = 240 * 1024, KEEP = 400;
 const text = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n) : '');
 
 /** The saved screens of a request, only plain values; null when there is no list in it. */
@@ -58,10 +58,10 @@ class Screens {
     }
     /** The saved screens to the app: as they come, and when it asks (started later than the phone). */
     tell() { if (this.list) this.send({ t: 'screens', v: this.v, list: this.list }); }
-    /** The HUD screen now, from the app: {v, small, app, values}. */
+    /** The HUD screen now, from the app: {v, small, app, values, diesel}. */
     screenNow(c) {
         const v = text(c.v, 40); if (!v || !c.values || typeof c.values !== 'object') return;
-        this.now = { v, small: c.small === true, app: text(c.app, 16), values: c.values };
+        this.now = { v, small: c.small === true, app: text(c.app, 16), values: c.values, diesel: c.diesel === true };
         if (this.waiting && this.waiting.m.now !== v) this.answer({ now: this.now });
     }
 }

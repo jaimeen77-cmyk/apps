@@ -123,7 +123,7 @@ class Outputs {
             const rpm=fx?fx.rpm:pv&&(pv.tab!=='nav'||pv.mode)?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
             // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
-            const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
+            const nav=name==='hud'&&(pv&&pv.tab==='nav'||!this.hudStock&&navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
             const selected=rpm||nav?'redline':'stock';
             out.renderRpm=rpm;out.aux=this.aux||{};out.ev=pv?null:this.ev||null;out.turn=this.turn||null;
             out.requiresRpm=!pv&&rpm&&D.faceRpmNeeded(local,name);out.preview=pv;out.turnPreview=name==='hud'&&turnPreview;out.turnInLayer=name==='hud'&&turnInLayer;
@@ -132,7 +132,7 @@ class Outputs {
             out.navigation = (name === 'hud' || local.clusterDesign === 'rl-navfocus') && navAllowed(local,this.policy.mode) ? navigation : null;
             // Navigation setting: the cluster gives way to route guidance (Waze over CarPlay / Android Auto, or any).
             // (1.6.44) not with Route & standstill, which shows the guidance itself
-            const yielded=name==='cluster'&&!pv&&cfg.clusterYieldGuidance!=='off'&&local.clusterDesign!=='rl-guide'&&!!this.guidanceYield;
+            const yielded=name==='cluster'&&!pv&&D.wazeYield(cfg,this.policy.mode)&&local.clusterDesign!=='rl-guide'&&!!this.guidanceYield;
             // An open door: the cluster gives way so the car's own door-open warning is not covered (door-alert.js).
             const doorYield=name==='cluster'&&!pv&&!!this.doorYield;
             // the cruise control (ACC) shown on the cluster (1.3.97, the helper's FASuS): the car's own ACC display is not covered
@@ -144,7 +144,7 @@ class Outputs {
             // (1.6.17, the user) the cluster's Music layout (the album cover) with no song: the cluster's own screen
             const musicYield=name==='cluster'&&!pv&&local.clusterDesign==='rl-music'&&!local.clusterRpmGaugeHidden&&!(this.aux&&this.aux.music);
             const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield || musicYield;
-            const ov = { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && (cfg.hudHideWaze === 'always' || cfg.hudHideWaze !== 'off' && D.sportMode(this.policy.mode)), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked };
+            const ov = { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && !this.mapExclusive /* (1.7.46) zoom-map.js: its box hides them then */ && D.hidesOthers(cfg, this.policy.mode), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked };
             // (1.4.44, CPU) the display's settings with these four: the same object while they and the settings are the
             // same (a copy of 500+ keys, and its check, was ~0.3 ms a frame on the host)
             const memo = this.displayCfg || (this.displayCfg = {}), m = memo[name];

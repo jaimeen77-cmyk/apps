@@ -4,8 +4,13 @@
 // list knows a light ahead. Dark is see-through on the HUD glass. (The canvas is loaded when drawing.)
 const DW = 118, DH = 70;
 const COL = { red: [255, 46, 46], yellow: [255, 196, 0], green: [40, 220, 110] };
-/** v: {colour: 'red' | 'yellow' | 'green' | null, go, left (the left-turn arrow lit), m (metres to a listed light, when no colour)} */
+/** The picture of v; v.faint (the Position / size preview): "Go" under it, faintly, as it comes when the light turns green. */
 function drawSized(v, w, h) {
+    const cv = drawLight(v, w, h);
+    return v.faint ? require('./faint').lay(cv, drawLight(v, w, h), drawLight(Object.assign({}, v, { go: true }), w, h)) : cv;
+}
+/** v: {colour: 'red' | 'yellow' | 'green' | null, go, left (the left-turn arrow lit), m (metres to a listed light, when no colour)} */
+function drawLight(v, w, h) {
     const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr;
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = 0, lh = 44 * s, grey = !v.colour;
@@ -52,6 +57,6 @@ function white(cv, v, s, x, lh, grey, tr) {
     return cv;
 }
 // what is drawn (a new picture only when it changes): the colour, go, the distance to 10 m
-function key(v) { return v ? JSON.stringify([v.colour || null, !!v.go, !!v.left, v.colour ? null : typeof v.m === 'number' ? Math.round(v.m / 10) : null, v.style || '']) : ''; }
+function key(v) { return v ? JSON.stringify([v.colour || null, !!v.go, !!v.left, v.colour ? null : typeof v.m === 'number' ? Math.round(v.m / 10) : null, v.style || '', !!v.faint]) : ''; }
 const SAMPLE = { colour: 'red', go: false };
 module.exports = { drawSized, key, SAMPLE, DW, DH };

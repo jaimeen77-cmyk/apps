@@ -74,6 +74,12 @@ class Controller {
         // Keep the latest ownership through a drop: a new layer need not
         // produce another target event if the native slot has not changed.
     }
+    /** (1.7.39) others-off.js: the HUD face and its picture as overlay layers from z on, above that one; null: as before. In place. */
+    lift(z) {
+        z = z || 0; if (z === (this.lifted || 0)) return; this.lifted = z;
+        const at = (ref, up, own) => { if (ref) this.client.set(ref, z ? { klass: 'overlay', z: z + up } : { klass: 'content', z: own }); };
+        at(this.ref, 0, 100); Object.keys(this.flips || {}).forEach((k) => at(this.flips[k].ref, 1, 101));
+    }
     yieldGuidance() {
         // Retain the RPM image while letting the native HUD own the slot.
         // Missing/stale maneuvers clear on the next paced frame; they must
@@ -174,7 +180,8 @@ class Controller {
         if (!this.ref) {
             // Preserve alpha inside the image too; shrink its footprint so the
             // frame/text do not extend into the factory dials as 0.5.0 did.
-            this.ref = this.client.image({ target: cfg.displayTarget, klass: panel ? 'overlay' : 'content', z: 100,
+            const lifted = hud && !!this.lifted;   // (1.7.39) others-off.js
+            this.ref = this.client.image({ target: cfg.displayTarget, klass: panel || lifted ? 'overlay' : 'content', z: lifted ? this.lifted : 100,
                 x: rect.x, y: rect.y, w: rect.w, h: rect.h, iw: painter.W, ih: painter.H, sampling: 'bilinear',
                 // An exclusive image keeps its last complete frame if a write
                 // fails; a nonexclusive image is hidden during the rewrite.
@@ -279,10 +286,10 @@ class Controller {
         }
         let box = null;
         if (frame && frame.mine) { try { box = require('./redline-hud').pictureBox(d, display); } catch (e) { box = null; } }
-        const on = flip.update(now, { target: cfg.displayTarget, klass: panel ? 'overlay' : 'content', z: 101, rect, iw: painter.W, ih: painter.H, box, frame, sent: !!this.previous });
+        const on = flip.update(now, { target: cfg.displayTarget, klass: panel || hud && this.lifted ? 'overlay' : 'content', z: hud && this.lifted ? this.lifted + 1 : 101, rect, iw: painter.W, ih: painter.H, box, frame, sent: !!this.previous });
         d.flipbook = flip.status();
         if (on) d.aux = Object.assign({}, d.aux, { car: Object.assign({}, car, { [display]: { flip: true, set: display } }) });
     }
     close() { this.hide(); Object.keys(this.flips).forEach((k) => this.flips[k].release()); this.policy.reset(); this.client.close(); }
 }
-module.exports = { Controller };
+module.exports = { transientFailure, Controller };

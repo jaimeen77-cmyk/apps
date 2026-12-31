@@ -19,10 +19,10 @@ try{
   const full=new Canvas(1600,520);full.chrome={};page.draw(full);assert.strictEqual(full.chrome.tabs.tabs.length,page.visibleTabs().length);
  }
  // 1.3.84: the drive-mode display screen replaces the Sport / All modes rows: a group's output, written for every group
- page.selectTab(1);page.activate(page.keys().indexOf('hudModes'));assert.strictEqual(page.open,'modes');{const cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();}
+ const M=require('./screens-menu');M.open(page,'hud','mode-sport');{const cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='out-redline').run();}
  assert.strictEqual(JSON.parse(values.hudModeSetup).sport.out,'redline');assert.deepStrictEqual(Object.keys(JSON.parse(values.hudModeSetup)),['sport','comfort','eco','other']);page.back();
- page.activate(page.keys().indexOf('design'));page.draw(new Canvas(1600,520));page.choose(1);page.back();assert.strictEqual(values.hudAlertStyle,'circle');
- page.selectTab(2);page.activate(page.keys().indexOf('design'));page.draw(new Canvas(1600,520));page.choose(0);page.back();assert.strictEqual(values.clusterAlertStyle,'bar');
+ M.step(page,'design','hud','mode-common');page.draw(new Canvas(1600,520));page.choose(1);page.draw(new Canvas(1600,520));page.decoLeave();assert.strictEqual(values.hudAlertStyle,'circle');
+ M.step(page,'design','cluster','mode-sport');page.draw(new Canvas(1600,520));page.choose(0);page.draw(new Canvas(1600,520));assert.strictEqual(M.shown(page).clusterAlertStyle,'bar');page.decoLeave();
  if(require(dir+'/kit/locale.json').language==='ko'){
   const atlas=require(dir+'/kit/fonts/korean.json').sizes[0].glyphs;
   for(const label of labels)for(const ch of label)if(/[가-힣]/.test(ch))assert(atlas[ch.charCodeAt(0)],'missing Korean glyph '+ch);

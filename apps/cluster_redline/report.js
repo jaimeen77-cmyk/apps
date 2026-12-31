@@ -11,7 +11,7 @@ function text(o,now){
  const add=(t,v)=>{if(v!==undefined&&v!==null)out.push(t+': '+JSON.stringify(v));};
  out.push('## now');['reason','mode','rpm','gear','shift','engineStopped','layerState','targetState','targetHolder','targetReason','errors','driving','transitions','modeAgeMs','rpmAgeMs'].forEach(k=>add(k,s[k]));
  ['hud','cluster'].forEach(d=>{const v=s.outputs&&s.outputs[d];if(v)add(d,{requested:v.requested,reason:v.reason,layerState:v.layerState,targetState:v.targetState,targetHolder:v.targetHolder,failure:v.failure});});
- ['headway','departure','laneLines','pdc','tpms','ice','battery','warmUp','acc'].forEach(k=>add(k,s[k]));
+ ['headway','departure','laneLines','pdc','tpms','ice','battery','dpf','warmUp','acc'].forEach(k=>add(k,s[k]));
  const a=s.auxiliary;if(a){out.push('','## values received');(a.sources||[]).forEach(e=>out.push(e.field+': '+(e.available?'offered':'not offered')+(e.wanted?' · wanted':'')+' · '+e.received+(e.error?' · '+e.error:'')));add('not in this car',a.missingOptional);}
  if(s.collection)add('subscribed',s.collection.fields);
  out.push('','## settings changed from the default');Object.keys(o.changed||{}).sort().forEach(k=>out.push(k+' = '+JSON.stringify(o.changed[k]).slice(0,300)));

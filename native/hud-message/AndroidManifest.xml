@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.hudredline.message" android:versionCode="25" android:versionName="1.24">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.hudredline.message" android:versionCode="51" android:versionName="1.50">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -17,6 +17,10 @@
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- (1.45) asked for in the app, all else works without it: no holding back while the phone's screen is off -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- (1.45) Android Auto's own word whether it is connected (Auto.java) -->
+    <queries><provider android:authorities="androidx.car.app.connection" /></queries>
     <!-- plain http: the head unit has no certificate; every message is encrypted by the app itself (Seal.java) -->
     <application android:label="@string/app" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="true" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden">

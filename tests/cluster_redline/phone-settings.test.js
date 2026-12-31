@@ -22,7 +22,20 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
             Object.keys(v).forEach((k) => { if (!PS.isPlace(k) && !/Hidden$/.test(k) && !PS.TEXTS.includes(k)) assert.deepStrictEqual(c[k], v[k], m + ': the car has ' + k); }); if (JSON.stringify(v) !== was) { e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, m + ': one step back'); } n++; };
         if (r.type === 'switch') [false, true].forEach((y) => { row(e, x.key, r.name).set(!y); press(y); row(e, x.key, r.name).set(true); }); else r.list.forEach((o) => press(o.id));
     }));
-    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Danger', 'LaneLines', 'Headway', 'CarAlert', 'Msg', 'Weather', 'Turn', 'Blind', 'Guide', 'Music', 'Pdc', 'Door', 'Launch', 'Acc']);
+    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'ZoomMap', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Hour', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
+}
+// (1.7.58, phone app 1.50) on the hour: the car's own unless chosen here; the switch turns both off, and on only the clock
+{
+    const e = new Engine(null, false), h = () => f(e, 'Hour'), names = () => O.rows(e, h()).map((r) => r.name); assert(h().on); assert.deepStrictEqual(names(), ['소리 알람', '시계 알림']); assert.strictEqual(O.summary(e, h()), '시계 색');
+    assert(!PS.HOUR.some((k) => k in e.values()), 'nothing chosen, nothing kept'); const own = { hourClock: 'off', soundHour: 'on', soundHourId: 29 }, c0 = car(own).take(e.values()); assert.deepStrictEqual([c0.hourClock, c0.soundHour, c0.soundHourId], ['off', 'on', 29], 'the car keeps its own');
+    row(e, 'Hour', '소리 알람').set(true); assert.deepStrictEqual(names(), ['소리 알람', '시계 알림'], 'the number in the car alone'); const c = car({ soundHourId: 42 }).take(e.values()); assert.deepStrictEqual([c.soundHour, c.soundHourId], ['on', 42]); assert(!KEYS.includes('soundHourId')); assert.strictEqual(O.summary(e, h()), '소리 · 시계 색');
+    e.flip(h(), false); assert(!h().on); const q = car({}).take(e.values()); assert.deepStrictEqual([q.hourClock, q.soundHour], ['off', 'off']); e.flip(h(), true); assert(h().on && !e.hourNow().sound);
+}
+// (1.7.16, phone app 1.32) the diesel's particulate filter: offered only once a diesel car has been connected
+{
+    const e = new Engine(null, false), has = () => O.rows(e, f(e, 'Danger')).some((r) => r.name === 'DPF 재생'), read = () => e.aux().list.some((x) => x.id === 'dpfSoot'); assert(!has() && !read());
+    Engine.diesel(true); assert(has() && read()); row(e, 'Danger', 'DPF 재생').set(true); row(e, 'Danger', '표시 시간', 'hudDpf').set('10s'); const c = car({}).take(e.values()); assert.deepStrictEqual([c.hudDpf, c.hudDpfShow], ['on', '10s']); assert.strictEqual(O.summary(e, f(e, 'Danger')), '3개 켜짐');
+    e.put({ hudAuxConfig: JSON.stringify({ mode: 'values', items: ['oil', 'dpfSoot'] }) }); const kept = e.values(); Engine.diesel(false); assert(!has() && !read()); assert.strictEqual(O.summary(e, f(e, 'Danger')), '2개 켜짐'); assert.deepStrictEqual(e.aux().items, ['oil']); assert.deepStrictEqual(Engine.check(copy(kept)), kept, 'a screen made for a diesel is kept as it is');
 }
 // the danger alerts: switched one by one; the switch off and on again, also after a save and in the car: only those chosen
 {
@@ -44,16 +57,22 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back'); row(e, 'Danger', W).set(false); e.toggleGroup('Danger', false); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudCutin', 'hudVru'], 'switched off before: stays off');
     row(e, 'Danger', W).set(true); row(e, 'Danger', '끼어들기').set(false); row(e, 'Danger', '보행자·자전거').set(false); assert(e.groupOn('Danger')); assert.strictEqual(O.summary(e, f(e, 'Danger')), '1개 켜짐'); e.toggleGroup('Danger', false); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudWarm'], 'it alone');
     row(e, 'Danger', W).set(false); assert(!e.groupOn('Danger')); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudWarm'], 'the last one off comes back');
-    assert.strictEqual(new Engine(null, false).groupOn('Danger'), true); assert(!O.rows(e, f(e, 'Warm')).length);
+    assert.strictEqual(new Engine(null, false).groupOn('Danger'), true); assert(!f(e, 'Warm'), 'no feature of its own (1.28)');
 }
-// (1.22) the guidance: its four parts and the traffic light under one switch
+// (1.28, the user: "in the order of this screenshot") the guidance's parts and the traffic light by themselves, under a heading, as in the car
 {
-    const e = new Engine(null, false), items = (x) => O.rows(x || e, f(x || e, 'Guide')).filter((r) => r.item && r.on).map((r) => r.item), set = (n, on) => row(e, 'Guide', n).set(on), L = '신호등', off = () => { const was = items(), v = JSON.stringify(e.values()); e.toggleGroup('Guide', false); assert.deepStrictEqual(items(), []); assert(new RegExp('골라 둔 ' + was.length + '개').test(O.summary(e, f(e, 'Guide'))), O.summary(e, f(e, 'Guide')));
-        const c = car({}).take(e.values()); assert.deepStrictEqual([c.hudNavigationEnabled !== false && !c.hudNavHidden, c.hudTrafficLight], [false, 'off']); const b = new Engine(Engine.check(copy(e.values())), false); b.toggleGroup('Guide', true); assert.deepStrictEqual(items(b), was, 'after a save'); e.undo(); assert.strictEqual(JSON.stringify(e.values()), v, 'one step back'); e.toggleGroup('Guide', false); e.toggleGroup('Guide', true); assert.deepStrictEqual(items(), was); };
-    assert.deepStrictEqual(items(), ['Direction', 'Text', 'Lanes']); off(); set(L, true); assert.strictEqual(O.summary(e, f(e, 'Guide')), '4개 켜짐'); off(); set('차선 안내', false); off(); set(L, false); off(); assert.deepStrictEqual(items(), ['Direction', 'Text']);
-    row(e, 'Guide', '화살표 색', 'Direction').set('green'); row(e, 'Guide', '글자 색', 'Text').set('orange'); row(e, 'Guide', '거리 칸', 'Direction').set(false); assert.deepStrictEqual([e.v.navColor, e.v.navTextColor, e.v.navSteps], ['green', 'orange', 'off']);
-    // all off: one switched on comes alone, also a guidance part after the light; the last one off comes back
-    e.toggleGroup('Guide', false); set(L, true); assert.deepStrictEqual(items(), ['Light']); off(); set('길안내 문구', true); assert.deepStrictEqual(items(), ['Text', 'Light']); set(L, false); set('길안내 문구', false); assert.deepStrictEqual(items(), []); e.toggleGroup('Guide', true); assert.deepStrictEqual(items(), ['Text']);
+    assert.deepStrictEqual(Engine.HEADS, { Direction: '길안내', Danger: '위험 알림', Turn: '주행 보조', Launch: '그 외' });
+    const e = new Engine(null, false), G = ['Direction', 'Text', 'Lanes', 'Dest', 'Light'], items = (x) => G.filter((k) => f(x || e, k).on), set = (k, on) => e.flip(f(e, k), on), kept = () => { const c = car({}).take(e.values()), b = new Engine(Engine.check(copy(e.values())), false); assert.deepStrictEqual(items(b), items()); return c; };
+    assert.deepStrictEqual(items(), ['Direction', 'Text', 'Lanes']); set('Light', true); set('Lanes', false); assert.deepStrictEqual(items(), ['Direction', 'Text', 'Light']); kept();
+    row(e, 'Direction', '화살표 색').set('green'); row(e, 'Text', '글자 색').set('orange'); row(e, 'Direction', '거리 칸').set(false); assert.deepStrictEqual([e.v.navColor, e.v.navTextColor, e.v.navSteps], ['green', 'orange', 'off']);
+    // all off: the guidance is off in the car; one switched on comes alone
+    ['Direction', 'Text', 'Light'].forEach((k) => set(k, false)); assert.deepStrictEqual(items(), []); let c = kept(); assert(c.hudNavigationEnabled === false || c.hudNavHidden && c.hudTextHidden); assert.strictEqual(c.hudTrafficLight, 'off');
+    set('Light', true); assert.deepStrictEqual(items(), ['Light']); set('Text', true); assert.deepStrictEqual(items(), ['Text', 'Light']); kept(); const was = JSON.stringify(e.values()); set('Text', false); e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back');
+}
+// (1.28, the user: "no detail setting missing") the turn after next and the rerouting notice: the car's until chosen, then the screen's
+{
+    const e = new Engine(null, false); assert(O.leaves(e, f(e, 'Direction'))); assert.strictEqual(car({ navThen: 'off' }).take(e.values()).navThen, 'off', 'left as in the car'); e.car = { navThen: 'off' }; assert.deepStrictEqual(row(e, 'Direction', '다다음 안내').list.map((x) => [x.on, x.car]), [[false, false], [false, true]]);
+    row(e, 'Direction', '다다음 안내').set('off'); row(e, 'Direction', '경로 재탐색 알림').set('off'); assert(!O.leaves(e, f(e, 'Direction'))); const c = car({}).take(e.values()); assert.deepStrictEqual([c.navThen, c.navReroute], ['off', 'off']);
 }
 // a limit not chosen on the phone: shown as the car's, not saved, and the car keeps its own; also on a BC page
 {
@@ -94,4 +113,36 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     assert.deepStrictEqual(Engine.withCommon(got, c, false), got, 'again: nothing more'); assert.deepStrictEqual(Engine.check(copy(got)), got); const n = Engine.withCommon(null, c, true); assert.deepStrictEqual(Engine.common(n), c, 'a new one, on the small HUD'); assert.strictEqual(n.hudDesign, new Engine(null, true).values().hudDesign); D.setSmallHud(false);
     ['hudDesign', 'hudAuxConfig', 'hudRlLayouts', 'hudHeadwayOffsetX', 'hudAccScale'].forEach((k) => assert(!(k in Engine.common(was)), k)); assert.deepStrictEqual(Engine.withCommon(was, null, false), was);
 }
+// (1.29, the user) KakaoTalk, texts and calls: one button where parts are moved, their switches apart
+{
+    const e = new Engine(null, false), msg = () => e.movable().filter((x) => /^(Kakao|Sms|Tel)$/.test(x.key)); ['Kakao', 'Sms', 'Tel'].forEach((k) => e.toggle(f(e, k).id, true));
+    assert.strictEqual(msg().length, 1); assert.strictEqual(e.nameOf(msg()[0]), '카톡·문자·전화'); e.select(f(e, 'Tel').id); assert.strictEqual(msg()[0].key, 'Tel', 'the one chosen stays chosen'); assert.strictEqual(e.movable().length, e.features().filter((x) => x.on).length - 2);
+    e.toggle(f(e, 'Sms').id, false); assert.strictEqual(e.nameOf(msg()[0]), '카톡·전화'); assert.strictEqual(e.items().filter((x) => /^(Kakao|Sms|Tel)$/.test(x.key)).length, 3);
+    const was = JSON.stringify(e.values()); e.turnOff(msg()[0]); assert.strictEqual(msg().length, 0); assert(['Kakao', 'Sms', 'Tel'].every((k) => !f(e, k).on)); e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back'); assert.strictEqual(e.nameOf(f(e, 'Light')), f(e, 'Light').name);
+}
+// (1.29, the user) border and background: under the danger alerts and the vehicle alerts, each for itself; the picture shows it
+{
+    const e = new Engine(null, false), row = (k) => O.rows(e, f(e, k)).find((r) => r.name === '테두리와 배경'); e.toggle(f(e, 'Danger').id, true); const pic = (id) => (e.select(f(e, id).id), e.draw()).layers.filter((l) => l.id.indexOf(id) === 0).map((l) => Buffer.from(l.rgba).toString('base64')).join(), d = pic('Danger'), c = pic('CarAlert'); assert(d && c); assert(row('Danger').on && row('CarAlert').on);
+    row('Danger').set(false); assert.strictEqual(e.values().hudDangerBox, 'off'); assert(!row('Danger').on && row('CarAlert').on); assert.notStrictEqual(pic('Danger'), d); assert.strictEqual(pic('CarAlert'), c); row('CarAlert').set(false); assert.notStrictEqual(pic('CarAlert'), c); row('Danger').set(true); assert.strictEqual(pic('Danger'), d); assert(Engine.check(e.values())); assert.strictEqual(Engine.common(e.values()).hudCarAlertBox, 'off', 'taken along by a new screen');
+}
+// (1.29, the user) the music layout: lyrics on or off and the look, seen in the picture, kept, and in the car
+{
+    const e = new Engine(null, false); assert.strictEqual(e.music(), null); e.setDesign('music'); const face = () => Buffer.from(e.draw().face.d).toString('base64'), seen = new Set([face()]); assert.strictEqual(e.music().words, false); e.setWords(true); assert.strictEqual(e.values().musicLook, 'cover');
+    e.music().looks.forEach((x) => { e.put({ musicLook: x.id }); seen.add(face()); assert.strictEqual(car().take(e.values()).musicLook, x.id); }); assert.strictEqual(seen.size, 5, 'every look its own picture'); e.put({ musicNone: 'name', musicTint: 'off' }); const v = e.values(), c = car().take(v); assert.deepStrictEqual([c.musicNone, c.musicTint], ['name', 'off']); assert.deepStrictEqual(new Engine(Engine.check(copy(v)), false).values(), v);
+    e.setWords(false); assert.strictEqual(e.music().look, 'cover' === e.values().musicLook ? '' : 'title'); e.setWords(true); assert.strictEqual(e.music().look, 'only', 'as it was'); e.undo(); assert.strictEqual(e.music().words, false);
+}
+// (1.29, the user) the width and the height alone, as in the car, where the part can be stretched
+{
+    const e = new Engine(null, false); e.select('f:Headway'); assert(e.axes()); const was = e.size().v; e.setAxis('w'); assert.deepStrictEqual([e.axis(), e.size().v, e.size().hi], ['w', 100, 130]); e.setSize(120); assert.strictEqual(e.size().v, 120); assert.strictEqual(e.values().hudHeadwayScaleX, 120);
+    e.settle(); e.setAxis('h'); assert.deepStrictEqual([e.size().v, e.size().lo], [100, 95]); e.setAxis('both'); assert.strictEqual(e.size().v, was); assert(e.undo()); assert.strictEqual(e.config().hudHeadwayScaleX, 100); e.toggle(f(e, 'Kakao').id, true); e.select(f(e, 'Kakao').id); assert(!e.axes()); e.setAxis('w'); assert.strictEqual(e.axis(), 'both');
+}
+// (1.29, the user) several chosen: one distance for all, held at the edge, one step back; a whole and its part never both
+[null, 'classic', 'arc'].forEach((design) => [false, true].forEach((small) => {
+    const e = new Engine(null, small), d = e.designs().map((x) => x.id); if (design) e.setDesign(d[design === 'arc' ? d.length - 1 : 3]); const l = ['f:Direction', 'f:Lanes'].concat(e.layoutParts().filter((c) => c.on).slice(1, 3).map((c) => c.id)); e.several(true); l.forEach((id) => assert(e.pick(id).ok, id)); if (e.many.length < 3) assert.fail('chosen: ' + e.many);
+    const at = () => e.chosen().map((c) => e.rects(c)[0]), a = at(), start = JSON.stringify(e.values()), same = (b, why) => { const m = b.map((r, i) => [r.x - a[i].x, r.y - a[i].y]); m.forEach((x) => assert(Math.abs(x[0] - m[0][0]) <= 1.6 && Math.abs(x[1] - m[0][1]) <= 1.6, why + ' ' + e.design() + ' ' + small + ' ' + JSON.stringify(m))); return m[0]; };
+    for (let i = 0; i < 12; i++) e.nudge(0, 1); for (let i = 0; i < 12; i++) e.nudge(-1, 0); same(at(), 'arrows'); e.undo(); assert.strictEqual(JSON.stringify(e.values()), start, 'arrows: one step back');
+    const s = e.dragStart(); e.drag(s, -900, -900); e.settle(); const m = same(at(), 'edge'); at().forEach((r) => assert(r.x >= D.HUD_VIEW.x - 2 || m[0] === 0, 'inside')); assert.strictEqual(e.nudge(-1, 0), false); e.undo(); assert.strictEqual(JSON.stringify(e.values()), start);
+    e.many = []; e.pick('f:Lanes'); e.several(false); assert.strictEqual(e.sel, 'f:Lanes'); assert.strictEqual(e.many, null);
+}));
+{ const e = new Engine(null, false); e.toggle(f(e, 'Turn').id, true); const s = e.sides(f(e, 'Turn'))[0]; e.several(true); e.many = []; e.pick('f:Turn'); assert.deepStrictEqual(e.pick(s.id).out, [f(e, 'Turn').name]); assert.deepStrictEqual(e.many, [s.id]); assert.strictEqual(e.pick('f:Pdc').ok, f(e, 'Pdc').on); }
 console.log('PASS: every feature\'s settings from the phone app'); process.exit(0);

@@ -7,7 +7,7 @@ class LaunchOverlay {
     constructor(client) { this.client = client; this.layer = null; }
     // value: {speed, g, time, state, best, newBest} or null; preview: the Position / size sample
     tick(value, cfg, preview) {
-        const draw = require('./launch-draw'), v = preview ? draw.SAMPLE : value;
+        const draw = require('./launch-draw'), v = preview ? require('./faint').on() ? Object.assign({ faint: true }, draw.SAMPLE) : draw.SAMPLE : value;
         if (!v || (cfg.hudLaunch !== 'on' && !preview) || cfg.hudLaunchHidden) { this.hide(); return false; }
         const g = D.launchRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }

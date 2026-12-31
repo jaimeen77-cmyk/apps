@@ -29,17 +29,17 @@ function effective() {
         assert.strictEqual(effective().gearPrefix, undefined); assert.strictEqual(effective().torqueScale, 500);
         assert.strictEqual(effective().sportClusterOutput,'redline');assert.strictEqual(effective().sportHudOutput,'stock');
         const chooseNext=()=>{hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();};
-        // Basic tab: app, settings per driver, HUD lamps, Alerts (1.6.8), Evening mode (1.6.29), then Vehicle preset (its own list since 1.3.x: engine profile, power
+        // Basic tab: the first setup helper and the phone app (1.7.43), app, settings per driver, HUD lamps, Alerts (1.6.8), then Vehicle preset (its own list since 1.3.x: engine profile, power
         // unit, torque unit, shift rpm); the test pressed through the old flat list and had stopped reaching the engine profile
-        hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4400);
+        hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4400);
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().powerUnit,'kW');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().torqueUnit,'kgfm');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().shiftGoal,'off');
-        // the HUD and cluster tabs' first row is Drive-mode display (1.3.84; the Sport / All modes output rows before): its
-        // first button is Sport → Redline, the second Sport → stock
+        // (1.7.9) the HUD and cluster tabs: which screen first (the HUD: all modes common, Sport, ...; the cluster: Sport, ...), then
+        // its menu, whose first buttons are what shows there: Redline app, Stock
         // (a screen's buttons exist once it has been drawn: wait for the frame, as a driver's press does)
         const drawn=()=>new Promise((r)=>setTimeout(r,60));
-        hu.handlers.BTN_HUD();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'hud').sport.out,'redline');
+        hu.handlers.BTN_HUD();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'hud').sport.out,'redline');
         hu.handlers.BTN_NAV();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().navDisplayMode,'excludeSport');
         // (1.5.0) Korean edition: the cluster settings show with Hidden settings (three presses on Basic) -> Cluster settings menu: On
         if(require(path.join(stage,'source/javascript/strings')).language()==='ko'){hu.handlers.BTN_BASIC();hu.handlers.BTN_BASIC();hu.handlers.BTN_BASIC();for(let i=0;i<4;i++)hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(hu.settings.get('clusterMenu'),'on');}

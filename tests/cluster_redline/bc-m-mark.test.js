@@ -2,20 +2,20 @@
 // 1.6.89 (the user: "in the BC mode screens too"): the M mark's button on the layout step of a BC page's (and a drive mode's) own
 // screen, its part on that screen's Position / size step, kept for that page only and shown only while the page is.
 const assert=require('assert'),path=require('path');if(!process.argv[2]){console.log('SKIP: bc-m-mark needs a built stage');process.exit(0);}
-const root=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),BC=require(root+'/bc-follow'),D=require(root+'/display-config'),{settings:norm}=require(root+'/policy'),spec=require(root+'/kit/app-spec.json');
+const root=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),BC=require(root+'/bc-follow'),D=require(root+'/display-config'),{settings:norm}=require(root+'/policy'),spec=require(root+'/kit/app-spec.json'),M=require('./screens-menu');
 const signals={loadConfig:()=>({fields:{IndicatorSteeringColumn:{}}}),watch:()=>Promise.resolve({shutdown(){}})};
 for(const d of ['hud','cluster']){
  const N=d==='hud'?'Hud':'Cluster',pk=BC.PAGES_KEY[d],mk=d+'RlMarkHidden',v={},L=[];spec.settings.forEach(x=>{v[x.key]=x.default;});Object.assign(v,{clusterMenu:'on',['all'+N+'Output']:'bc',['sport'+N+'Output']:'redline',bcHmi:'ID7',bcPages:'',bcHudPages:'',bcIndex:0,[d+'Design']:'rl-standard'});
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;L.forEach(f=>f(k,x));},onChange:f=>L.push(f)};BC.setNow({cluster:false,hud:false});
  const page=new SettingsPage(st,()=>{},'t'),f=page.bcFollow=new BC.BcFollow({settings:st,signals,clock:()=>0,apply:(values,dd)=>{const o=Object.assign({},values);delete o[dd+'Design'];page.setValues(Object.assign(values[dd+'Design']?page.designSwitch(values[dd+'Design'],dd):{},o));}});
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;},find=id=>scr().find(t=>t.id===id),tap=id=>{const t=find(id);assert(t,d+': no '+id);(t.run||t.act)();},on=()=>D.markOn(norm(v),d),kept=p=>JSON.parse(v[pk]).ID7[p].layout[mk];
- const edit=(p,design,mark)=>{page.selectTab(d==='hud'?1:2);page.focus=page.keys().indexOf('bcFollow');page.activate();tap('bc-'+p+'-edit');assert.strictEqual(page.open,'rlDesign');if(mark!==on())tap('rl-mmark');assert.strictEqual(on(),mark);assert.strictEqual(page.open,'rlDesign');tap('rl-'+design);page.choose(2);assert.strictEqual(page.open,'layout');};
+ const edit=(p,design,mark)=>{M.step(page,'design',d,'page-'+p);if(mark!==on())tap('rl-mmark');assert.strictEqual(on(),mark);assert.strictEqual(page.open,'rlDesign');tap('rl-'+design);M.step(page,'aux');page.choose(2);M.step(page,'place');};
  // on: a part of the page's Position / size, moved there; Done keeps it for that page
- edit('trip','arc',true);assert(page.layoutParts().some(p=>p.key==='RlMark'));page.layoutPart=0;page.selectLayoutPart(page.layoutParts().findIndex(p=>p.key==='RlMark'));tap('right');tap('done');assert.strictEqual(page.open,'bc');
+ edit('trip','arc',true);assert(page.layoutParts().some(p=>p.key==='RlMark'));page.layoutPart=0;page.selectLayoutPart(page.layoutParts().findIndex(p=>p.key==='RlMark'));tap('right');tap('done');assert.strictEqual(page.open,'deco');
  assert.strictEqual(kept('trip'),false,'shown on that page');assert.strictEqual(JSON.parse(v[pk]).ID7.trip.layout[d+'RlMarkOffsetX'],10);
- // another page without it: kept as off, said so even though never pressed there; Back changes nothing
- edit('media','dial',false);assert(!page.layoutParts().some(p=>p.key==='RlMark'));tap('done');assert.strictEqual(kept('media'),true);
- {const was=JSON.stringify(v[pk]);page.selectTab(d==='hud'?1:2);page.focus=page.keys().indexOf('bcFollow');page.activate();tap('bc-trip-edit');assert(on(),'set up again: as the page has it');tap('rl-mmark');page.back();assert.strictEqual(JSON.stringify(v[pk]),was,'cancelled');assert(!on(),'the settings as before');}
+ // another page without it: kept as off, said so even though never pressed there; Back in the menu, twice, takes it back
+ edit('media','dial',false);assert.strictEqual(page.layoutParts().some(p=>p.key==='RlMark'),d==='hud','(1.7.11) in the HUD arrangement also while off');tap('done');assert.strictEqual(kept('media'),true);
+ {const was=JSON.stringify(v[pk]);M.step(page,'design',d,'page-trip');assert(on(),'set up again: as the page has it');tap('rl-mmark');page.back();assert.strictEqual(page.open,'deco');page.back();page.back();assert.strictEqual(JSON.stringify(v[pk]),was,'cancelled');assert(!on(),'the settings as before');}
  page.back();
  // driving: each page its own, a page with none kept as the common screen, and off again as BC mode ends
  for(const common of [undefined,true,false]){BC.setNow({cluster:false,hud:false});if(common===undefined)delete v[mk];else v[mk]=common;v.bcCommon='';BC.setNow({cluster:d==='cluster',hud:d==='hud'});
@@ -30,7 +30,7 @@ for(const d of ['hud','cluster']){
   start();v.favorite2=JSON.stringify({version:1,savedAt:1,values:{[d+'Design']:'rl-dial',[mk]:false,['all'+N+'Output']:'bc',['sport'+N+'Output']:'redline'}});page.lastFavLoad=0;page.loadFavorite(2);BC.setNow({cluster:false,hud:false});
   if(d==='hud'){assert.strictEqual(v[d+'Design'],'rl-dial');assert(on(),d+' '+common+': the favourite\'s mark is there as BC mode ends');}else assert.strictEqual(v[d+'Design'],'rl-standard','(1.6.122) a favourite does not load the cluster');v.favorite1=v.favorite2='';}
  // a drive mode's own screen: the same button and part
- {v[mk]=true;page.selectTab(d==='hud'?1:2);page.modeEdit(d,'sport');tap('rl-mmark');tap('rl-arc');page.choose(2);assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport.screen;assert.strictEqual(s.layout[mk],false);assert(!on(),'the common screen as it was');assert.strictEqual(D.screenValues(s,d)[mk],false);}
+ {v[mk]=true;M.step(page,'design',d,'mode-sport');tap('rl-mmark');tap('rl-arc');M.step(page,'aux');page.choose(2);M.step(page,'place');assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport,m=D.screenValues(s.screen,d);assert(!on(),'the common screen as it was');assert.strictEqual(m[mk],false);assert.strictEqual(m[d+'Design'],'rl-arc');}
  f.stop();}
 // the most parts there can be, the mark among them: no button of Position / size over another
 {const v={},RL=require(root+'/redline-hud');spec.settings.forEach(x=>{v[x.key]=x.default;});

@@ -50,7 +50,7 @@ const FRAME_T = 0x46;   /* 'F' */
 const MESH_T = 0x4d;    /* 'M' */
 const MAX_DIRTY = 16;
 const BACKOFF_MS = [250, 500, 1000, 2000];
-const SET_KEYS = ['klass', 'z', 'x', 'y', 'w', 'h', 'visible', 'exclusive', 'prewarm', 'contend', 'guide_hold',
+const SET_KEYS = ['klass', 'z', 'x', 'y', 'w', 'h', 'visible', 'exclusive', 'prewarm', 'contend', 'guide_hold', 'others_fps',
     'opacity', 'rotate', 'sx', 'sy', 'px', 'py'];
 const MESH_KEYS = ['projection', 'fov', 'ortho_h', 'near', 'far', 'cx', 'cy', 'cz', 'crx', 'cry', 'crz'];
 const UNIFORM_WIDTH = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16 };
@@ -124,6 +124,9 @@ class ClusterRender extends EventEmitter {
         this.backend = '';
         this.targets = '';
         this.changes = 0;
+        this.hosts = new Map();      /* target -> the host message sent (host from layers), kept for a reconnect */
+        this.hostLayers = false;     /* the service's hello: it takes host with into */
+        this.hostHide = false;
     }
 
     connect() {
@@ -210,6 +213,9 @@ class ClusterRender extends EventEmitter {
             this.quarantine = '';
             this.backend = ev.backend;
             this.targets = ev.targets;
+            this.hostLayers = ev.host_layers === 1;
+            this.hostHide = ev.host_hide === 1;
+            if (this.hostLayers) this.hosts.forEach((m) => this._send(m));
             this.ready = true;
             this.backoff = 0;
             this._pump();
@@ -220,6 +226,11 @@ class ClusterRender extends EventEmitter {
             this.emit('target', ev.target, ev.state, ev.holder, ev.reason, ev.guide_disabled === 1);
         } else if (ev.ev === 'budget') {
             this.emit('budget', ev.cap_kb_per_s, ev.max_kb_per_s, ev.reason);
+        } else if (ev.ev === 'hosting') {
+            this.emit('hosting', ev.target, ev.into, ev.state, ev.reason || '', ev.by || '');
+        } else if (ev.ev === 'error' && (ev.op === 'host' || ev.op === 'unhost')) {
+            /* a refused host is ended by the service: not sent again after a reconnect */
+            if (ev.op === 'host') { this.hosts.delete(ev.target); this.emit('hosting', ev.target, ev.into, 'refused', ev.reason || '', ''); }
         } else if (ev.ev === 'error') {
             this.emit('refused', ev.op, ev.ref, ev.reason);
         } else if (ev.ev === 'quarantine') {
@@ -500,6 +511,37 @@ class ClusterRender extends EventEmitter {
         const l = this.layers.get(ref);
         if (!l || !l.anims.delete(anim)) return;
         this._send({ op: 'stop', ref: ref, anim: anim });
+    }
+
+    /* Local extension: an image layer the service refused or lost, made again under its ref with its last settings and
+     * its whole picture (overlay-hold.js). */
+    renew(ref) {
+        const l = this.layers.get(ref);
+        if (!l || l.kind !== 'image' || !this.connected) return false;
+        this._send({ op: 'drop', ref: ref });
+        this._send(this._layerMsg(ref, l));
+        if (l.have) { l.whole = true; l.dirty = []; l.dirtyBytes = 0; }
+        this._pump();
+        return true;
+    }
+
+    /* Local extension, after the service's own client: another target's content (Maps on cluster's map) shown in this
+     * client's layers on `into` (PROTOCOL.md "Hosting from layers"). o: target, x, y, w, h, src_x, src_y, src_w, src_h,
+     * shown, hide. One a target, sent again it replaces the last. False where the service does not take it. */
+    host(into, o) {
+        const m = { op: 'host', into: into };
+        ['target', 'x', 'y', 'w', 'h', 'src_x', 'src_y', 'src_w', 'src_h'].forEach((k) => { m[k] = o[k]; });
+        m.shown = flag(o.shown !== false);
+        if (o.hide) m.hide = 1;
+        this.hosts.set(o.target, m);
+        if (!this.ready || !this.hostLayers) return false;
+        this._send(m);
+        return true;
+    }
+
+    unhost(into, target) {
+        if (!this.hosts.delete(target)) return;
+        if (this.ready && this.hostLayers) this._send({ op: 'unhost', into: into, target: target });
     }
 
     /* A layer or an asset; an asset a layer samples stays (the service

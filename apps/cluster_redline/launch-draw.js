@@ -50,7 +50,7 @@ function painter(w, h) {
     return { cv, k, X, Y, text, line, blend };
 }
 /** v: {speed (km/h or null), g (longitudinal, or null), time (s or null), state ('ready' | 'run' | 'done'), best, newBest} */
-function drawSized(v, w, h) {
+function drawLaunch(v, w, h) {
     const P = painter(w, h), { cv, X, Y, text, line } = P;
     const speed = typeof v.speed === 'number' ? String(Math.max(0, Math.round(v.speed))) : '--';
     text(speed, 244, 116, 104, '#ffffff', { font: 'num', align: 'center', sx: 1.45, th: 2.4, shear: 0.24, glow: '#bfefff', glowA: 0.45, glowR: 5 });
@@ -79,8 +79,14 @@ function drawSized(v, w, h) {
     else if (typeof v.best === 'number') text('BEST ' + v.best.toFixed(2), 470, 316, 11, '#8d97a4', { align: 'right', sx: 1.2, shear: 0.15 });
     return cv;
 }
+/** v.faint (the Position / size preview): "NEW BEST" faintly over the best time, whose place it takes on a new best. */
+function drawSized(v, w, h) {
+    const cv = drawLaunch(v, w, h); if (!v.faint) return cv;
+    const o = { best: undefined, newBest: false }, area = { x0: 0.78, y0: 0.9, dy: -0.055 };
+    return require('./faint').lay(cv, drawLaunch(Object.assign({}, v, o), w, h), drawLaunch(Object.assign({}, v, { newBest: true }), w, h), area);
+}
 // the key of what is drawn (a new picture only when it changes): the speed, g to 0.02, the time to 0.1 s while running
 // (at most 10 pictures a second)
-function key(v) { return v ? JSON.stringify([typeof v.speed === 'number' ? Math.round(v.speed) : null, typeof v.g === 'number' ? Math.round(v.g * 50) : null, typeof v.time === 'number' ? (v.state === 'run' ? Math.round(v.time * 10) : v.time) : null, v.state, v.best, v.newBest]) : ''; }
+function key(v) { return v ? (v.faint ? 'faint' : '') + JSON.stringify([typeof v.speed === 'number' ? Math.round(v.speed) : null, typeof v.g === 'number' ? Math.round(v.g * 50) : null, typeof v.time === 'number' ? (v.state === 'run' ? Math.round(v.time * 10) : v.time) : null, v.state, v.best, v.newBest]) : ''; }
 const SAMPLE = { speed: 87, g: 0.78, time: 4.82, state: 'done', best: 4.82, newBest: false };
 module.exports = { drawSized, key, SAMPLE, DW, DH };

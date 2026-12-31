@@ -48,14 +48,12 @@ if(process.argv[2]){
  const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json');
  const values={};spec.settings.forEach(x=>values[x.key]=x.default);Object.assign(values,{hudDesign:'rl-classic',hudRpmGaugeOffsetX:0});
  const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
- page.selectTab(1);page.activate(page.keys().indexOf('hudModes'));let cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();
- cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-own').run();assert.strictEqual(page.open,'rlDesign');
+ const M=require('./screens-menu'),tap=id=>page.draw(new Canvas(1600,520)).targets.find(t=>t.id===id).run();M.open(page,'hud','mode-sport');tap('out-redline');tap('deco-design');assert.strictEqual(page.open,'rlDesign');
  const list=page.draw(new Canvas(1600,520)).targets.map(t=>t.id).filter(x=>/^rl-/.test(x||''));const i=list.indexOf('rl-gg');assert(i>=0,'G-G in the list '+list);
- page.choose(i);for(let n=0;n<4&&page.open!=='layout';n++){if(page.open==='auxMode')page.choose(2);else break;}
- assert.strictEqual(page.open,'layout','then Position / size');values.hudRpmGaugeOffsetX=33;page.draw(new Canvas(1600,520)).targets.find(t=>t.id==='done').run();   // (1.6.22) Done keeps it
+ page.choose(i);assert.strictEqual(page.open,'deco');tap('deco-aux');page.choose(2);tap('deco-place');assert.strictEqual(page.open,'layout','Position / size');values.hudRpmGaugeOffsetX=33;tap('done');   // (1.6.22) Done keeps it
 
- assert.strictEqual(page.open,'modes');const saved=JSON.parse(values.hudModeSetup).sport.screen;assert.strictEqual(saved.design,'rl-gg');assert.strictEqual(saved.layout.hudRpmGaugeOffsetX,33);
+ assert.strictEqual(page.open,'deco');const saved=JSON.parse(values.hudModeSetup).sport.screen;assert.strictEqual(saved.design,'rl-gg');assert.strictEqual(saved.layout.hudRpmGaugeOffsetX,33);assert(saved.features,'(1.7.26) whole');
  assert.strictEqual(values.hudDesign,'rl-classic','the common design back');assert.strictEqual(values.hudRpmGaugeOffsetX,0,'the common positions back');
- cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-common').run();assert.strictEqual(JSON.parse(values.hudModeSetup).sport.screen,undefined,'back to the common screen');
+ tap('deco-follow');assert(JSON.parse(values.hudModeSetup).sport.screen,'asked once more');tap('deco-follow');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.screen,undefined,'back to the common screen');
 }
 console.log('PASS: drive-mode display: groups, the older rows when not saved, saved outputs per group, the group\'s own screen, what is read, the outputs');

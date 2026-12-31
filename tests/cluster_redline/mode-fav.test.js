@@ -8,7 +8,7 @@ const store={schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChang
 const scr=()=>page.draw(new Canvas(1600,520),null,{}).targets,tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);t.act();};
 const setup=o=>JSON.stringify(Object.assign({sport:{out:'stock'},comfort:{out:'stock'},eco:{out:'stock'},other:{out:'comfort'}},o)),out=(d,g)=>JSON.parse(vals[d+'ModeSetup'])[g].out;
 // no favourite: said so, nothing chosen
-page.selectTab(1);page.focus=page.keys().indexOf('hudModes');page.activate();assert.strictEqual(page.open,'modes');const was=vals.hudModeSetup;tap('mode-sport-fav');assert.strictEqual(vals.hudModeSetup,was);assert(page.modeNote);
+const M=require('./screens-menu'),favOf=(d,g)=>{M.open(page,d,'mode-'+g);tap('out-fav');};const was=vals.hudModeSetup;favOf('hud','sport');assert.strictEqual(vals.hudModeSetup,was);assert(page.modeNote);
 // favourites 1 (Redline, its own Sport screen, the weather), 2 (stock HUD with the headway), 4 (the cluster's Standard)
 const reg=(n,o)=>{const back=Object.assign({},vals);Object.assign(vals,o);assert(page.registerFavorite(n));for(const k of Object.keys(vals))if(!/^favorite/.test(k)){if(k in back)vals[k]=back[k];else delete vals[k];}};
 // (as registered before 1.6.122: everything set then, the drive modes too)
@@ -17,11 +17,11 @@ old(1,{hudDesign:'rl-standard',hudWeather:'always',hudWeatherOffsetX:-60,hudHead
 old(2,{hudHeadway:'simple',hudModeSetup:setup({})});
 old(4,{clusterDesign:'rl-standard',clusterModeSetup:setup({comfort:{out:'redline'}})});
 // the button goes round the slots with something in them: 1, 2, 4, 1
-const seen=[];for(let i=0;i<4;i++){tap('mode-sport-fav');seen.push(out('hud','sport'));}assert.deepStrictEqual(seen,['fav1','fav2','fav4','fav1']);
-tap('mode-comfort-fav');tap('mode-comfort-fav');assert.strictEqual(out('hud','comfort'),'fav2');for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520);
-{const ts=scr().filter(t=>/^mode-/.test(t.id));ts.forEach((a,i)=>ts.slice(i+1).forEach(b=>assert(!D.overlaps(a,b),a.id+' '+b.id)));assert.strictEqual(ts.length,21);}
+const seen=[];for(let i=0;i<4;i++){favOf('hud','sport');seen.push(out('hud','sport'));}assert.deepStrictEqual(seen,['fav1','fav2','fav4','fav1']);
+favOf('hud','comfort');favOf('hud','comfort');assert.strictEqual(out('hud','comfort'),'fav2');for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520);
+{const ts=scr();ts.forEach((a,i)=>ts.slice(i+1).forEach(b=>assert(!D.overlaps(a,b),a.id+' '+b.id)));assert(ts.some(t=>t.id==='out-fav'));}
 assert(page.modeFavText(1,'hud','sport').length>5&&page.modeFavText(1,'hud','sport')!==page.modeFavText(2,'hud','sport'));
-tap('mode-eco-redline');vals.clusterModeSetup=setup({sport:{out:'fav4'},comfort:{out:'fav4'}});
+M.open(page,'hud','mode-eco');tap('out-redline');vals.clusterModeSetup=setup({sport:{out:'fav4'},comfort:{out:'fav4'}});
 // the background app
 let get=0;const mf=new MF.ModeFav({get:k=>{get++;return vals[k];},schema:()=>spec.settings,settings}),KEYS=Object.keys(DEFAULTS),raw=()=>{const r={};KEYS.forEach(k=>{r[k]=vals[k];});return r;};
 let R=raw(),B=settings(R);const before=JSON.stringify(vals);
@@ -50,8 +50,8 @@ assert(demand(mf.use(R,B,'COMFORT'),'COMFORT').fields.has('de.bmw.infotainment.d
  const row=n=>{const cv=new Canvas(1600,520),said=[],text=cv.text;cv.text=function(s){said.push(String(s));return text.apply(this,arguments);};page.favIndex=n;page.drawFavoriteView(cv,[]);return said;},{tr}=require(root+'/strings'),all=Object.assign({},vals);
  assert(row(1).includes(tr('As set now')));assert(row(2).includes(tr('Text')+' · '+tr('Call'))||row(2).includes(tr('Call')+' · '+tr('Text')));
  vals.linkSms='off';page.lastFavLoad=0;page.loadFavorite(1);assert.strictEqual(vals.linkSms,'off');page.lastFavLoad=0;page.loadFavorite(2);assert.deepStrictEqual(of(vals),['on','off','on']);
- // all settings back to default, and a driver's setup: not theirs
- page.resetAll(1e12);page.resetAll(1e12+10);assert.strictEqual(vals.linkKakao,'off');assert(!require(root+'/settings-ui').driverKeys(spec.settings).some(k=>L.includes(k)));
+ // (1.7.10) all settings back to default, and a driver's setup: as the other features
+ page.resetAll(1e12);page.resetAll(1e12+10);assert.deepStrictEqual(of(vals),['on','on','on']);assert(L.every(k=>require(root+'/settings-ui').driverKeys(spec.settings).includes(k)));
  Object.keys(vals).forEach(k=>{delete vals[k];});Object.assign(vals,all,{favorite1:keep[0],favorite2:keep[1]});page.lastFavLoad=0;page.favTry=null;page.favMessage=null;}
 // no favourite in the setup: the very same settings
 {const r=Object.assign({},R,{hudModeSetup:setup({}),clusterModeSetup:''}),b=settings(r);assert.strictEqual(mf.use(r,b,'SPORT'),b);}
@@ -59,7 +59,7 @@ assert(demand(mf.use(R,B,'COMFORT'),'COMFORT').fields.has('de.bmw.infotainment.d
 page.loadFavorite(1);assert.strictEqual(vals.hudDesign,'rl-standard');assert.strictEqual(out('hud','sport'),'fav1');assert.strictEqual(out('hud','comfort'),'fav2');assert.strictEqual(out('hud','eco'),'redline','(1.6.122) the drive modes stay');assert.strictEqual(out('cluster','comfort'),'fav4');
 page.favArmed={n:1,at:Date.now()};assert(page.registerFavorite(1));const again=JSON.parse(vals.favorite1).values;assert(!/fav\d/.test(again.hudModeSetup+again.clusterModeSetup));assert.strictEqual(JSON.parse(again.hudModeSetup).comfort.out,'redline','(1.6.122) it always shows its look');assert.strictEqual(JSON.parse(again.hudModeSetup).sport.out,'redline');
 // the cluster's screen has the button too; the tab's line says a favourite is in use
-vals.clusterMenu='on';page.back();page.selectTab(2);page.focus=page.keys().indexOf('clusterModes');page.activate();assert.strictEqual(page.open,'modes');tap('mode-eco-fav');assert.strictEqual(out('cluster','eco'),'fav1');
+vals.clusterMenu='on';favOf('cluster','eco');assert.strictEqual(out('cluster','eco'),'fav1');
 page.liveState={modeFav:{hud:1,cluster:0},outputs:{hud:{requested:true,targetState:'shown'}}};const l1=page.hudStatus();page.liveState.modeFav.hud=0;assert.notStrictEqual(l1,page.hudStatus());assert(/ 1 /.test(l1));
 // the background app itself, with a renderer that only counts: Sport, Comfort, Eco, and Sport again
 (async()=>{

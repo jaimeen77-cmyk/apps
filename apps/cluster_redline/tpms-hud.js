@@ -2,7 +2,7 @@
 // Tyre pressure alert on the HUD (1.6.7, the user): a tyre under the pressure set (hudTpmsLow, in psi / bar / kPa as
 // chosen: hudTpmsUnit, psi by default, 34 psi) brings a badge: the car from above with the low tyres in red, the
 // lowest one's place and pressure and the limit. Off by default. The pressures are the TPMS values the Tyres & trip
-// layout already reads (aux-info.js, 0.1 bar a step, polled slowly); a change of the low tyres is taken once it has held
+// layout already reads (aux-info.js: in bar, whatever unit the car is set to; polled slowly); a change of the low tyres is taken once it has held
 // HOLD_MS (a value at the limit going up and down a step); the picture is drawn again only when what it shows changes.
 // Shown always while low, or ('10s') for SHOW_MS once a drive; the engine off RESET_MS starts a new drive.
 const D = require('./display-config');
@@ -35,24 +35,26 @@ class TpmsAlert {
         const low = this.low.filter((c) => p[c] !== undefined);
         if (!low.length) return null;
         const tyre = low.reduce((a, c) => p[c] < p[a] ? c : a, low[0]);
-        return (this.last = { low, tyre, bar: Math.round(p[tyre] * 10) / 10, unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 });
+        return (this.last = { low, tyre, bar: Math.round(p[tyre] * 100) / 100, unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 });
     }
 }
 // the Position / size preview
 const SAMPLE = { low: ['FL'], tyre: 'FL', bar: 2.1, unit: 'psi', limit: 34, preview: true };
-function key(v) { return v ? JSON.stringify([v.low, v.tyre, v.bar, v.unit, v.limit, require('./strings').language()]) + require('./badge-box').key() : ''; }
+function key(v) { return v ? JSON.stringify([v.low, v.tyre, shown(v.bar, v.unit), v.unit, v.limit, require('./strings').language()]) + require('./badge-box').key('danger') : ''; }
+/** The car from above at k of 120 x 150, its low tyres red; its wheels by the body's sides at the axles. */
+function car(cv, cx, cy, k, low) {
+    cv.blit(require('./door-alert').drawSized([], Math.round(120 * k), Math.round(150 * k)), Math.round(cx), Math.round(cy));
+    const WHEEL = { FL: [28, 40], FR: [92, 40], RL: [28, 108], RR: [92, 108] };
+    CORNERS.forEach((c) => { const [wx, wy] = WHEEL[c]; cv.roundRect(cx + (wx - 4) * k, cy + (wy - 12) * k, 8 * k, 24 * k, 2 * k, (low.includes(c) ? RED : GREY).concat([255])); });
+}
 /** The badge at w x h: the car from above (door-alert.js's), its low tyres red; "Pressure low", the tyre, the limit. */
 function drawSized(v, w, h) {
-    const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr, DOOR = require('./door-alert');
+    const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr;
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, bw = DW * s, bh = DH * s;
-    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, [24, 16, 6, 235]);
+    if (require('./badge-box').on('danger')) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, [24, 16, 6, 235]);
     cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 2 * s, AMBER.concat([255])); }
-    // the car: 120 x 150 drawn at k; its wheels by the body's sides at the axles
-    const k = 0.5 * s, cx = x + 12 * s, cy = y + 11 * s, car = DOOR.drawSized([], Math.round(120 * k), Math.round(150 * k));
-    cv.blit(car, Math.round(cx), Math.round(cy));
-    const WHEEL = { FL: [28, 40], FR: [92, 40], RL: [28, 108], RR: [92, 108] };
-    CORNERS.forEach((c) => { const [wx, wy] = WHEEL[c]; cv.roundRect(cx + (wx - 4) * k, cy + (wy - 12) * k, 8 * k, 24 * k, 2 * k, (v.low.includes(c) ? RED : GREY).concat([255])); });
+    car(cv, x + 12 * s, y + 11 * s, 0.5 * s, v.low);
     cv.text(tr('Pressure low'), x + 86 * s, y + 32 * s, 24 * s, hex(AMBER), { literal: true, font: 'bold' });
     cv.text(tr(NAMES[v.tyre]) + ' ' + shown(v.bar, v.unit) + ' ' + unitName(v.unit), x + 86 * s, y + 62 * s, 22 * s, '#ffffff', { literal: true, font: 'bold' });
     cv.text(tr('under') + ' ' + v.limit + ' ' + unitName(v.unit), x + 86 * s, y + 86 * s, 16 * s, '#c9b48a', { literal: true });
@@ -76,4 +78,4 @@ class TpmsOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { TpmsAlert, TpmsOverlay, drawSized, key, shown, unitName, limitBar, SAMPLE, BAR, NAMES, HOLD_MS, SHOW_MS, RESET_MS };
+module.exports = { TpmsAlert, TpmsOverlay, drawSized, car, key, shown, unitName, limitBar, SAMPLE, BAR, NAMES, HOLD_MS, SHOW_MS, RESET_MS };

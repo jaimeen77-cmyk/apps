@@ -1,6 +1,6 @@
 'use strict';
 // (1.6.51, the user) The guidance arrow turns red little by little from 100 m to 30 m, the distance steps in several colours: HUD
-// and the cluster, every style and colour; off as before; the pictures not kept in memory.
+// and the cluster, every style and colour; off as before; no picture unpacked for it.
 // Usage: node nav-near.test.js <built cluster_redline stage>
 const assert=require('assert'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript'),R=f=>require(root+'/'+f);
 const N=R('nav-draw'),D=R('display-config'),HC=R('hud-compose'),RL=R('redline-hud'),RS=R('render-state'),{settings}=R('policy'),rgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
@@ -18,8 +18,8 @@ assert(same(pic({steps:false},'',true),pic({steps:false},'',false)),'no distance
 // the steps: the chosen colour at the bottom, red at the top
 {const g=N.stepColors({color:'green',warm:true});assert.deepStrictEqual([g.length,g[0],g[9]],[10,rgb(D.NAV_COLORS.green),[255,38,38]]);assert.strictEqual(new Set(g.map(String)).size,10);assert.strictEqual(N.stepColors({color:'green'}),null);
  for(const st of ['icon','glow']){const cv=pic({arrowStyle:st,color:'green'},'20 m',true),at=i=>{const y=96-i*9,p=(y*cv.w+6)*4;return Array.from(cv.d.slice(p,p+3));};for(let i=0;i<10;i++)assert(at(i).every((v,k)=>Math.abs(v-g[i][k])<=3),st+' step '+i+' '+at(i)+' / '+g[i]);}}
-// memory: a drive's worth of colours leaves nothing behind
-{const A=R('hud-art'),z=require('zlib'),old=z.inflateSync;let n=0;z.inflateSync=function(){n++;return old.apply(this,arguments);};pic({arrowStyle:'icon'},'52 m',true);const a=n;pic({arrowStyle:'icon'},'52 m',true);assert.strictEqual(n,a,'the last one kept');pic({arrowStyle:'icon'},'44 m',true);pic({arrowStyle:'icon'},'52 m',true);assert(n>=a+2,'the others not kept');z.inflateSync=old;void A;}
+// (1.7.55) the turn is drawn, not a picture: nothing unpacked, whatever the colour
+{const z=require('zlib'),old=z.inflateSync;let n=0;z.inflateSync=function(){n++;return old.apply(this,arguments);};for(const d of ['52 m','44 m','52 m','300 m'])for(const color of ['blue','lime'])pic({arrowStyle:'icon',color},d,true);z.inflateSync=old;assert.strictEqual(n,0,'no picture');}
 // the setting, the HUD, the cluster and their repaint keys
 assert.strictEqual(settings({}).navNear,'on');assert.strictEqual(settings({navNear:'off'}).navNear,'off');
 const nav=d=>({visible:true,maneuverVisible:true,known:true,kind:'intersection',maneuver:'RIGHT',distanceText:d,description:'Main Street'});

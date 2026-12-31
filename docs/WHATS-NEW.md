@@ -17,9 +17,352 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.24) on the phone. Update the lead-car helper to 0.15.30 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.50) on the phone. Update the lead-car helper to 0.15.57 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.58: on the hour
+
+- **On the hour** is new under Weather in **Basic settings → HUD lamps**.
+- **Clock colour** (on at first): a clock shown on the HUD or the cluster is green for the hour's first minute.
+- **Sound** (off at first): one of the car's chimes plays once on the hour. Its number is chosen on this screen or in **Alert sounds**.
+- Phone app 1.50 switches the clock colour and the sound under Weather when you design a HUD screen; the sound number is chosen in the car, where you can hear it. Update the phone app and the lead-car helper to 0.15.57 as well.
+- Checked on a PC, not yet seen in a car.
+
+## 1.7.57: the Ramp design
+
+- **Ramp (G80 M3/M4)** is drawn anew, lit from above. Its band starts slightly blue at low revs and goes white, yellow, then red. The alert blocks and the figures have a light shading too.
+- The places and sizes, when the alert lights and the red flash at the shift point are as before. A part you moved or resized stays right.
+- The HUD pictures in phone app 1.49 show the new Ramp, turn arrows, lane arrows and vehicle alerts. Update the phone app and the lead-car helper to 0.15.56 as well.
+- Checked on a PC, not yet seen in a car.
+
+## 1.7.56: the vehicle alerts
+
+- The badge of speed cameras, zones and speeding is drawn anew in relief. A row of 14 lights shows the way to the camera.
+- The letters are bolder and larger.
+- The border and background shown or not, when it comes, and the place and size are as before.
+
+## 1.7.55: the turn arrows
+
+- The turn arrows are all drawn anew: **3D** is a thick arrow lying on the road, **Glow** a glowing white arrow on the road, **Drawn arrows** a bevelled arrow without the road.
+- Forks, motorway exits and entries and roundabouts follow the same look and show the roads not taken. The destination is a red pin.
+- The arrow colour, red near the turn, the distance steps, the turn after the next one, and the place and size are as before.
+
+## 1.7.54: the lane guidance's arrows
+
+- The lane arrows are shorter and thicker. In **3D, Basic and Glow** alike, lit and unlit arrows have the same height and thickness.
+- A lane with several directions, such as straight on and right, is one arrow that branches: the way to take is lit, the rest grey.
+- The lanes are wider, and the lines between them brighter and thicker.
+
+## 1.7.53: Waze is now called Map
+
+- **HUD · hide Waze** in the HUD display setting is now **HUD · hide Map**, and the other texts that named Waze say Map too. What you have set and how it works stay the same.
+
+## 1.7.52: the cluster's giving way, renamed
+
+- **Give way while Waze guides** in the cluster display setting is now called **Give way to Map on cluster guidance**. What you have set and how it works stay the same.
+
+## 1.7.51: iPhone turns without a distance
+
+- A navigation app that sends only the turn and leaves its distance blank, as **Naver Map on an iPhone** did, now gets its arrow on the HUD. The distance shows when it comes.
+- Guidance on the HUD over CarPlay must first be **turned on in the navigation app**: in Naver Map, **Settings → Navigation → CarPlay HUD**. When it is off, "Guidance now" in the guidance display settings says so.
+- The turn zoom map does not show while no distance comes.
+
+## 1.7.50: the turn zoom map's Map on the cluster
+
+- **Turn zoom map → Map on the cluster** now holds in every drive mode. **Hidden** (default): no phone map on the cluster. **On**: as the cluster is set; Stock shows it, a layout shows it in the modes with **Give way while Waze guides** on.
+- If you use both the turn zoom map and giving way and want the map on the cluster, switch it to **On**.
+- **CarPlay**: Atlan, KakaoNavi, TMAP and Naver Map start with values found in a car too.
+- **iPhone** apps whose guidance did not show on the HUD (KakaoMap, Atlan, Naver Map): the app could skip guidance the car had; fixed, not yet confirmed in a car. If it still does not show, send a photo of the two "Guidance now" lines in the guidance display settings.
+
+## 1.7.49: less work for the turn zoom map
+
+- **Turn zoom map → Map movement**: Smooth (30, default) or Light (15). Light is less work for the car, and the map moves a little less smoothly.
+- In the calibration, pressing a button several times changes the map on the HUD once, when you stop. The numbers change at once.
+- The map's pictures are no longer received twice.
+- Only the car's work is less: what the phone sends over Wi-Fi stays the same.
+
+## 1.7.48: the turn zoom map's first values
+
+- **Atlan, KakaoNavi and TMAP** over Android Auto start with values found in a car: the smaller the box, the larger the map. They replace what was set before for these three.
+- The calibration is kept **for each box size**, and the size can be changed on its page.
+- **Naver Map** has the same box as the others.
+
+## 1.7.47: three sizes for the turn zoom map
+
+- The turn zoom map's box is **Small / Normal / Large**. 1.7.46's Small is now **Normal** (the default); Small is 20 % smaller and Large 20 % larger than it. 1.7.46's Large is gone.
+- Every size shows the same part of the map, so the calibration stays as it is.
+- Phone app 1.48, lead-car helper 0.15.55. Not tried in a car yet.
+
+## 1.7.46: the turn zoom map
+
+- **Nav display setting → Turn zoom map** (off at first): the map the phone's navigation sends to the cluster, cut out and enlarged, at the bottom right of the HUD from 300 m or 500 m before a turn.
+- It needs **Maps on cluster** from the Store with its **Show on** set to Cluster, and a phone navigation guiding over Android Auto or CarPlay.
+- Two sizes, and it can be moved. By 100 m it grows by up to 20 %.
+- **Calibration** sets the map's zoom and place as numbers, kept for each connection and navigation app.
+- The cluster's **Stock · Waze map** is now called **Stock · Map on cluster**.
+- Phone app 1.47, lead-car helper 0.15.54. Not tried in a car yet.
+
+![The turn zoom map, an example (the map is drawn)](../screenshots/cluster_redline/manual/hud-zoom-map-en.jpg)
+
+## 1.7.45: the blue bar of plug-in hybrids from the real power
+
+- Driving on electricity, the blue bar now shows the **motor's power in kW**, worked out from the high-voltage battery's voltage and current. Before it used the cluster's needle alone, and could go empty under power.
+- What the air conditioning and heater take is measured while standing and left out: waiting at a light the bar is empty.
+- Full is 80 kW, charging 40 kW. If the battery does not answer, the needle is used as before.
+- Nothing to switch on. Not tried in a car yet.
+
+## 1.7.44: several parts sized together in the phone app
+
+- In the HUD message app, **Decorate > Place > Select several** now has the **size** too: all chosen parts grow and shrink by the same factor, the gaps with them where there is room. Also in the large picture with the phone on its side.
+- The number is the largest one's size. At the HUD's edge they are pushed inwards as they grow, and one undo brings all back. The width or the height alone is still for one part at a time.
+- Phone app 1.46, lead-car helper 0.15.53. The car app's screens are unchanged. Not tried on a real phone yet.
+
+## 1.7.43: Android app download
+
+- The **First setup helper** is now the first row of **Basic settings**.
+- **Android app download** is right under it. The QR on the left gets the HUD message app (APK) over the phone's own internet; the QR on the right, or the six digits, links it to the car.
+- **Evening mode** moved into **Basic settings → HUD lamps**. What you chose is kept.
+- Lead-car helper 0.15.52. Not tried in a car yet.
+
+![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
+
+## 1.7.41: the phone app links as soon as Android Auto does
+
+- The HUD message app could stay unlinked while Android Auto was connected: it went by the Wi-Fi alone and gave up after some minutes.
+- Phone app 1.45 starts looking for the car **the moment Android Auto connects** and does not give up while it is connected, at another address too, without opening the app.
+- With the phone's screen off, battery saving may hold the app back: allow it once with the button in the app's connection tab.
+- Lyrics and weather start sooner after linking. The app's connection tab shows whether Android Auto is connected.
+- Lead-car helper 0.15.51. The car app's screens are unchanged. Not tried in a car or on a real phone yet.
+
+## 1.7.40: the RPM gauge moves in finer steps
+
+- The RPM gauges and the rpm number now move **each 30 rpm** by default (was 60), at **20 frames a second**, on the HUD and the cluster.
+- A value you chose in Hidden settings is kept. To use less CPU, choose 60 at **RPM gauge steps** there. Not tried in a car yet.
+
+## 1.7.39: warnings and greetings hide other apps
+
+- While a **danger alert, a vehicle alert, an open door, the parking radar, the greeting or the goodbye** shows on the HUD, other apps' HUD pictures such as Waze are hidden. They come back after it. HUD Redline's own layout and features are as before.
+- The greeting and the goodbye also hide other apps' pictures on the **cluster** more thoroughly.
+- The car's own displays (speed, limit, ACC) are not hidden. The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+## 1.7.38: lyrics without the hotspot
+
+- Lyrics used to need the car on the phone's hotspot; with Android Auto alone it stayed at **waiting for the internet**.
+- Now the **HUD message app (1.44)** linked with the car fetches them over the phone's own internet. On a hotspot the car still fetches them itself, and uses the phone app when that does not get through.
+- Only the title and the artist go to the site (lrclib.net), as before. An iPhone has no such app and still needs the hotspot.
+- Needs phone app 1.44 and lead-car helper 0.15.50. Not tried in a car or on a real phone yet.
+
+## 1.7.35: a note that BC mode is set separately
+
+- Every screen where a feature is set now says that BC mode and the drive modes set apart are set in **HUD display setting**.
+- The **Switch it off there too** button that 1.7.34 put on the Traffic light screen is gone. The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
+## 1.7.34: the traffic light still showing after it is switched off
+
+- Off / on in **Navigation display settings → Traffic light** sets the common screen only. A drive mode or BC page set up by itself keeps its own setting, so the light could go on showing there.
+- The screens that differ are now named on the spot, and **Switch it off there too** does them all at once. A favorite is only named: it changes once it is registered again.
+- The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
+## 1.7.33: FineVu's speed camera data
+
+- The speed camera list is filled up with **FineVu's data (source: FineVu, 파인뷰, 2026-12-01)**: 11,599 more cameras, and the way of 2,756 that had none. Just update; no file to upload.
+- Used with FineVu's consent, free of charge and not commercial. The **Speed cameras** screen names the source too.
+- A car with a `speedcam.bin` of its own keeps using that. The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
+## 1.7.32: the public speed camera list's own file (CSV) too
+
+- **Upload a camera file** also takes the CSV of the public list, [전국무인교통단속카메라표준데이터](https://www.data.go.kr/data/15028200/standard.do). One button; which kind it is, is found out by itself.
+- Uploaded when a newer one is out, it brings the app's list up to date: new cameras come, those gone go, changed limits follow. The places and ways put right in the app stay. A new camera's way is not known, so it alerts both ways.
+- It is kept apart from a `speedcam.bin` file; both are in use. One older than the app's own list is not used. XML, JSON, XLS and a region's list are not taken.
+- Two ways to upload: the HUD message app's **연결** (Connection) tab, or without an app the **QR code** on the car's screen (iPhone and Android). The QR page has words for an iPhone.
+- Phone app 1.43, lead-car helper 0.15.49. Not tried in a car or on a real phone yet.
+
+## 1.7.31: the phone links again when the car's address changed
+
+- The phone app only knew the address the car had when it was registered; with another one it stayed at "차와 연결 안 됨" (not connected). Now it **finds the registered car again by itself**, without the digits or the QR.
+- Only a car that proves to hold the same key is taken, never another one.
+- **차 찾기** (Find the car) also links a registered car at once, without the digits.
+- The car app is unchanged. Phone app 1.42, lead-car helper 0.15.48. Not tried in a car or on a real phone yet.
+
+## 1.7.30: the BC pages matched with one button
+
+- **The car shows page 1: match** in the **BC pages** row of the HUD and Cluster display settings: step the car's BC to its first page, press it, and the Redline screen is at page 1 too.
+- **Start: the first page** was only about the next start of the app, so pressing it changed nothing on the display. It is named **App start: page 1 / last page** now.
+- **Alert sounds** opens from **Basic → Alerts** too; it stays at the end of **HUD lamps** as well.
+- **Each alert's own window chooses its sound**: cut-in, pedestrian / cyclist, tyre pressure, ice, rest, battery low, door open. Off / on, `<` number `>`, Listen (only standing still); the same settings as the Alert sounds screen.
+- The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
+## 1.7.29: the bar and the circle alert as one on the phone too
+
+- In the phone app's **배치** (Arrangement) tab the list begins with **전체 레이아웃** (Whole layout) on these two designs too: the whole layout moved and sized at once. The other designs had it already.
+- While several parts are being chosen it takes all of the layout's parts in, or out again.
+- The car app is unchanged. Phone app 1.41, lead-car helper 0.15.47. Not tried on a real phone yet.
+
+## 1.7.28: the parking radar that did not show
+
+- From a report that in reverse the other parts went but the **parking radar** did not come: a picture the car's HUD once did not take was never asked for again. Now it is **asked for again** while it should show, for the other HUD features too.
+- While the radar cannot be shown, **the other HUD parts stay**.
+- Pressing **On** for the parking radar also clears a hidden setting left from before.
+- The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
+## 1.7.27: the gear among the extra values, nixie digits on Readouts only
+
+- **Gear position** is a new auxiliary item: the gear mode and number together, such as `D4`, `S1`, `M1`. For the HUD and the cluster, except with the gauges of Hexagon and Classic dial.
+- **Nixie digits** now work on the **Readouts only** layout: the values (decimals, degrees and % too) glow like an old tube clock, their names stay. A hot or cold value keeps its red or blue figures.
+- Phone app 1.40, lead-car helper 0.15.46. Not tried in a car or on a real phone yet.
+
+## 1.7.26: every screen keeps its own settings
+
+- Phone app: what is changed and saved under **표시 항목** (Shown items) in the HUD message app stays in that screen. Before, it went into every saved screen, so lane lines switched on in the third came on in the first too.
+- A new screen starts with the feature settings changed last.
+- Screens changed together before do not go back by themselves: open them, set them once and save.
+- Car app: **a drive mode set up by itself is wholly apart**. Before, only what was changed in the mode was its own and the rest followed **All modes common**. Now changing the common screen leaves such a mode as it is; only modes never set up follow it.
+- Modes already set up are kept just as they show the first time the app is opened. To follow the common screen again, press **Follow the common screen** twice in that mode.
+- Phone app 1.39, lead-car helper 0.15.45. Not tried in a car or on a real phone yet.
+
+## 1.7.25: eight saved screens
+
+- The phone app keeps eight screens instead of six, and the car's **From phone** lists them all; from seven on they are a little smaller, four in a row.
+- Phone app 1.38, lead-car helper 0.15.44. Both the car and the phone have to be updated. Not tried in a car or on a real phone yet.
+
+## 1.7.24: copying a screen in the phone app
+
+- Under *New screen* in the phone app's list of saved screens, **기존 화면 복사해서 만들기** (Copy a saved screen) opens a new screen just like the one you choose. It stays once saved; the first one is not changed.
+- Phone app 1.37, lead-car helper 0.15.43. Not tried on a real phone yet.
+
+## 1.7.23: the phone's battery did not show
+
+- The **Phone battery charge** readout also works with the phone app's low-battery news off. That switch used to stop the charge as well.
+- The phone tells the car as soon as the charge or the charging changes, and wakes for it while it is with the car. The last value shows at once when the car app starts again.
+- The phone app's **알림** tab has the charge sent last and a button to send it now. The car's picker says so when nothing has come yet.
+- Phone app 1.36, lead-car helper 0.15.42. Not tried in a car or on a phone yet.
+
+## 1.7.22: places and sizes set in HUD arrangement stay on the HUD
+
+- While placing in the car, the HUD went back to the size from before as soon as the part was no longer selected. It happened when the drive mode has things of its own or a favourite. What is being set now stays on the HUD until the setup is done.
+- **Basic settings, HUD position / size, HUD arrangement** now sets up the screen the HUD shows. Before, it changed the common screen even when the drive mode had its own, so the real HUD stayed as it was.
+- When the drive mode shows a favorite, it says that what is set here does not show in that mode.
+- Phone app: hold a **saved screen** down to delete it; it asks first.
+- After that the HUD shows the drive mode's screen. A mode with its own screen keeps it when **All modes common** is changed: choose that mode in **HUD display setting** to change it.
+- Not tried in a car yet.
+
+## 1.7.21: the tyre pressures' unit
+
+- In a car set to psi or kPa the tyre pressure read far too high, such as `493 psi`. Fixed in the engine-start greeting, the tyre pressure alert and the Tyres & trip layout.
+- In such a car the tyre pressure alert did not come on for a low tyre; now it does.
+- Not tried in a car yet.
+
+## 1.7.20: a simpler Favorites tab
+
+- The **From phone** button on every favourite's row is gone; Register, Load and Check settings are wider.
+- To keep a screen made on the phone as a favourite, take it over with **From phone** in **HUD display setting**, then press **Register** in Favorites.
+- With the Glow arrows, the foot of the small arrow of the turn after the next one is no longer cut off.
+- Phone app 1.34, lead-car helper 0.15.40. Not tried in a car or on a phone yet.
+
+## 1.7.19: sizes in the phone app, the next turn's arrow
+
+- In the phone app, under 꾸미기 → 배치, the size of the chosen part (whole, width, height) stays in sight under the picture. Chosen in the list, it was hidden behind the picture before.
+- The small arrow of the turn after the next one follows the chosen arrow style (Drawn, 3D, Glow). With Glow it was the 3D one before.
+- Phone app 1.33, lead-car helper 0.15.39. Not tried in a car or on a phone yet.
+
+## 1.7.18: electric values kept, the music line fixed
+
+- With the radio on, a song of the USB came up now and then. The same song no longer comes up again after something covered the line for a moment.
+- A song paused goes from the music line. With **always** it is back when it goes on.
+- Electric power check keeps the values of the moment the bar emptied (**Value gone**) and the last ones. Drive on electricity, park, and take a photo before switching off.
+- A value over 100 no longer empties the electric bar. Its scale is still a guess, so it may still empty. Not tried in a car yet.
+
+## 1.7.17: the preferred lane
+
+- When several lanes fit the route, such as two right-turn lanes, the one the navigation prefers has a coloured tile behind it. Nothing to switch on.
+- With the car's own navigation the other lanes that fit are now lit too; they were grey before.
+- CarPlay and the car's own navigation only; Android Auto sends no lanes. Not tried in a car yet.
+
+## 1.7.16: DPF regeneration on diesel cars
+
+- While a diesel's particulate filter is being regenerated the HUD shows **DPF regenerating · Keep the engine on**, and **DPF regenerated** for 10 s when it is done. Switch it on under Basic → Alerts → Danger alerts → **DPF regeneration** (off at first).
+- The same screen shows the soot, the ash, the pressure across the filter and the distance since the last regeneration; the soot and the distance can be readouts on the HUD.
+- The car is asked whether it is a diesel; on another car these items do not appear. The phone app remembers it once connected.
+- Phone app 1.32, lead-car helper 0.15.38. Not checked on a diesel car yet.
+
+## 1.7.15: the Pedal gauge's size
+
+- The Pedal gauge is as large as the Fuel economy gauge and at its place (smaller than before), in the car and in the phone app.
+- Phone app 1.31, lead-car helper 0.15.37. Not tried in a car or on a phone yet.
+
+## 1.7.14: Stock display means the car's own HUD alone
+
+- In a drive mode set to **Stock display** nothing of the app shows on the HUD: turn signals, lane lines, guidance, alerts, messages and the greeting are all hidden. Sounds and the cluster stay.
+- **Stock display** in the **First setup helper** means the same: the car's own HUD alone.
+- For guidance and alerts alone over the car's own HUD, set the mode to **Redline app** with the HUD layout **No layout**.
+- Not tried in a car yet.
+
+## 1.7.13: no HUD layout
+
+- **No layout** can be chosen among the HUD layouts, in the car and in the phone app: no gear or rpm of the app, only the features that are on (guidance, headway, alerts), over the car's own HUD.
+- Phone app 1.30, lead-car helper 0.15.36. Not tried in a car or on a phone yet.
+
+## 1.7.12: more under 배치 (Arrangement) in the phone app
+
+- **가로모드 전환** (landscape) lays the phone's display on its side, with its auto-rotate off too; **세로모드 전환** (portrait) or the back key brings it back.
+- **여러 개 선택** (choose several), or a long press on a part: choose several and move them together, the distances between them kept.
+- The size can be changed as a whole, or the width or the height alone, as in the car.
+- KakaoTalk, texts and calls share one place and are now one button there.
+- The border and background of the alert badges are switched for the danger alerts and for the vehicle alerts each, in both apps.
+- With the layout Music, the phone app has the lyrics on or off and the look to choose, under 표시 항목 (Shown items).
+- Phone app 1.29, lead-car helper 0.15.35. Not tried on a phone yet.
+
+## 1.7.11: the danger alerts in one place, the features by kind
+
+- **The danger alerts share one place**, the engine warm-up too. Two at once are two lines of one badge; from three on they come two at a time, in turn every 2 s.
+- A cut-in, pedestrian or cyclist shows **at once, alone**, also in the middle of another alert's turn, which goes on afterwards.
+- While a danger alert shows, the HUD parts under it are hidden, the turn arrow too where it overlaps. Change it in **Basic → Alerts → Danger alerts → What is under it**. The turn signals and the blind spot warning always show.
+- Where it would cover a vehicle alert (camera, zone, speeding) it moves beside it. The door-open warning is as before.
+- **Features on / off · place · size** has its buttons by kind: Navigation, Danger alerts, Drive assist, Others. The red words are the kinds' names; a feature switched on has a green line under it. The phone app's list has the same kinds in the same order, and **Direction** there also has the turn after next and the rerouting notice.
+- While you place a feature, **what it shows only at times is there too, faintly**: "Go" under the traffic light, "Moving off" and the red bars of the headway, a cut-in and the turn signals in the lane picture, "Slow down" of the vehicle alerts and "NEW BEST" of the 0-100. Nothing faint shows while driving.
+- The **M mark** is always in the layout's row: switch it on and off there and move it. Before, it came only once shown in HUD design.
+- The danger alerts' first place is a little higher, clear of the speed. One you moved stays. A place set for the engine warm-up alone is not used any more.
+- Phone app 1.28, lead-car helper 0.15.34. Not tried in a car or on a phone yet.
+
+## 1.7.10: KakaoTalk, texts and calls, each a feature
+
+- The features in HUD arrangement list **KakaoTalk**, **Text** and **Call** apart. Select one and press **Turn feature on / off**. Before, **Calls / messages** switched all three.
+- They are kept like the weather or the headway. Off in **HUD display setting → Sport → Features on / off · place · size**, KakaoTalk is off in Sport only, and texts and calls follow All modes common. BC pages and favorites keep them too.
+- The phone app has a row with a switch for each under **꾸미기 → 표시 항목** (Decorate, Shown items).
+- The three share one place and size.
+- Each driver's settings keep them, and **All settings: default** sets them back like the other features.
+- What you had set and the favorites registered stay as they were. Phone app 1.27, lead-car helper 0.15.33. Not tried in a car or on a phone yet.
+
+## 1.7.9: the HUD and cluster settings start from the screen
+
+- **HUD display setting** opens with **All modes common, Sport, Comfort, Eco, Other modes and the BC pages**. Press one: its design, extra values, features, places and From phone are in one menu.
+- Set **All modes common** first, then only the modes that differ. A mode keeps **only what you change**; the rest follows the common screen. What differs is named and marked with an orange dot, and **Follow the common screen** (pressed twice) makes it the same again.
+- Each **BC page** is kept whole, its features too. **Take the common features** copies those of the common screen.
+- **The cluster** has no common screen: each mode is set by itself. **The same in other modes** copies one, and **Give way while Waze guides** is on or off for each mode.
+- **The first setup helper**, with "All the time", leaves modes set to a favorite, BC mode or a screen of their own as they are. With "Only in Sport" or "Stock display" the other modes change to the stock display, and it names them at the end. The screens made are kept.
+- **What you had set stays.** Nothing needs setting again. A mode's own screen made in 1.7.4 to 1.7.8, or taken from the phone, stays whole and does not follow the common one.
+- Tried on a PC, not in a car yet.
+
+![The first screen of HUD display setting](../screenshots/cluster_redline/manual/t1-hud-en.jpg)
+
+![The menu of one drive mode](../screenshots/cluster_redline/manual/t1-hud-modes-en.jpg)
+
+## 1.7.8: a shared screen without the phone app
+
+- **From phone** in the car shows a QR. The phone's camera opens a page, and there the shared picture is chosen or its code pasted. iPhones too, with no app and no internet; the phone has to be on the car's Wi-Fi (hotspot).
+- The car shows the screen first, and the HUD changes only when **Change to this screen** is pressed. It works in HUD position / size, Favorites, BC mode and the drive modes, with **Undo**.
+- With the phone app connected its saved screens are listed as before. In the Korean edition the button is now called **화면 받기**.
+- Phone app 1.26, lead-car helper 0.15.32. Not tried on an iPhone or in a car yet.
+
+![The QR of From phone](../screenshots/guide/phone-bc/12-car-qr-en.jpg)
+
+![The received screen](../screenshots/guide/phone-bc/13-car-received-en.jpg)
+
+## 1.7.7: fine moves, also with the phone on its side
+
+- In the phone app's Decorate tab, with the phone on its side, one row under the large picture has the chosen part's **size**, its **X and Y** and **four arrows**. Tap a part in the picture to choose it.
+- A press moves by one, held it goes on, and it stops at the HUD's edge. The route arrow, which only went by 10, now goes by one too. Upright, **배치** (Arrange) has the same numbers and arrows.
+- Phone app 1.25, lead-car helper 0.15.31. Not tried on a real phone yet.
 
 ## 1.7.6: the speed camera file from the phone app
 

@@ -8,12 +8,20 @@ published under the MIT License and stay so for those versions.
 The components below were made by others and keep their own licenses, whatever LICENSE says; their
 license texts follow.
 
+## Data by others
+
+- `fine-cams-data.js`: speed camera data. **Source: FineVu (출처: 파인뷰)**, 2026-12-01, used with FineVu's consent on these terms: free of
+  charge and not commercial, and the source, 파인뷰, clearly named wherever the data is used or given out. LICENSE does not cover it.
+
 ## Components by others
 
 - `cluster_render_client.js`: Robert Nisipeanu, MPL-2.0 (file-level copyleft: this file stays under
   MPL-2.0 and its source stays available), based on `robertnisipeanu/idrive-apps`, source blob
   `edfa4773d04f667e4179cf2f92a591ca9457fd4e`. Locally modified to defer an image's initial visibility
   until queued pixels have been written to the socket, and cancel that visibility when hidden/dropped.
+  Since 1.7.46 it also sends the service's `host` / `unhost` messages.
+- `cluster_map_pictures.js`: Robert Nisipeanu, MPL-2.0, from Maps on cluster (`robertnisipeanu/idrive-apps`,
+  waze-on-cluster). Locally modified: a picture's rows are read only when asked for.
   The MPL-2.0 text is at the end of this file.
 - Runtime kit (`kit/`, the build and install tooling): `cauliflowermossgrape/idrive7-apps`, MIT.
 - `rl-hud-draw.js`, `rl-hud-m.js`: the Redline app's HUD drawing (`cauliflowermossgrape/idrive7-apps`
@@ -38,6 +46,8 @@ license texts follow.
   JavaScript for this app with Korea's bounds. MIT licence: the above copyright notice and this permission notice shall
   be included in all copies or substantial portions of the Software (https://opensource.org/license/mit).
 - Korean font: Noto Sans CJK KR, OFL-1.1, supplied by the Korean-enabled kit.
+- `more-glyphs.pack`: letters drawn from Noto Sans JP Bold and Noto Sans CJK KR Bold (https://github.com/notofonts/noto-cjk,
+  Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'), SIL Open Font License 1.1 (https://openfontlicense.org).
 - `mguAppStartType: autostart`: `robertnisipeanu/mgu-store` deploy documentation (version 0.7.17,
   observed 2026-11-05).
 - `turn-signal.js`: written for this app. The turn signal fields (`de.bmw.body.Light`
@@ -77,7 +87,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Mozilla Public License 2.0 (cluster_render_client.js)
+## Mozilla Public License 2.0 (cluster_render_client.js, cluster_map_pictures.js)
 
 Mozilla Public License Version 2.0
 ==================================
@@ -461,3 +471,6 @@ that check speed by tools/speed-cams/build.py.
 Traffic light list (traffic-lights-data.js, 1.4.1): 공공데이터포털 (data.go.kr) 전국신호등표준데이터 (publicDataPk 15028198),
 공공누리 제1유형 (출처표시). Vehicle lights only, heads at one place merged; the portal's download (50 000 rows of it).
 The traffic light colour codes come from another developer's published drive notes (facts only; none of their code).
+ghidorsi/bmw-330e-themes (https://github.com/ghidorsi/bmw-330e-themes, shared/ev.js), MIT, Copyright (c) 2026
+bimmer-lab: how a plug-in hybrid's electric power is read and the air conditioning's share left out (hv-power.js,
+written anew). Its reading comes from cauliflowermossgrape's Redline app (MIT).

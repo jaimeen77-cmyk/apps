@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -26,6 +27,7 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.OrientationEventListener;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -57,6 +59,8 @@ public final class MainActivity extends Activity {
     private int tab = MESSAGE, saidIn = LINK, insetTop, insetBottom, insetSide;
     private boolean typing, full;   // full: the Decorate tab shows the HUD's picture alone
     private Runnable fits;
+    private int turned;             // by the Decorate tab's button: 1 on its side, 2 upright, 0 as the phone does it
+    private OrientationEventListener upright;
     private String said = "";
     private float density;
     // (1.8) whether the car answers now, asked again every few seconds while the app is seen; -1: not known yet
@@ -74,8 +78,8 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
-    @Override protected void onResume() { super.onResume(); Update.front = this; seen = Screens.open = true; link = -1; show(); look(); Update.check(this, false); }
-    @Override protected void onPause() { seen = Screens.open = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
+    @Override protected void onResume() { super.onResume(); Update.front = this; seen = Screens.open = true; Moved.again(); link = -1; show(); look(); Update.check(this, false); }
+    @Override protected void onPause() { if (upright != null) turn(0); seen = Screens.open = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
 
     /** The Decorate tab first: back to its list, or an open question closed. */
     @Override public void onBackPressed() { if (tab == DECORATE && decorate != null) decorate.back(super::onBackPressed); else super.onBackPressed(); }
@@ -111,10 +115,10 @@ public final class MainActivity extends Activity {
     }
     private void camera() {
         head("단속 카메라");
-        cams = fact("차에 올린 파일", "", true);
+        cams = fact("차에 올린 파일", "", true); cams.setGravity(Gravity.END);
         button(Cams.busy ? "차에 올리는 중" : "단속 카메라 파일 올리기", Cams.busy ? BUTTON : RED, this::pickCams);
         if (!Cams.said.isEmpty()) note(Cams.said, Cams.good ? GREEN : AMBER);
-        note("직접 받은 zip(speedcam.bin이 든 것)을 풀지 말고 그대로 고르세요. 한 번 올리면 계속 쓰이고, 파일은 이 차에만 저장됩니다.", GREY);
+        note("공공데이터 CSV(data.go.kr의 전국무인교통단속카메라표준데이터)나 speedcam.bin이 든 zip을 그대로 고르세요. 어떤 파일인지는 차가 구분합니다. 한 번 올리면 계속 쓰이고, 파일은 이 차에만 저장됩니다.", GREY);
     }
 
     private void link(Intent i) {
@@ -126,10 +130,12 @@ public final class MainActivity extends Activity {
         said = !ok ? "연결 정보가 맞지 않습니다. 차 화면의 QR을 다시 찍어 주세요." : tab == MESSAGE ? "차를 등록했습니다. 시험 메시지를 보내 보세요." : "차를 등록했습니다. 이제 알림 접근을 허용해 주세요.";
     }
 
+    private boolean free() { return getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()); }
     private boolean allowed() { return getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(new ComponentName(this, Listener.class)); }
 
     /** Drawn anew after each change; the same tab stays where it was scrolled to. */
     void show() {
+        if (tab != DECORATE && turned != 0) turn(0);
         int y = scroll == null || !Integer.valueOf(tab).equals(scroll.getTag()) ? 0 : scroll.getScrollY();
         LinearLayout all = column(); all.setBackgroundColor(BACK); all.setFocusableInTouchMode(true);   // the first text is not chosen by itself
         boolean paired = Car.paired(this);
@@ -174,6 +180,15 @@ public final class MainActivity extends Activity {
         all.setPadding(insetSide, insetTop, insetSide, typing || alone ? insetBottom : 0); all.setBackgroundColor(alone ? 0xFF000000 : BACK); top.setVisibility(alone ? View.GONE : View.VISIBLE);
         bar.setPadding(0, 0, 0, typing ? 0 : insetBottom); bar.setVisibility(typing || alone ? View.GONE : View.VISIBLE);
     }
+    /** (1.29) Turned by the button. Upright stays so while the phone is still held on its side; once it is held upright, or the screen
+     *  being made is left, the phone turns the display itself again. */
+    void turn(int to) {
+        turned = to; if (upright != null) { upright.disable(); upright = null; }
+        setRequestedOrientation(to == 1 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : to == 2 ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        if (to != 2 || Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) != 1) return;
+        upright = new OrientationEventListener(this) { @Override public void onOrientationChanged(int d) { if (d != ORIENTATION_UNKNOWN && (d <= 30 || d >= 330)) turn(0); } };
+        if (upright.canDetectOrientation()) upright.enable();
+    }
     void full(boolean on) { full = on; phoneBars(); if (fits != null) fits.run(); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (full && c.orientation != Configuration.ORIENTATION_LANDSCAPE) full(false); }
     /** The phone's own bars: away while the picture is alone, a swipe from the edge brings them for a moment. */
@@ -197,7 +212,11 @@ public final class MainActivity extends Activity {
         check("지금 날씨", "차의 날씨 자리에 나옵니다", "weather"); check("비 소식·눈 소식", "몇 시부터 오는지 미리 알립니다", "rain");
         if (Link.wanted(this)) weather();
         head("폰 배터리");
-        check("배터리가 적을 때 알림", "15%가 되면 한 번 알립니다", "battery");
+        check("배터리가 적을 때 알림", "15%가 되면 한 번 알립니다. 꺼도 잔량은 차로 갑니다", "battery");
+        String sent = Link.lastBattery(this);
+        fact("차로 보낸 잔량", sent == null ? "아직 없음" : sent, sent != null);
+        note("차의 부가정보에서 휴대폰 배터리를 고르면 HUD에 계속 나옵니다. 차와 연결되면 저절로 보냅니다.", GREY);
+        if (paired) button("배터리 지금 보내기", BUTTON, () -> { say(MESSAGE, "보내는 중"); Car.link(this, code -> runOnUiThread(() -> say(MESSAGE, code == Car.OK ? "차에 배터리를 보냈습니다." : result(code)))); });
         head("답장");
         check("차에서 고른 답장 보내기", "메시지에서 롤러를 길게 누르면 나옵니다", "reply");
         if (Car.prefs(this).getBoolean("reply", true)) phrases(Phrases.MESSAGE);
@@ -264,7 +283,12 @@ public final class MainActivity extends Activity {
         now = fact("지금 연결", "", true);
         String last = Link.lastTimes(this);
         if (paired && last != null) fact("마지막 연결", last, true);
-        if (paired) note("차에서 폰이 차 Wi-Fi에 연결되면 저절로 연결됩니다.", GREY);
+        if (paired) { fact("안드로이드 오토", Auto.on ? "연결됨" : "연결 안 됨", Auto.on); note("안드로이드 오토나 차 Wi-Fi에 연결되면 저절로 연결됩니다. 앱을 열지 않아도 됩니다.", GREY); }
+        // (1.45) a phone saves battery by holding an app back while its screen is off: the user may let this one be
+        if (paired && !free()) {
+            button("화면이 꺼져 있어도 연결 유지하기", RED, () -> { try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, mine())); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } });
+            note("누른 뒤 '허용'을 고르세요. 배터리 절약 때문에 폰 화면이 꺼진 동안 연결이 늦어지는 것을 막습니다.", GREY);
+        } else if (paired) fact("화면이 꺼져 있을 때", "연결 유지", true);
         if (!paired || again) register();
         else button("차 다시 등록하기", BUTTON, () -> { again = true; show(); });
         fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);
@@ -288,7 +312,7 @@ public final class MainActivity extends Activity {
     private boolean again, finding, found;
     private String digits = "", trouble = "";
     private void register() {
-        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 기본설정 → HUD 표시등 → 전화기 연동을 여세요.\n3. 아래 '차 찾기'를 누르세요.", GREY);
+        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 HUD Redline을 열고 기본설정 → HUD 표시등 → 전화기 연동을 열어 두세요. (안드로이드 오토 화면이 아닙니다)\n3. 아래 '차 찾기'를 누르세요.", GREY);
         if (!found) button(finding ? "찾는 중 (10초쯤 걸립니다)" : "차 찾기", finding ? BUTTON : RED, this::find);
         else {
             note("차를 찾았습니다. 차 화면에 나온 숫자 6자리를 넣으세요.", GREEN);
@@ -309,7 +333,9 @@ public final class MainActivity extends Activity {
     private void find() {
         if (finding) return;
         finding = true; trouble = said = ""; show();
-        Car.find(this, code -> runOnUiThread(() -> { finding = false; found = code == Car.OK; digits = ""; trouble = found ? "" : trouble(code); if (!isDestroyed()) show(); }));
+        Car.find(this, code -> runOnUiThread(() -> { finding = false; found = code == Car.OK; digits = "";
+            if (code == Car.AGAIN) { again = false; link = -1; look(); say(LINK, "등록했던 차를 찾아 다시 연결했습니다. 숫자는 넣지 않아도 됩니다."); return; }
+            trouble = found ? "" : trouble(code); if (!isDestroyed()) show(); }));
     }
     private void enter() {
         if (finding) return;
@@ -324,7 +350,7 @@ public final class MainActivity extends Activity {
     private static String trouble(int code) {
         switch (code) {
             case Car.NO_WIFI: return "폰이 Wi-Fi에 연결되어 있지 않습니다. 폰의 Wi-Fi 설정에서 차 Wi-Fi를 고른 뒤 다시 찾아 주세요. 안드로이드 오토로 음악이 나와도 Wi-Fi는 따로 연결해야 할 수 있습니다.";
-            case Car.CLOSED: return "차를 찾았지만 등록 화면이 닫혀 있습니다. 차 화면에서 전화기 연동을 연 채로 다시 찾아 주세요.";
+            case Car.CLOSED: return "차를 찾았지만 등록 화면이 닫혀 있습니다. 차 화면에서 HUD Redline의 전화기 연동 화면을 열어 두고 다시 찾아 주세요.";
             case Car.OFF: return "차를 찾았지만 전화기 연동이 꺼져 있습니다. 차 화면에서 켜짐을 누른 뒤 다시 찾아 주세요.";
             case Car.OLD: return "차를 찾았지만 차의 앱이 옛 버전입니다. 차의 Store에서 HUD Redline을 업데이트하거나 QR로 등록해 주세요.";
             case Car.WRONG_CODE: return "숫자가 맞지 않습니다. 차 화면의 숫자를 다시 확인해 주세요.";
