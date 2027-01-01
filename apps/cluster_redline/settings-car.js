@@ -24,7 +24,7 @@ const NOTES={bcHmi:['The BC pages and their order follow it.'],clockZone:['For t
 
 // ---- the mark: [name, colour, filled]. (1.7.88, the user) the common one filled dark green, so that the two greens are told apart
 const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#1b7a42',true]};
-const BOTH=['hudLamps','hudAlerts','hudPlace','hudDanger','hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn','hudCarAlerts','hudDoorAlert','hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf','navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight'];
+const BOTH=['overlap','hudLamps','hudAlerts','hudPlace','hudDanger','hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn','hudCarAlerts','hudDoorAlert','hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf','navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight'];
 const IN_CAR=new Set([].concat(Object.keys(SUBMENUS),...Object.values(SUBMENUS)));
 /** Of a row: 'all', 'both' or null (nothing to say: the setup helper, the app's download). */
 const scope=key=>IN_CAR.has(key)||key==='qrLogs'?'all':BOTH.includes(key)?'both':null;

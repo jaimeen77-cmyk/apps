@@ -1,4 +1,4 @@
-# HUD Redline 1.7.91 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.93 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.74**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.91** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.76**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.93** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -216,7 +216,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Android app download (1.7.43) | opens a screen | a QR code that gets the HUD message app onto the phone, and beside it the linking with the car (Phone link's QR code and six digits). [4-7-1](#4-7-1-phone-link-android) |
 | Car settings (1.7.74) | opens a screen | all the settings that are the same in every drive mode and BC page. [4-0](#4-0-car-settings-and-the-marks-1774) |
 | HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery, engine warm-up), door-open warning, badge border and background. [4-3](#4-3-alerts) |
+| Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery, engine warm-up), door-open warning, overlap and border. [4-3](#4-3-alerts) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
 
@@ -474,7 +474,7 @@ Since 1.7.58. Basic settings → HUD lamps → **On the hour**.
 - Under the car the **nearest distance (cm)** in its colour; at the top left the **gear (R / D / N)**.
 - **When it shows**: **as soon as the car is in R**, starting a parking; kept while going back and forth (R → D → R). Without R (coming forward only, or close behind a car in a jam) it does not show.
 - **When it ends**: **P**; above **10 km/h for 3 s**; out of R, **nothing within 150 cm for 5 s**; the engine, the app or this setting off. In R, 5 s with nothing near only hides it until something comes near again.
-- **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes. Since 1.7.2 **What is under it** on this screen can be set to not hidden; the door-open warning, danger alerts and vehicle alerts have the same button (the door-open warning starts as not hidden, the danger alerts as hidden since 1.7.11).
+- **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes. **Alerts → [Overlap and border](#overlap-and-border)** can set it to not hidden.
 - The bottom **Sensors:** line shows the front, rear, left and right values as received (cm, `-` for none).
 - **Sound**: the parking radar makes no sound of its own; the beeping is the car's own park distance control. So Alert sounds has no parking radar row.
 - Left and right and the sides' order (sector 1 at the front) checked on the car (2026-12-02, the user's car).
@@ -543,7 +543,7 @@ again only when a value changes, so they cost next to nothing.
 | [Danger alerts](#danger-alerts-taking-turns) | only cut-in and pedestrian / cyclist on | cut-in, pedestrian / cyclist, tyre pressure, ice warning (cold tyres), rest alert, battery low; one place |
 | [Engine warm-up](#engine-warm-up) | Off | a badge until the oil is warm, the red zone lower meanwhile |
 | [Door-open warning](#door-open-warning) | On | the car with what is open |
-| [Badge border and background](#badge-border-and-background) | Shown | whether the danger alerts' and the vehicle alerts' badges have their border and background, each in its own settings (1.7.12) |
+| [Overlap and border](#overlap-and-border) | only the door-open warning not hidden, border shown | for each alert, on one screen: whether the HUD parts under it are hidden, and whether its badge has the border and background (1.7.93) |
 
 The badges (example values):
 
@@ -567,8 +567,8 @@ Basic → Alerts → **Danger alerts** has seven. Tap a row to open its screen; 
 - A cut-in, pedestrian or cyclist does not wait for a turn to end: it shows **at once, alone**. Then the turn cut short goes on, with the time
   it lost (1.7.11).
 - The **engine warm-up** is one of them, in the same place (1.7.11; it had its own before). A place set for it earlier is not used.
-- The HUD parts under the badge are hidden while it shows (1.7.11), the turn arrow too. **What is under it** at the bottom of the Danger
-  alerts screen can be set to not hidden. The turn signals and the blind spot warning are never hidden.
+- The HUD parts under the badge are hidden while it shows (1.7.11), the turn arrow too. **[Overlap and border](#overlap-and-border)**
+  can set it to not hidden. The turn signals and the blind spot warning are never hidden.
 - Where a **vehicle alert** (speed camera, zone, speeding) shows in the same place, the danger alert moves beside it: both are seen (1.7.11).
 - Hidden while it would touch the stock ACC area ([give way to ACC](#5-6-hud--give-way-to-acc)).
 - Sounds: [Alert sounds](#alert-sounds) has **Tyre pressure low, Ice warning, Rest alert, Battery low** (off by default, once as each
@@ -688,17 +688,22 @@ Basic → Alerts → **Door-open warning** (in HUD lamps before 1.6.8).
 
 ![Door open](../screenshots/cluster_redline/manual/hud-door-en.jpg)
 
-#### Badge border and background
+#### Overlap and border
 
-Since 1.7.12 at the bottom of **Danger alerts** (with the engine warm-up) and of **Vehicle alerts**, for each by itself; before, one switch for all.
+![Overlap and border](../screenshots/cluster_redline/manual/t0-overlap-en.jpg)
 
-| Button | Choices | What it does |
+Since 1.7.93 these settings of the four alerts are on this one screen. Before, each alert had its buttons on its own screen (**What is under it**, **Badge border and background**, and **Alerts first** in Position / size). What you had set stays.
+
+- From **Basic settings → Alerts → Overlap and border** the common ones change.
+- From **HUD display setting → a screen → Feature settings → Overlap and border of the alerts** only that screen's change.
+
+| Item | Choices | What it does |
 |---|---|---|
-| Badge border and background | **Shown** (default) / None | With **None** the badges are drawn without their square border and dark background: the icon and the words only. For the weather: Weather → Style, box or text only. |
+| HUD parts under it while it shows | Hides them / Not hidden | For the danger alerts (all seven, eight on a diesel, together), the vehicle alerts, the door-open warning and the parking radar each. Only the door-open warning starts as **Not hidden**. The turn signals and the blind spot warning are hidden under the parking radar only. |
+| Badge border and background (danger alerts, vehicle alerts) | **Shown** (default) / None | With **None** the badges are drawn without their square border and dark background: the icon and the words only. For the weather: Weather → Style, box or text only. |
 
 ![With and without the box](../screenshots/cluster_redline/manual/hud-badgebox-en.jpg)
 
-- The screen's preview shows the weather, ice warning and camera badges as chosen.
 - The headway badge and the music line have no box and stay as they are.
 - Black is see-through on the HUD, so what changes is mostly the coloured border. A change draws the badges once again; no other cost.
 
@@ -995,7 +1000,7 @@ With **BC mode** chosen for a drive mode, the Redline screen follows the stock B
 - Choose **iDrive 7 / iDrive 8** in **Basic settings → Car settings → Car and units → iDrive version**, then press the page to decorate under **BC pages** on the first screen of HUD display setting.
 - **On the HUD**: **Follow the common screen** (1.7.88: the common screen shows, also as it changes later) / **Its own screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
-- **Feature settings** (1.7.72, on a drive mode's and the common screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car. Since 1.7.91 **Turn zoom map, On the hour, Give way to ACC and the 0-100 screen** are here too, set for each screen. The turn zoom map and On the hour follow the common screen until changed here.
+- **Feature settings** (1.7.72, on a drive mode's and the common screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car. Since 1.7.91 **Turn zoom map, On the hour, Give way to ACC and the 0-100 screen** are here too, set for each screen. The turn zoom map and On the hour follow the common screen until changed here. Since 1.7.93 the danger alerts and the other alerts (vehicle alerts, door-open warning) have a row each, and overlap and border are on [one screen](#overlap-and-border).
 
   ![Feature settings](../screenshots/cluster_redline/manual/t1-hud-detail-en.jpg)
 
@@ -1423,7 +1428,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - Cameras from the list show from **500 m** (1.6.69; 300 m below 80 km/h before); at 80 km/h and more those of 70 km/h and more from **1 km** (1.6.52). The car gives its position only to the helper, so the **lead-car helper must be installed**; its features (headway, lanes, warnings) can all be off.
 - Speeding and school zone signs come from the car's speed and the front camera's sign recognition. Speeding works for limits from 10 to 130 km/h (1.6.52; 10, 30, 40 and 50 before): it shows when the car's recognised limit and the number the camera read are the same, both within the last 30 seconds, and you drive more than 3 km/h over it for a second.
 - The check line under the tab shows the signals received.
-- **Alerts first** (1.6.4): in Position / size, select **Vehicle alerts**; the button next to **Turn feature on / off** turns it **On** (default) / **Off**. While an alert shows, the HUD features under its badge (Redline layout parts, navigation, headway, lane picture, traffic light, weather, door warning and so on) are hidden, and shown again when it goes. The turn signals and the blind spot warning are never hidden.
+- **Overlap** (1.6.4; **Alerts first** until 1.7.91): hidden (default) / not hidden in **Basic settings → Alerts → [Overlap and border](#overlap-and-border)**. While an alert shows, the HUD features under its badge (Redline layout parts, navigation, headway, lane picture, traffic light, weather, door warning and so on) are hidden, and shown again when it goes. The turn signals and the blind spot warning are never hidden.
 
 ---
 

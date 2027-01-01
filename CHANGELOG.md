@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.93 (the overlap and the border of all alerts on one screen; phone app 1.62, helper 0.15.76)
+
+- The user: it was not written which alerts **What is under it** and **Badge border and background** in Feature settings are for (the danger alerts alone). From the mock-ups they chose one screen with all of them: **Overlap and border** has the danger alerts, the vehicle alerts, the door-open warning and the parking radar, each hidden / not hidden, and the border of the two that have one (`drawOverlap`).
+- It opens from a screen's Feature settings (that screen's own) and, as the user asked, from the last row of Basic settings → Alerts (the common ones). The row says which are not hidden.
+- The user: the same buttons elsewhere are gone: under the Danger alerts list, on the screens of the vehicle alerts, the door-open warning and the parking radar, and **Alerts first** in Position / size. Those screens say where it is now. No setting changed.
+- Feature settings has the danger alerts in a row of their own, apart from the vehicle alerts and the door-open warning.
+- Phone app 1.62: the danger alerts' **테두리와 배경** says that it is for all of them, as 겹치는 표시 did. Helper 0.15.76 carries it.
+- Tested on a PC, not yet in a car. Tests: `alert-clear`, `badge-box`, `mode-details`, `ice`, `phone-settings`.
+
 ## HUD Redline 1.7.91 (Feature settings holds all a screen keeps by itself; phone app and helper unchanged)
 
 - The user, from a photo of a BC page's Feature settings: the turn zoom map was not there. Compared with every setting a screen keeps for itself, four were missing: the turn zoom map, On the hour (no place in the car to set it for one screen), Give way to ACC and the 0-100 screen. They are in the list now (`DETAILS`), eight buttons in a row.

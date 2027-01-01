@@ -155,7 +155,8 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.72 (app 1.7.83): nav-capture.log with the lane guidance values only, while the app's lane value check is on (nav-capture.js)
 // 0.15.73 (app 1.7.84): the phone app 1.60 only
 // 0.15.74 (app 1.7.90): the phone app 1.61 only
-const VERSION = '0.15.74', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.76 (app 1.7.93): the phone app 1.62 only
+const VERSION = '0.15.76', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

@@ -21,8 +21,9 @@ const partOf=k=>{let best=null;PART_OF.forEach(n=>{if(k.indexOf(n[0])===0&&(!bes
 const on=k=>c=>c[k]==='on',notOff=k=>c=>!!c[k]&&c[k]!=='off',DETAILS=[
  ['Navigation',[['Navigation display','navMode',c=>c.hudNavigationEnabled!==false],['Navigation colours','navColor',null],['Then · destination','navDest',null],['Traffic light','light',c=>c.hudTrafficLight!=='off'],['Turn zoom map','zoomMap',on('hudZoomMap')]],'Others',[['Give way to ACC','accHud',c=>c.hudYieldAcc!=='off'],['0-100 screen','launch',on('hudLaunch')]]],
  ['Lamps',[['Lane lines','laneLines',on('hudLaneLines')],['Headway','headway',notOff('hudHeadway')],['Weather','weather',notOff('hudWeather')],['Music','music',notOff('hudMusic')],['Parking radar','pdc',on('hudPdc')],['Turn signals','turn',c=>c.hudTurnSignals==='on'||c.hudTurnBlindSpot==='on'],['Phone link','msg',on('hudMsg')],['On the hour','hourAlert',c=>c.hourClock!=='off'||c.soundHour==='on']]],
- ['Alerts',[['Cut-in','hudCutin',c=>c.hudCutin!=='off'],['Pedestrian / cyclist','hudVru',c=>c.hudVru!=='off'],['Vehicle alerts','carAlerts',c=>c.hudCarAlerts!=='off'],['Door-open warning','door',c=>c.hudDoorAlert!=='off'],['Tyre pressure','tpms',on('hudTpms')],['Ice warning','ice',c=>c.hudIce==='on'||c.hudIceCold==='on'],['Engine warm-up','warm',on('hudWarm')]]],
- ['',[['Rest alert','rest',on('hudRest')],['Battery low','battery',on('hudBattery')],['DPF regeneration','dpf',on('hudDpf')]]]];
+ // (1.7.93, the user: which alerts the overlap setting is for was not seen) the danger alerts in a row of their own, apart from the others
+ ['Danger alerts',[['Cut-in','hudCutin',c=>c.hudCutin!=='off'],['Pedestrian / cyclist','hudVru',c=>c.hudVru!=='off'],['Tyre pressure','tpms',on('hudTpms')],['Ice warning','ice',c=>c.hudIce==='on'||c.hudIceCold==='on'],['Engine warm-up','warm',on('hudWarm')],['Rest alert','rest',on('hudRest')],['Battery low','battery',on('hudBattery')],['DPF regeneration','dpf',on('hudDpf')]]],
+ ['Alerts',[['Vehicle alerts','carAlerts',c=>c.hudCarAlerts!=='off'],['Door-open warning','door',c=>c.hudDoorAlert!=='off']]]];
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
 const CAR=require('./settings-car');
@@ -305,8 +306,8 @@ const M={
   DETAILS.forEach((row,r)=>{const y=146+r*74;let col=0;for(let g=0;g<row.length;g+=2){if(g)col++;kind(row[g],172+col*171,y);
    row[g+1].filter(f=>f[1]!=='dpf'||D.isDiesel()).forEach(([label,open,is])=>{const x=172+col++*171,at=local.length;this.button(cv,local,tr(label),x,y,161,64,()=>this.featOpen(open,at),false,'feat-'+open,21);
     if(is&&is(cfg))cv.roundRect(x+14,y+55,133,3,1.5,'#3ddc84');else if(is)cv.roundRect(x,y,161,64,8,[0,0,0,95]);});}});
-  // the danger alerts together: what is under them, their border and background (under their list otherwise)
-  this.underButton(cv,local,cfg,'hudDangerHides',760,368,380);this.boxButton(cv,local,cfg,'danger',1150,368,380);
+  // (1.7.93) what the alerts overlap, and their border: of them all on one screen (drawOverlap)
+  {const at=local.length;this.button(cv,local,tr('Overlap and border of the alerts')+' ›',856,368,674,64,()=>this.featOpen('overlap',at),false,'feat-overlap',26);}
   cv.roundRect(100,462,26,3,1.5,'#3ddc84');cv.text(tr('On'),134,470,18,SOFT,LIT);cv.text(tr('dim: off'),200,470,18,DIM,LIT);
   if(this.bcEdit&&this.bcEdit.kind!=='common')this.fitText(cv,tr('Turn zoom map and On the hour follow the common screen until changed here'),100,500,19,AMBER,1090);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);},

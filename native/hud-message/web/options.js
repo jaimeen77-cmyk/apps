@@ -20,7 +20,7 @@ function rows(E, f) {
     const pick = (name, k, list, o) => { const n = now(k); out.push(Object.assign({ type: 'pick', name, list: list.map(([id, t, hex]) => ({ id, name: t, hex, on: !n.car && n.v === id, car: !!n.car && n.v === id })), set: (id) => E.put({ [k]: id }) }, o)); };
     const look = (name, k, o) => pick(name, k, LOOKS[k], o), flip = (name, k, note) => out.push({ type: 'switch', name, note, on: cfg[k] !== 'off', set: (on) => E.put({ [k]: on ? 'on' : 'off' }) });
     // (1.29, the user) the badges' border and background, for the danger alerts and the vehicle alerts each
-    const box = (kind) => out.push({ type: 'switch', name: '테두리와 배경', note: '끄면 글자와 그림만 나옵니다', on: Box.has(cfg, kind), set: (on) => E.put({ [Box.KEYS[kind]]: on ? 'on' : 'off' }) });
+    const box = (kind) => out.push({ type: 'switch', name: '테두리와 배경' + (kind === 'danger' ? ' (알림 전체)' : ''), note: '끄면 글자와 그림만 나옵니다', on: Box.has(cfg, kind), set: (on) => E.put({ [Box.KEYS[kind]]: on ? 'on' : 'off' }) });
     const colour = (name, k, all) => pick(name, k, Object.keys(all).filter((id) => COLOURS[id]).map((id) => [id, COLOURS[id], all[id]]));
     // one of the settings the feature itself is switched with: the first one on switches the feature on, with that one alone
     const part = (name, k, note) => out.push({ type: 'switch', name, note, on: f.on && cfg[k] !== 'off', set: (on) => E.putPart(f, { [k]: on ? 'on' : 'off' }) }), own = (name, k) => look(name, k, { set: (id) => E.putPart(f, { [k]: id }) });

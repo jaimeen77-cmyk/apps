@@ -33,10 +33,10 @@ const GROUPS=[['setupHelper','phoneApp','carAll','hudLamps','hudAlerts','hudPlac
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
 // (1.7.30, the user looked for the sounds where the alerts are) Alert sounds in both menus
-const CAR=require('./settings-car'),SUBMENUS=Object.assign({hudLamps:['hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf']},CAR.SUBMENUS);
+const CAR=require('./settings-car'),SUBMENUS=Object.assign({hudLamps:['hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','overlap'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf']},CAR.SUBMENUS);
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT=Object.assign({hudDanger:'hudAlerts'},CAR.PARENT);
-const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'}};
+const SUBMENU_ITEMS={overlap:{key:'overlap',label:'Overlap and border',type:'action'},hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'}};
 const RENDERER_NOTICE='Install Cluster renderer (cluster-render) from MGU Store first.';
 const MAP_WARNING='Set Central display area to Map view or Off. Assist or route preview may cover the widget.';
 const HUD_WARNING='HUD navigation shows received turn guidance; unavailable data preserves stock guidance.';
@@ -93,7 +93,7 @@ const MUSIC_LOOKS=[['full','Whole cover'],['title','Cover|+ title'],['cover','Sm
  CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']],
  NO_LYRICS=[['title','Cover|+ title'],['full','Whole cover'],['name','Title only']],TINTS=[['off','Off'],['line','Song line'],['words','Line + lyrics']],CLUSTER_NO_LYRICS=[['fill','Whole cover'],['cover','Small cover|+ title'],['name','Title only']];
 const WHEN=require('./when').when,ZM=require('./zoom-map');
-const ACTION_SCREENS=['carGap','carPhone','carNavs','shiftGoal','featList','laneLook','zoomMap','zoomCal','phoneApp','carAlerts','carCams','carCamsQr','carCamsFile','hudCutin','hudVru','helper','phoneGet','lyrics','lyricsMore','lyricsNone','rest','battery','dpf','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','deco','copyTo','myPic','myPicQr','laneLines','laneMore','navShare','qrLogs','launch','setupOut','setupIn','report'];
+const ACTION_SCREENS=['overlap','carGap','carPhone','carNavs','shiftGoal','featList','laneLook','zoomMap','zoomCal','phoneApp','carAlerts','carCams','carCamsQr','carCamsFile','hudCutin','hudVru','helper','phoneGet','lyrics','lyricsMore','lyricsNone','rest','battery','dpf','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','deco','copyTo','myPic','myPicQr','laneLines','laneMore','navShare','qrLogs','launch','setupOut','setupIn','report'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): main.js sets page.bcFollow
@@ -131,7 +131,7 @@ function clusterLanePic(cfg,w,h){
  return FACE_PICS.get(key);
 }
 // the features' screens whose settings each HUD screen keeps for itself (bc-features.js keys)
-const APART_NOTE=['light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','turn','door','navMode','navDest','navColor','zoomMap'];
+const APART_NOTE=['overlap','light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','turn','door','navMode','navDest','navColor','zoomMap'];
 const ZOOM_ITEM={key:'hudZoomMap',label:'Turn zoom map',type:'action'},ZOOM_KEYS=['zoomMapNavA','zoomMapNavC','zoomMapLink','zoomMapCal','zoomMapRate','zoomMapPageUntil','zoomMapCalUntil','zoomMapTestNear'];   // (1.7.46)
 const LANE_ITEM={key:'hudLaneLines',label:'Lane lines',type:'action'};
 const LIGHT_ITEM={key:'hudTrafficLight',label:'Traffic light',type:'action'};
@@ -210,6 +210,10 @@ const WAZE_ITEM={key:'hudHideWaze',label:'HUD · hide Map',type:'choice',options
 // 1.3.99: speed cameras in the vehicle alerts: the navigation's own events only, or also the public camera list
 // (1.6.4, the user) while a vehicle alert shows: the HUD features under its badge hidden (not the turn signals or the blind spot)
 const ALERT_CLEAR_ITEM={key:'hudCarAlertClear',label:'Vehicle alerts first',type:'choice',options:[['on',tr('Hide what is under the alert')],['off',tr('Show everything')]]};
+// (1.7.93) the alerts that hide what is under them: [setting, name, what is in it, the badge's border]
+const OVERLAP_AT='What it hides under it, its border: Alerts → Overlap and border';
+const OVERLAP=[{key:'hudDangerHides',name:'Danger alerts',box:'danger',of:()=>['Cut-in · pedestrian · pressure · ice · warm-up · rest · battery'].concat(D.isDiesel()?'DPF':[]),n:()=>D.isDiesel()?8:7},{key:'hudCarAlertClear',name:'Vehicle alerts',box:'car',of:()=>['Speeding','School zone','Speed camera']},
+ {key:'hudDoorClear',name:'Door-open warning',of:()=>['Door','Hood','Trunk']},{key:'hudPdcClear',name:'Parking radar',of:()=>[]}];
 const NAV_DEST_ITEM={key:'navDest',label:'Turn after next · destination',type:'action'};
 const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[['db',tr('Navigation + public camera list')],['quiet',tr('Navigation + camera list, quiet')],['nav',tr('Navigation only')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs
@@ -415,6 +419,7 @@ class SettingsPage{
   if(item.key==='setupHelper')return tr('Set up with four questions');
   if(item.key==='phoneApp')return tr(this.phoneHeard()?'Phone connected':'Download the APK · link it to the car');
   if(item.key==='evening')return cfg.eveningMode&&cfg.eveningMode!=='off'?tr((EVENING_OPTS.find(o=>o[0]===cfg.eveningMode)||EVENING_OPTS[0])[1])+' · '+tr('HUD · cluster'):tr('Off');
+  if(item.key==='overlap'){const l=OVERLAP.filter(o=>cfg[o.key]==='off').map(o=>tr(o.name));return l.length?tr('Not hidden')+': '+l.join(', '):tr('All hide them');}
   if(item.key==='hudAlerts')return dangers.concat([[cfg.hudCarAlerts!=='off','Vehicle alerts'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1]))).join(' · ')||tr('Off');
   if(item.key==='hudRest')return cfg.hudRest==='on'?tr('On')+' · '+restHours(cfg.hudRestHours)+' · '+tr(cfg.hudRestRepeat==='once'?'Only once':'Every 30 min'):tr('Off');
   if(item.key==='hudBattery')return cfg.hudBattery==='on'?tr('On')+' · '+tr('under')+' '+cfg.hudBatteryLow+'%':tr('Off');
@@ -452,6 +457,7 @@ class SettingsPage{
   if(this.carOpen(item.key)){this.changed();return;}
   if(item.key==='turn')this.open='turn';
   else if(item.key==='hudDoorAlert')this.open='door';
+  else if(item.key==='overlap')this.open='overlap';
   else if(item.key==='evening')this.open='evening';
   else if(item.key==='phoneApp'){this.shareIndex=0;this.settings.set('msgPageUntil',Date.now()+30*60000);this.open='phoneApp';}
   else if(item.key==='setupHelper'){this.openHelper(false);return;}
@@ -621,6 +627,7 @@ class SettingsPage{
   const vis=this.visibleTabs(),tabs=vis.map(i=>TABS[i]==='Favorites'||TABS[i]==='Hidden settings'?tr(TABS[i]):TABS[i]),sel=Math.max(0,vis.indexOf(this.tab));
   if(cv.chrome)G.frame(cv,theme,tabs,sel,badges);else{header(cv,theme,0,0,W,80,'Cluster Redline',tabs,sel,badges,true,false);(cv.tabRects||[]).forEach(r=>targets.push(Object.assign({},r,{act:()=>this.tapTab(r.i),label:TABS[vis[r.i]],id:'tab'+vis[r.i]})));}
   if(this.open==='featList')this.drawFeatList(cv,cfg,targets);
+  else if(this.open==='overlap')this.drawOverlap(cv,cfg,targets);
   else if(this.open==='layout')this.drawLayout(cv,cfg,targets);
   else if(this.open==='layoutPresets')this.drawPresets(cv,cfg,targets);
   else if(this.open==='place')this.drawPlace(cv,cfg,targets);
@@ -728,10 +735,10 @@ class SettingsPage{
    if(this.sub==='hudDanger'){cv.text(tr('One place for all. A cut-in or a pedestrian shows at once, alone; the others two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
     // (1.6.119, the user) a small note: where the two show
     cv.text(tr('Cut-in, Pedestrian / cyclist: with the lane lines off they show as an alert badge; with them on, on the lane picture.'),100,434,18,'#ffad45',{literal:true});
-    this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.underButton(cv,targets,cfg,'hudDangerHides',442,448,370);this.boxButton(cv,targets,cfg,'danger',824,448,370);}
+    this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.fitText(cv,tr(OVERLAP_AT),454,488,19,'#a8b6c8',736);}
    this.backButton(cv,targets);}
   if(this.tab===0&&!this.sub)this.scopeLegend(cv);
-  if(this.sub==='hudLamps'||this.sub==='hudAlerts'){if(this.sub==='hudAlerts')this.carLink(cv,targets,'Alert sounds',84,300,500,64,'cgSound','alertSounds');
+  if(this.sub==='hudLamps'||this.sub==='hudAlerts'){if(this.sub==='hudAlerts')this.carLink(cv,targets,'Alert sounds',84,352,500,64,'cgSound','alertSounds');
    else [['Alert sounds','cgSound','alertSounds'],['Evening mode','cgApp','evening']].forEach(([l,g,k],i)=>this.button(cv,targets,tr(l)+' ›',700+i*255,448,245,64,()=>this.carGo(g,k),false,'go-'+k,22));}
   if(this.tab>0)require('./settings-bg').mark(cv,W,H);
   if(this.tab===3)cv.text(HUD_WARNING,84,492,19,'#91a1b6');
@@ -1476,10 +1483,22 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.45) The parking radar: on / off, when it shows, the helper's distances now, its Position / size
- // (1.7.2, the user) what the alert overlaps on the HUD: hidden while it shows, or not
- // (1.7.12, the user) the border and background of the danger alerts' and of the vehicle alerts' badges, each under its own settings
- boxButton(cv,local,cfg,kind,x,y,w){const B=require('./badge-box'),on=B.has(cfg,kind);this.button(cv,local,tr('Badge border and background')+' · '+tr(on?'Shown':'None'),x,y,w,64,()=>{this.settings.set(B.KEYS[kind],on?'off':'on');this.changed();},on,'box-'+kind);}
- underButton(cv,local,cfg,key,x,y,w){const on=cfg[key]!=='off';this.button(cv,local,tr('What is under it')+' · '+tr(on?'hidden (under)':'shown (under)'),x===undefined?800:x,y===undefined?448:y,w||394,64,()=>{this.settings.set(key,on?'off':'on');this.changed();},on,'under-'+key);}
+ // (1.7.93, the user: "which alerts it is for is not written", then "one screen with all of them") what each alert overlaps on the
+ // HUD, hidden while it shows or not (1.7.2), and the border and background of the badges that have one (1.7.12): the only place of
+ // both. From Basic → Alerts the common ones, from a screen's Feature settings that screen's
+ overlapAt(cv,y){this.fitText(cv,tr(this.featIn()?'What it hides under it, its border: one menu back, Overlap and border of the alerts':OVERLAP_AT),100,y,19,'#a8b6c8',1090);}
+ drawOverlap(cv,cfg,targets){const local=[],B=require('./badge-box'),lit={literal:true},set=(k,v)=>{this.settings.set(k,v);this.changed();};
+  cv.text(tr('Overlap and border'),100,126,32,'#ef4050',lit);
+  this.fitText(cv,tr('HUD parts under it while it shows'),640,166,19,'#c1cddd',514);this.fitText(cv,tr('Badge border and background'),1210,166,19,'#c1cddd',326);
+  OVERLAP.forEach((o,i)=>{const y=178+i*66,on=cfg[o.key]!=='off',sub=o.of().map(x=>tr(x)).join(' · ');
+   cv.text(tr(o.name)+(o.n?' '+tr('(N)').replace('N',o.n()):''),100,y+(sub?27:37),27,'#f3f5f7',lit);if(sub)this.fitText(cv,sub,100,y+50,17,'#91a1b6',525);
+   [['on','Hides them'],['off','Not hidden']].forEach((c,n)=>this.button(cv,local,tr(c[1]),640+n*262,y,252,56,()=>set(o.key,c[0]),on===(c[0]==='on'),'under-'+o.key+'-'+c[0]));
+   if(o.box)[['on','Shown'],['off','None']].forEach((c,n)=>this.button(cv,local,tr(c[1]),1210+n*164,y,154,56,()=>set(B.KEYS[o.box],c[0]),B.has(cfg,o.box)===(c[0]==='on'),'box-'+o.box+'-'+c[0]));
+   else cv.text(tr('no border to draw'),1210,y+36,19,'#91a1b6',lit);});
+  this.fitText(cv,tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,474,19,'#c1cddd',1090);
+  this.fitText(cv,tr('The turn signals and the blind spot warning are hidden under the parking radar only.'),100,502,18,'#ffad45',1090);
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
  // when it shows, beside a screen's title
  // (1.7.35, the user) where the HUD's features are set: a BC page and a drive mode set up by itself have their own. On the lists, and
  // beside the title of each feature's screen
@@ -1534,11 +1553,10 @@ class SettingsPage{
   cv.text(tr('What to alert'),100,184,24,'#f3f5f7',{literal:true});
   [['speed','Speeding'],['school','School zone'],['camera','Speed camera']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*310,146,300,56,()=>{const l=kinds.filter(k=>k===o[0]?!has(k):has(k));this.settings.set('hudCarAlerts',l.length===3?'all':l.length?l.join('+'):'off');this.changed();},has(o[0]),'caralert-'+o[0]));
   cv.text(tr('The camera list and its source: Car settings → Cameras and turn zoom map → Speed cameras.'),100,262,18,'#c1cddd',{literal:true});
-  cv.text(tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,292,18,'#c1cddd',{literal:true});
+  this.overlapAt(cv,488);
   {const a=this.alertStatus(cfg);if(a)cv.text(a,100,424,19,'#ffad45',{literal:true});}
   {const B=require('./badge-box'),was=B.on('car')?'on':'off',on=B.has(cfg,'car');cv.roundRect(100,306,240,82,10,[0,0,0,255]);
    try{B.set({hudCarAlertBox:on?'on':'off'});picture(cv,'badge|camera|'+on,require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},220,78),110,308);}catch(e){}finally{B.set({hudCarAlertBox:was});}}
-  this.underButton(cv,local,cfg,'hudCarAlertClear',84);this.boxButton(cv,local,cfg,'car',490,448,394);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  drawPdc(cv,cfg,targets){
@@ -1548,11 +1566,11 @@ class SettingsPage{
   // (1.5.25) the nearest sector glowing
   cv.text(tr('Nearest glow'),660,190,24,'#f3f5f7',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),830+i*192,146,180,64,()=>set('hudPdcGlow',o[0]),cfg.hudPdcGlow===o[0],'pdcglow-'+o[0]));
-  [tr('In the HUD\'s middle: the car from above with the parking sensors round it (green 150, orange 80, red 40 cm).'),tr('Shows in R and stays while you go back and forth; ends in P, above 10 km/h for 3 s, or 5 s with nothing near.'),tr('While it shows, the HUD parts under it are hidden or stay, as set below. It needs the lead-car helper 0.11.8 (Store).'),tr(this.featIn()?'Position / size: one menu back, Features on / off · place · size.':'Position / size: Basic → HUD position / size → HUD arrangement.')].forEach((l,i)=>cv.text(l,100,262+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
+  [tr('In the HUD\'s middle: the car from above with the parking sensors round it (green 150, orange 80, red 40 cm).'),tr('Shows in R and stays while you go back and forth; ends in P, above 10 km/h for 3 s, or 5 s with nothing near.'),tr('While it shows, the HUD parts under it are hidden or stay (Overlap and border). It needs the lead-car helper 0.11.8 (Store).'),tr(this.featIn()?'Position / size: one menu back, Features on / off · place · size.':'Position / size: Basic → HUD position / size → HUD arrangement.')].forEach((l,i)=>cv.text(l,100,262+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   const g=(a)=>Array.isArray(a)?a.map(d=>d>=253?'-':String(d)).join(' '):'-';
   const now=!p?tr('waiting for the background app'):p.child==='old_helper'?tr('helper 0.11.8 needed'):!p.data?(p.child?tr('Lead-car helper')+' '+p.child+' · ':'')+tr('nothing received yet'):tr('Front')+' '+g(p.front)+' · '+tr('Rear')+' '+g(p.rear)+' · '+tr('Left')+' '+g(p.left)+' · '+tr('Right')+' '+g(p.right);
   cv.text(tr('Sensors')+': '+now,100,400,19,'#ffad45',{literal:true});
-  this.button(cv,local,tr('Parking radar')+' · '+tr('Position / size'),84,448,700,64,()=>{this.pdcReturn=true;this.openLayout('features','Pdc');},false,'pdc-place');this.underButton(cv,local,cfg,'hudPdcClear');
+  this.button(cv,local,tr('Parking radar')+' · '+tr('Position / size'),84,448,700,64,()=>{this.pdcReturn=true;this.openLayout('features','Pdc');},false,'pdc-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The 0-100 screen (1.3.105): on / off, its Position / size, the best time and clearing it
@@ -2137,7 +2155,7 @@ class SettingsPage{
    cv.text(tr('Hood')+': '+f('hood')+' · '+tr('Trunk')+': '+f('trunk'),100,362,19,'#91a1b6',{literal:true});
    const names=(d.names||[]).join(', ');if(names)cv.text(tr('Also from the car')+': '+(names.length>150?names.slice(0,150)+'…':names),100,386,16,'#7f8b9a',{literal:true});}
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
-  cv.text(tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,410,18,'#a8b6c8',{literal:true});this.underButton(cv,local,cfg,'hudDoorClear',84);
+  this.overlapAt(cv,488);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // HUD turn signals: on / off, shape, colour, and Position / size (both, left, right).
@@ -2901,14 +2919,11 @@ class SettingsPage{
    cv.text(tr('My GIFs')+': '+line,arr?84:790,arr?449:500,arr?14:17,'#ffad45',{literal:true});}
   const lay=!nav,ruled=arr||lay,free=ruled?group.filter(p=>!this.arrangeFixed(cfg,p,this.layoutKind)):group,fixed=ruled&&!free.length&&(lay||group.length>0);
   const hidden=free.length&&free.every(p=>ruled?!this.arrangeOn(cfg,p,this.layoutKind):cfg[this.layoutPrefix(p)+'Hidden']);
-  // (1.6.4) vehicle alerts first, set where the alerts are shown or hidden: only the vehicle alert selected
-  const alertOnly=nav&&group.length===1&&group[0].key==='CarAlert',clearOn=cfg.hudCarAlertClear!=='off';
   // (1.6.65) a phone's messages are switched off on their own screen, not hidden here
   // (the user) on HUD arrangement it is always there, dimmed (not to be pressed) with nothing or a layout's part selected; not
   // on the cluster's screen of a BC page or a drive mode
   if(arr&&(fixed||!group.length)){this.button(cv,local,tr('Turn feature on / off'),840,456,360,56,()=>{},false,'toggle-dim');cv.roundRect(840,456,360,56,8,[0,0,0,140]);}
-  else if((ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg')))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(alertOnly?176:360):alertOnly?260:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(),!!group.length&&!hidden,'toggle-Hidden');
-  if(alertOnly)this.button(cv,local,tr('Alerts first')+' · '+tr(clearOn?'On':'Off'),arr?1024:930,arr?456:448,arr?176:260,56,()=>{const values=this.previewRefresh();values.hudCarAlertClear=clearOn?'off':'on';this.setValues(values);this.layoutNote={at:Date.now(),text:clearOn?'Everything under the alert is shown.':'What is under the alert is hidden while it shows.'};this.changed();},clearOn,'alert-clear');
+  else if((ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg')))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?360:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(),!!group.length&&!hidden,'toggle-Hidden');
   // (1.6.16, the user) opened from the Position / size menu: Back smaller, and Done beside it straight back to the menu list
   // (1.6.22, the user) a BC page's or a drive mode's last step too: Done keeps its setup, Back cancels it
   if(arr){const armed=!!this.arrangeReset&&Date.now()-this.arrangeReset.at<4000,shown=this.placeMode==='on',look=this.arrangeLook||'box';
