@@ -49,7 +49,7 @@ const dart=decodeDart({maneuver:{intersection:{direction:'RIGHT',formattedDistan
 assert.strictEqual(decodeDart({maneuver:{tunnel:{description:{elements:[{text:'터널'}]},formattedDistance:{distance:'300',unit:'METER'}}}}),null,'unsupported tunnel cannot be guessed as a straight arrow');
 const state={config:settings(),rpm:4000,gear:'M3',shift:false,flash:true,torqueNm:300,powerPS:180,torquePeak:350,powerPeak:220,aux:{boost:0.85,outside:18,oil:95,gforce:0.2,gLat:0.12,gLong:0.16},navigation:Object.assign({visible:true},dart)};
 const frame=HUD.draw(state),alternate=HUD.draw(Object.assign({},state,{navigation:Object.assign({},state.navigation,{description:'다음 안내'})}));assert(!Buffer.from(frame.d).equals(Buffer.from(alternate.d)),'new text repaints without changing arrow or distance');
-const navOnly=HUD.draw(Object.assign({},state,{renderRpm:false}));assert(!navOnly.d.subarray(0,228*800*4).some(v=>v),'navigation-only frame contains no RPM or metric pixels');   // (1.7.100: 230 before; the guidance text's heavier letters are a little taller)
+const navOnly=HUD.draw(Object.assign({},state,{renderRpm:false}));assert(!navOnly.d.subarray(0,228*800*4).some(v=>v),'navigation-only frame contains no RPM or metric pixels');   // (1.7.102: 230 before; the guidance text's heavier letters are a little taller)
 const movedGear=HUD.draw(Object.assign({},state,{navigation:null,config:settings({hudGearOffsetY:300})}));
 let movedCount=0;for(let y=250;y<400;y++)for(let x=620;x<700;x++)if(movedGear.d[(y*800+x)*4+3])movedCount++;
 assert(movedCount>20,'component placement must use the full HUD target, not clip at the former 240px face boundary');

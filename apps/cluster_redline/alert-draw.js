@@ -9,7 +9,7 @@ const {Canvas,ScaledCanvas}=require('./kit/canvas');
 const {tr}=require('./strings');
 require('./crisp-text');
 // (1.7.42, 1.7.56, the user: the camera's letters bolder, bolder still) every letter in the black face (more-glyphs.js), drawn
-// once since 1.7.100 (four times a little apart before, which filled the letters up); the title white
+// once since 1.7.102 (four times a little apart before, which filled the letters up); the title white
 const BOLD={font:'bold',literal:true,heavy:true},spaced=size=>Object.assign({spacing:size*0.045},BOLD);
 const strong=(cv,t,x,y,size,col)=>{if(require('./more-glyphs').black()){cv.text(t,x,y,size,col,spaced(size));return;}const d=size*0.042,e=size*0.015,o=spaced(size);[[-d,-e],[d,-e],[-d,e],[d,e]].forEach(q=>cv.text(t,x+q[0],y+q[1],size,col,o));};
 // (1.4.17, the user: the title and the speed now too small) a wider badge, its three lines nearly one size
@@ -113,6 +113,6 @@ const K=Math.min(W/BW,H/BH);
 function draw(v){const cv=new Canvas(W,H).clear([0,0,0,0]);return paint(cv,v,K,(W-BW*K)/2,(H-BH*K)/2);}
 // At w x h (the Position / size scale), anti-aliased at that size rather than resampled.
 function drawSized(v,w,h){const k=Math.min(w/BW,h/BH),cv=new Canvas(w,h).clear([0,0,0,0]);return paint(cv,v,k,(w-BW*k)/2,(h-BH*k)/2);}
-// (1.7.100) by what is seen: by the metre it was drawn again, and sent, at every step of the way to the camera
+// (1.7.102) by what is seen: by the metre it was drawn again, and sent, at every step of the way to the camera
 function key(v){const p=pick(v);return p?JSON.stringify(p.bar===null||p.bar===undefined?p:Object.assign({},p,{bar:lights(p)}))+(v.faint?'faint':'')+require('./badge-box').key('car'):'';}
 module.exports={W,H,SLOT,BW,BH,draw,drawSized,key,pick,dist};

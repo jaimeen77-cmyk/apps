@@ -2,7 +2,7 @@
 // (1.7.42, the user: a Japanese song title came out as '??', signs broken too) the letters the kit's atlases lack: Japanese,
 // accented Latin, Greek, Cyrillic, signs and single Hangul letters, bold, from more-glyphs.pack (tools/more-glyphs/build.py).
 // Only a text with such a letter takes this way, each letter from the atlas that has it; the other texts are drawn as before.
-// (1.7.100) Every Hangul syllable and the ASCII signs in the black face too (heavy): a bold text with Hangul is drawn with them,
+// (1.7.102) Every Hangul syllable and the ASCII signs in the black face too (heavy): a bold text with Hangul is drawn with them,
 // once, instead of the regular Hangul drawn over itself. The file is opened at the first such text, read a page (16 letters) at
 // a time, and the letters used last are kept. For Canvas only: the settings screen's
 // GPU recorder draws from its own shared atlas texture, which has no room for these.
@@ -53,7 +53,7 @@ function glyph(cp){
  if(g){if(glyphs.size>=GLYPHS_KEPT)glyphs.delete(glyphs.keys().next().value);glyphs.set(cp,g);}
  return g;
 }
-/** Whether the pack has the black face (else the bold Korean is drawn as before 1.7.100). */
+/** Whether the pack has the black face (else the bold Korean is drawn as before 1.7.102). */
 const black=()=>has(HEAVY+0xac00);
 
 const FOREIGN=/[^\x20-\x7e°·…–—가-힣]/;

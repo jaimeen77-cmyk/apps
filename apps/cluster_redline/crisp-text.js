@@ -3,7 +3,7 @@
 // The kit bakes Korean glyphs at one size (36 px, regular weight) and scales them
 // bilinearly; below half size that skips source pixels and breaks thin strokes.
 // Area-average the glyph instead when it is reduced. Idempotent.
-// (1.7.100, the user) Korean text that asks for the bold face is drawn once in the black face of more-glyphs.pack (before: the
+// (1.7.102, the user) Korean text that asks for the bold face is drawn once in the black face of more-glyphs.pack (before: the
 // regular face twice, the Korean atlas has no bold weight). opts.pair (bold-text.js and others that draw a text again a little
 // beside itself): 1 the first of two, drawn for both; 2 one more, not drawn then.
 // (1.7.42) Letters no atlas has (Japanese and others) come from more-glyphs.js; opts.heavy: the black face, Hangul or not.

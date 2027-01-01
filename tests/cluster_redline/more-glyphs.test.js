@@ -25,7 +25,7 @@ if('が'.normalize)assert.strictEqual(plan('か\u3099').run.length,1);
 // the badge: its Hangul all has the bold face, and it is drawn inside its room
 ['Signal/speed camera','Speed camera','Section camera','School zone','Elderly zone','Slow down','Average','In the section','Sign detected','In the zone','Speeding','Over limit','Now','left'].forEach(w=>Array.from(tr(w)).forEach(c=>{if(/[가-힣]/.test(c))assert(M.has(M.HEAVY+c.codePointAt(0)),w+': '+c+' (run tools/more-glyphs/build.py)');}));
 [{speed:172,camera:{m:420,signal:true,limit:60}},{speed:98,camera:{section:true,inside:true,avg:97,remain:12300,limit:100}},{speed:128,camera:{m:950,zone:'elder',limit:30}}].forEach(v=>{const c=A.draw(v);let ink=0;for(let y=14;y<48;y++){const p=(y*A.W+451)*4;if(c.d[p]>150&&c.d[p+1]>150)ink++;}assert.strictEqual(ink,0,'past the right edge');});
-// 1.7.100: a bold Korean text is drawn once, each letter in the black face, also through bold-text.js and in the badges
+// 1.7.102: a bold Korean text is drawn once, each letter in the black face, also through bold-text.js and in the badges
 {const h=M.HEAVY;assert(M.black());for(let c=0xac00;c<=0xd7a3;c++)assert(M.has(h+c),String.fromCharCode(c));for(let c=0x21;c<0x7f;c++)assert(M.has(h+c));
  const B0=Canvas.prototype._blit,count=f=>{let n=0;Canvas.prototype._blit=function(){n++;return B0.apply(this,arguments);};try{f();}finally{Canvas.prototype._blit=B0;}return n;},BT=require(js+'/bold-text'),cv=new Canvas(400,80);
  assert.strictEqual(count(()=>cv.text('쉬어42',5,40,30,'#ffffff',B)),4);
