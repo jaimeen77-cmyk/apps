@@ -42,6 +42,9 @@ function all(cfg) {
     return calAll;
 }
 const sizeOf = (cfg) => (SIZES[cfg.hudZoomMapSize] ? cfg.hudZoomMapSize : 'small');
+/** (1.7.94, the user) the settings while calibrating: the calibration is the car's, so the box has the size chosen on its page, whatever the
+ *  drive mode, a favourite or a BC page has; choosing it there changes no screen's own size. */
+const calCfg = (cfg) => (SIZES[cfg.zoomMapCalSize] && cfg.zoomMapCalSize !== cfg.hudZoomMapSize ? Object.assign({}, cfg, { hudZoomMapSize: cfg.zoomMapCalSize }) : cfg);
 /** The calibration of a connection's navigation app in the box size chosen: { zoom (%), x, y (map pixels the map is moved right / down), mark (% of the box's height where the car belongs), whole }. */
 function calOf(cfg, link) {
     const nav = navOf(cfg, link), size = sizeOf(cfg), found = (FIRST[link] || {})[nav], first = (found || {})[size] || {}, o = all(cfg);
@@ -63,6 +66,27 @@ function nearFactor(d, from) {
     return 1 + Math.round(t * NEAR_MORE / NEAR_STEP) * NEAR_STEP;
 }
 const even = (v) => Math.floor(v / 2) * 2;
+/** The size of the map's part in the box. */
+function partOf(cfg, cal, factor) {
+    const box = D.zoomMapRect(cfg), k = Math.max((BASE[cfg.hudZoomMapSize] || BASE.small) * cal.zoom / 100 * factor, box.w / MAP_W, box.h / MAP_H);
+    return { w: Math.max(64, Math.min(MAP_W, even(box.w / k))), h: Math.max(64, Math.min(MAP_H, even(box.h / k))) };
+}
+/** (1.7.94, the user: "the calibration does not work") how far the map can be moved before its end is at the box's: { x: [lo, hi], y: [lo, hi] }.
+ *  Zoomed far out nearly the whole height is in the box (KakaoNavi and TMAP over CarPlay, Large): 14 presses changed the number and nothing else. */
+function reach(cfg, cal) {
+    const { w, h } = partOf(cfg, cal, 1), m = h * cal.mark / 100, of = (lo, hi, max) => [Math.max(-max, Math.min(max, Math.ceil(lo))), Math.max(-max, Math.min(max, Math.floor(hi)))];
+    return { x: of(CAR.x - (MAP_W - w * (1 - SPOT.x)), CAR.x - w * SPOT.x, SHIFT.x), y: of(CAR.y - (MAP_H - h + m), CAR.y - m, SHIFT.y) };
+}
+/** A press of the calibration's move buttons: from where the map really stands, never past its end. */
+function moved(cfg, cal, key, by) {
+    const [lo, hi] = reach(cfg, cal)[key], fit = (v) => Math.max(lo, Math.min(hi, v)), now = fit(cal[key]), next = fit(now + by * SHIFT.step);
+    return next === now ? cal[key] : next;
+}
+/** The ways the map cannot be moved any further: of 'up', 'down', 'left', 'right'. */
+function ends(cfg, cal) {
+    if (cal.whole) return [];
+    const r = reach(cfg, cal); return [['up', 'y', 0], ['down', 'y', 1], ['left', 'x', 0], ['right', 'x', 1]].filter(([, k, i]) => (i ? cal[k] >= r[k][1] : cal[k] <= r[k][0])).map((e) => e[0]);
+}
 /** The part of the map for a box: { src, dst } (dst: the box, or the band of it a whole picture takes). small: the smaller HUD. */
 function crop(cfg, cal, factor, small) {
     const box = D.zoomMapRect(cfg);
@@ -70,8 +94,7 @@ function crop(cfg, cal, factor, small) {
         const h = Math.min(box.h, Math.max(small ? 140 : 66, even(box.w * MAP_H / MAP_W))), sw = Math.min(MAP_W, even(box.w / h * MAP_H));
         return { src: { x: even((MAP_W - sw) / 2), y: 0, w: sw, h: MAP_H }, dst: { x: box.x, y: even(box.y + (box.h - h) / 2), w: box.w, h: even(h) } };
     }
-    const k = Math.max((BASE[cfg.hudZoomMapSize] || BASE.small) * cal.zoom / 100 * factor, box.w / MAP_W, box.h / MAP_H);
-    const w = Math.max(64, Math.min(MAP_W, even(box.w / k))), h = Math.max(64, Math.min(MAP_H, even(box.h / k)));
+    const { w, h } = partOf(cfg, cal, factor);
     const cx = CAR.x - cal.x, cy = CAR.y - cal.y;
     return { src: { x: Math.max(0, Math.min(MAP_W - w, even(cx - w * SPOT.x))), y: Math.max(0, Math.min(MAP_H - h, even(cy - h * cal.mark / 100))), w, h }, dst: box };
 }
@@ -139,7 +162,7 @@ class ZoomMap {
     /** s: { cfg, on, provider, nav, blocked, preview, cal (the calibration is open), page, hud (its target is there), hideOthers,
      *  clusterStock (the drive mode's cluster is the car's display), yielding (the cluster gives way to the map), bcYield (a BC page does), hideMap (none of these: the stock cluster without the map) } */
     tick(at, s) {
-        this.at = at; const cfg = s.cfg, link = PROVIDERS[s.provider] || null, on = !!s.on && s.hud !== false;
+        this.at = at; const cfg = s.cal ? calCfg(s.cfg) : s.cfg, link = PROVIDERS[s.provider] || null, on = !!s.on && s.hud !== false;
         if (link) this.link = link;
         if (!on) this.turn.reset(); else this.turn.tick(at, link ? s.nav : null, cfg);
         const cal = calOf(cfg, s.cal ? cfg.zoomMapLink : link || this.link || cfg.zoomMapLink), stay = !s.hideMap && !!(s.bcYield || s.clusterStock || s.yielding);   // (1.7.76, the user) the cluster shows the map as it is set, a drive mode or a BC page: never hidden there by this
@@ -217,7 +240,9 @@ class ZoomMap {
         const sk = JSON.stringify(c.src);
         if (at - l.at < COPY_MS || p.seq === l.seq && sk === l.src && at - l.at < COPY_AGAIN_MS) return l.visible;
         // the picture may be a part of the map, or scaled
-        const part = p.part || { x: 0, y: 0, w: MAP_W, h: MAP_H }, kx = p.w / part.w, ky = p.h / part.h, x = even((c.src.x - part.x) * kx), y = even((c.src.y - part.y) * ky), src = { x, y, w: even(c.src.w * kx), h: even(c.src.h * ky) };
+        const part = p.part || { x: 0, y: 0, w: MAP_W, h: MAP_H }, kx = p.w / part.w, ky = p.h / part.h, sw = even(c.src.w * kx), sh = even(c.src.h * ky);
+        // (1.7.94) past the edge of a picture that is a part of the map: as near as it goes, rather than standing still
+        const x = Math.max(0, Math.min(even(p.w - sw), even((c.src.x - part.x) * kx))), y = Math.max(0, Math.min(even(p.h - sh), even((c.src.y - part.y) * ky))), src = { x, y, w: sw, h: sh };
         if (x < 0 || y < 0 || src.w < 16 || src.h < 16 || x + src.w > p.w || y + src.h > p.h) return l.visible;
         const rows = this.feed.rows(y, y + src.h); if (!rows) return l.visible;
         scaleInto(l.out, rows, y, src, vw, vh);
@@ -239,4 +264,4 @@ class Preview {
     constructor(client) { this.map = new ZoomMap({ client, pictures: () => null }); }
     tick(at, cfg, on) { if (on) this.map.drawBox(cfg, D.zoomMapRect(cfg), 'sample', 1, false); else this.map.hideBox(); }
 }
-module.exports = { ZoomMap, Preview, Turn, crop, calOf, calText: calText2, navOf, nearFactor, frame, sample, scaleInto, SPOT, CAR, ZOOM, SHIFT, MARK, NAMES, LINKS, SIZES, PROVIDERS, MAP_W, MAP_H };
+module.exports = { ZoomMap, Preview, Turn, crop, calOf, calText: calText2, calCfg, sizeOf, reach, moved, ends, navOf, nearFactor, frame, sample, scaleInto, SPOT, CAR, ZOOM, SHIFT, MARK, NAMES, LINKS, SIZES, PROVIDERS, MAP_W, MAP_H };

@@ -17,7 +17,7 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 ## 앱 소개
 
-### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.93 · iDrive 7·8 · 한국어/English
+### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.94 · iDrive 7·8 · 한국어/English
 
 > **내 BMW, 내가 만드는 화면.**
 >

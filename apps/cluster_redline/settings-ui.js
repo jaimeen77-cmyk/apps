@@ -132,7 +132,7 @@ function clusterLanePic(cfg,w,h){
 }
 // the features' screens whose settings each HUD screen keeps for itself (bc-features.js keys)
 const APART_NOTE=['overlap','light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','turn','door','navMode','navDest','navColor','zoomMap'];
-const ZOOM_ITEM={key:'hudZoomMap',label:'Turn zoom map',type:'action'},ZOOM_KEYS=['zoomMapNavA','zoomMapNavC','zoomMapLink','zoomMapCal','zoomMapRate','zoomMapPageUntil','zoomMapCalUntil','zoomMapTestNear'];   // (1.7.46)
+const ZOOM_ITEM={key:'hudZoomMap',label:'Turn zoom map',type:'action'},ZOOM_KEYS=['zoomMapNavA','zoomMapNavC','zoomMapLink','zoomMapCal','zoomMapRate','zoomMapPageUntil','zoomMapCalUntil','zoomMapCalSize','zoomMapTestNear'];   // (1.7.46)
 const LANE_ITEM={key:'hudLaneLines',label:'Lane lines',type:'action'};
 const LIGHT_ITEM={key:'hudTrafficLight',label:'Traffic light',type:'action'};
 // (1.4.32) the HUD weather badge: off / always / when it changes
@@ -1890,12 +1890,13 @@ class SettingsPage{
  }
  // the map in the box made larger / smaller and moved until the car is on the mark, for each connection's navigation app; as
  // numbers, for the user to send them. The HUD shows it meanwhile, standing too
- drawZoomCal(cv,cfg,targets){
-  const local=[],L={literal:true},link=cfg.zoomMapLink,cal=ZM.calOf(cfg,link),N={literal:true,font:'num'},set=(k,v)=>{this.settings.set(k,v);this.changed();},put=ch=>set('zoomMapCal',ZM.calText(this.config(),link,ch));this.zoomKeep('zoomMapCalUntil');
-  const step=(k,by,R)=>()=>{const c=ZM.calOf(this.config(),link);put({[k]:Math.max(R.lo!==undefined?R.lo:-R[k],Math.min(R.hi!==undefined?R.hi:R[k],c[k]+by*R.step))});};
+ // (1.7.94, the user) the calibration is the car's: every size is set here, whichever the drive mode now has (ZM.calCfg)
+ drawZoomCal(cv,screen,targets){const cfg=ZM.calCfg(screen);
+  const local=[],L={literal:true},link=cfg.zoomMapLink,cal=ZM.calOf(cfg,link),N={literal:true,font:'num'},set=(k,v)=>{this.settings.set(k,v);this.changed();},put=ch=>set('zoomMapCal',ZM.calText(ZM.calCfg(this.config()),link,ch));this.zoomKeep('zoomMapCalUntil');
+  const step=(k,by,R)=>()=>{const cf=ZM.calCfg(this.config()),c=ZM.calOf(cf,link);put({whole:false,[k]:R===ZM.SHIFT?ZM.moved(cf,c,k,by):Math.max(R.lo,Math.min(R.hi,c[k]+by*R.step))});};   // (1.7.94) one of these pressed: no longer the whole picture, which none of them moves
   cv.text(tr('Calibration'),100,126,30,'#ef4050',L);cv.text(tr('The HUD shows the map while this is open: put the car on the red cross.'),100+cv.textWidth(tr('Calibration'),30,L)+24,125,19,'#c1cddd',L);
   // (1.7.48) each box size has its own values
-  cv.text(tr('Box size'),1098-cv.textWidth(tr('Box size'),20,L),123,20,'#c1cddd',L);CAR.mark(cv,'both',1088-cv.textWidth(tr('Box size'),20,L)-CAR.markWidth(cv,'both',14),122,14);Object.keys(ZM.SIZES).forEach((k,i)=>this.button(cv,local,tr(ZM.SIZES[k]),1114+i*140,94,132,42,()=>set('hudZoomMapSize',k),cfg.hudZoomMapSize===k,'zoomcal-size-'+k,22));
+  cv.text(tr('Box size'),1098-cv.textWidth(tr('Box size'),20,L),123,20,'#c1cddd',L);Object.keys(ZM.SIZES).forEach((k,i)=>this.button(cv,local,tr(ZM.SIZES[k]),1114+i*140,94,132,42,()=>set('zoomMapCalSize',k),cfg.hudZoomMapSize===k,'zoomcal-size-'+k,22));
   Object.keys(ZM.LINKS).forEach((k,i)=>this.button(cv,local,tr(ZM.LINKS[k]),84+i*200,142,192,50,()=>set('zoomMapLink',k),link===k,'zoomcal-link-'+k,24));
   D.ZOOM_NAVS.forEach((n,i)=>this.button(cv,local,tr(ZM.NAMES[n]),504+i*206,142,198,50,()=>set(link==='C'?'zoomMapNavC':'zoomMapNavA',n),cal.nav===n,'zoomcal-nav-'+n,24));
   // the values, large
@@ -1910,6 +1911,10 @@ class SettingsPage{
   this.button(cv,local,tr('As at 100 m'),994,342,250,54,()=>set('zoomMapTestNear',cfg.zoomMapTestNear==='on'?'off':'on'),cfg.zoomMapTestNear==='on','zoomcal-near',24);
   this.button(cv,local,tr('First values'),1264,342,250,54,()=>put(null),false,'zoomcal-reset',24);
   cv.text(tr('Now')+': '+state,100,426,19,good?'#5ee08f':'#ffad45',L);
+  // (1.7.94) why a press seems to do nothing: the map's end
+  const end=ZM.ends(cfg,cal).map(e=>tr({up:'Up',down:'Down',left:'Left',right:'Right'}[e]));
+  const note=end.length?tr('The end of the map')+' ('+end.join(' · ')+'): '+tr('make it larger with + to move it further.'):'';
+  if(note)cv.text(note,100,455,19,'#ffad45',L);
   cv.text(tr('Works standing still too, with the phone\'s map open. Take a photo of the numbers to send them.'),100,484,19,'#91a1b6',L);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }

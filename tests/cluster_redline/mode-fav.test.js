@@ -82,6 +82,8 @@ page.liveState={modeFav:{hud:1,cluster:0},outputs:{hud:{requested:true,targetSta
  s=await run(4,2000);assert.deepStrictEqual([s.modeFav.hud,!!s.outputs.hud.requested],[2,false],'Comfort: favourite 2, stock');assert.strictEqual(s.config.hudHeadway,'simple');assert.strictEqual(s.config.hudWeather,'off');
  s=await run(1,2500);assert.deepStrictEqual([s.modeFav.hud,s.config.hudDesign,!!s.outputs.hud.requested],[1,'rl-standard',true],'Sport again');
  s=await run(7,2000);assert.deepStrictEqual([s.modeFav.hud,s.config.hudDesign,!!s.outputs.hud.requested],[0,'own',true],'Eco: the settings as they are');
+ // (1.7.94) the turn zoom map calibrated in a mode on the stock display, and in one with a size of its own: on the HUD all the same
+ {const real=Date.now();assert.strictEqual(s.zoomMap.size,'small');conf.zoomMapCalUntil=real+1e6;s=await run(4,3000);assert.strictEqual(s.modeFav.hud,2);assert(!['covered','off'].includes(s.zoomMap.reason),s.zoomMap.reason);conf.zoomMapCalUntil=0;s=await run(4,3000);assert.strictEqual(s.zoomMap.reason,'off');delete conf.zoomMapCalUntil;}
  assert.strictEqual(JSON.stringify(conf),start);assert.deepStrictEqual(Array.from(s.errors||[]).filter(e=>!/^optional /.test(e)),[]);assert.deepStrictEqual(errs.filter(e=>/^set (hud|cluster)/.test(e)),[]);w.stop&&w.stop();
  console.log('PASS: a drive mode set to a favourite: the HUD and the cluster, the settings left as they are');process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

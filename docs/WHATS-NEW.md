@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.94: the turn zoom map calibrated in any mode
+
+- The Small / Normal / Large chosen on the calibration page shows on the HUD whatever the drive mode now has. Before, a size set apart for a drive mode, favourite or BC page stayed there, and the buttons could do nothing. It works in a mode on the stock display too.
+- Choosing a size there changes no screen's own size.
+- On a map zoomed far out (KakaoNavi and TMAP over CarPlay, Large) Up and Down needed many presses before anything moved; now the first one moves it, and the page says when the map is at its end.
+- Tested on a PC, not yet in a car.
+
 ## 1.7.93: overlap and border on one screen
 
 - Whether an alert hides the HUD parts under it, and whether its badge has a border and background, are set on one screen, **Overlap and border**. The danger alerts, vehicle alerts, door-open warning and parking radar have a row each, so you see what each is for.

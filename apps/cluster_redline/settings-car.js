@@ -108,7 +108,7 @@ const M={
   Object.keys(ZM.LINKS).forEach((l,r)=>{const y=160+r*96;cv.text(tr(ZM.LINKS[l]),100,y+42,24,WHITE,LIT);D.ZOOM_NAVS.forEach((n,i)=>this.button(cv,local,tr(ZM.NAMES[n]),400+i*228,y,218,64,()=>{this.settings.set(l==='C'?'zoomMapNavC':'zoomMapNavA',n);this.changed();},ZM.navOf(cfg,l)===n,'navs-'+l+'-'+n,26));});
   cv.text(tr('The app you guide with on each connection: the map is cut out with that app\'s calibration.'),100,384,20,SOFT,LIT);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);},
- openZoomCal(){const z=this.liveState&&this.liveState.zoomMap;if(z&&z.link)this.settings.set('zoomMapLink',z.link);this.open='zoomCal';this.choice=0;},
+ openZoomCal(){const z=this.liveState&&this.liveState.zoomMap;if(z&&z.link)this.settings.set('zoomMapLink',z.link);this.settings.set('zoomMapCalSize',z&&ZM.SIZES[z.size]?z.size:ZM.sizeOf(this.config()));this.open='zoomCal';this.choice=0;},
 
  // ---- the marks
  scopeOpen(){const k=this.open;return k?ALL_OPEN.includes(k)||TIGHT.includes(k)||IN_CAR.has(k)||k==='launch'&&!!this.sub?'all':null:null;},
