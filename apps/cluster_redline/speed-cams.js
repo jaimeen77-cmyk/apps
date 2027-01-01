@@ -32,7 +32,7 @@
 // them. An older one than the list is not used. The driver's own file then fills up what came of it.
 // (1.7.33, the user, with FineVu's consent) FineVu's (파인뷰) camera data comes with the app (fine-cams-data.js, tools/speed-cams/fill.js)
 // and fills the list up the same way. A file of the driver's own takes its place.
-// (1.7.103, the user) Until the app brings newer data: a file put on the car before the day of the app's data, or dated before it,
+// (1.8.0, the user) Until the app brings newer data: a file put on the car before the day of the app's data, or dated before it,
 // is deleted and the app's data used. One sent from that day on stays.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
 // (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
@@ -90,7 +90,7 @@ function mineInfo(dir, which) {
         const n = h.readUInt32LE(12); return h.toString('ascii', 0, 4) === (which === PUBLIC ? 'RPUB' : 'RCAM') && h[4] === 1 && st.size === MINE_HEAD + n * MINE_SIZE ? { count: n, date: h.readUInt32LE(8), at: st.mtimeMs } : null;
     } catch (e) { return null; } finally { if (fd !== null) try { require('fs').closeSync(fd); } catch (e) {} }
 }
-/** (1.7.103) Whether a file of the driver's own, {date, at (ms, when it was put there)}, is older than the app's data of that day (YYYYMMDD).
+/** (1.8.0) Whether a file of the driver's own, {date, at (ms, when it was put there)}, is older than the app's data of that day (YYYYMMDD).
  *  A time from before such files were (the car's clock not set yet) tells nothing: then the file stays unless its own date says it. */
 function older(f, d) {
     if (!f || !d) return false; if (f.date && f.date < d) return true;
@@ -192,7 +192,7 @@ class SpeedCams {
     stamp(name) { try { const st = require('fs').lstatSync(require('path').join(this.dir, name)); return st.isFile() && st.size <= MINE_HEAD + MINE_MAX * MINE_SIZE ? st.size + '|' + st.mtimeMs + '|' + st.ino : null; } catch (e) { return null; } }
     file(name, read) { try { return read(require('fs').readFileSync(require('path').join(this.dir, name))); } catch (e) { return null; } }
     own(sig) { if (sig && this.drop()) sig = this.stamp(MINE); this.sig = sig; this.table(); const m = sig && !this.stale && this.file(MINE, readMine) || this.fine(); this.merge = m ? new Merge(this.base, m) : null; if (!m) this.swap(this.base); }
-    /** (1.7.103) The driver's file older than the app's data: deleted (not used either where that fails). true when it was old. */
+    /** (1.8.0) The driver's file older than the app's data: deleted (not used either where that fails). true when it was old. */
     drop() {
         const f = mineInfo(this.dir, MINE), a = this.fine(); this.stale = older(f, a && a.day); if (!this.stale) { this.mineOld = null; return false; }
         this.mineOld = { count: f.count, date: f.date }; try { require('fs').unlinkSync(require('path').join(this.dir, MINE)); } catch (e) {} return true;

@@ -25,4 +25,19 @@ if('が'.normalize)assert.strictEqual(plan('か\u3099').run.length,1);
 // the badge: its Hangul all has the bold face, and it is drawn inside its room
 ['Signal/speed camera','Speed camera','Section camera','School zone','Elderly zone','Slow down','Average','In the section','Sign detected','In the zone','Speeding','Over limit','Now','left'].forEach(w=>Array.from(tr(w)).forEach(c=>{if(/[가-힣]/.test(c))assert(M.has(M.HEAVY+c.codePointAt(0)),w+': '+c+' (run tools/more-glyphs/build.py)');}));
 [{speed:172,camera:{m:420,signal:true,limit:60}},{speed:98,camera:{section:true,inside:true,avg:97,remain:12300,limit:100}},{speed:128,camera:{m:950,zone:'elder',limit:30}}].forEach(v=>{const c=A.draw(v);let ink=0;for(let y=14;y<48;y++){const p=(y*A.W+451)*4;if(c.d[p]>150&&c.d[p+1]>150)ink++;}assert.strictEqual(ink,0,'past the right edge');});
+// 1.7.102: a bold Korean text is drawn once, each letter in the black face, also through bold-text.js and in the badges
+{const h=M.HEAVY;assert(M.black());for(let c=0xac00;c<=0xd7a3;c++)assert(M.has(h+c),String.fromCharCode(c));for(let c=0x21;c<0x7f;c++)assert(M.has(h+c));
+ const B0=Canvas.prototype._blit,count=f=>{let n=0;Canvas.prototype._blit=function(){n++;return B0.apply(this,arguments);};try{f();}finally{Canvas.prototype._blit=B0;}return n;},BT=require(js+'/bold-text'),cv=new Canvas(400,80);
+ assert.strictEqual(count(()=>cv.text('쉬어42',5,40,30,'#ffffff',B)),4);
+ assert.strictEqual(count(()=>BT.text(cv,'쉬어42',5,40,30,'#ffffff')),4,'a pair is one drawing');assert.strictEqual(count(()=>BT.text(cv,'42',5,40,30,'#ffffff')),4,'figures alone as before');
+ assert.strictEqual(count(()=>cv.text('쉬어',5,40,30,'#ffffff',{literal:true})),2,'not bold: the regular face');
+ assert.strictEqual(count(()=>require(js+'/ar-nav').placePainter(260,40).draw({place:'금호동2가'})),5);
+ // see-through ink as strong as the two drawings were; the same width asked for and drawn
+ const top=c=>{const q=new Canvas(60,60);q.clear([0,0,0,0]);q.text('ㅁ가'.slice(1),5,45,40,c,B);let m=0;for(let i=3;i<q.d.length;i+=4)m=Math.max(m,q.d[i]);return m;};assert.strictEqual(top([255,255,255,255]),255);assert(Math.abs(top([255,255,255,100])-161)<=3);
+ // many letters: kept within bounds, still right
+ for(let c=0xac00;c<0xac00+2000;c++)M.glyph(h+c);assert(M.glyph(h+0xac00).w>10);
+ // the camera's badge by what is seen: not by the metre
+ const at=m=>A.key({speed:70,camera:{limit:80,m,from:500}}),ks=new Set();for(let m=500;m>=0;m--)ks.add(at(m));assert.strictEqual(at(301),at(302));assert(ks.size<40&&ks.size>20,String(ks.size));
+ // a key seen twice is the same picture
+ const pic=m=>Buffer.from(A.draw({speed:70,camera:{limit:80,m,from:500}}).d);for(let m=490;m>12;m-=37)if(at(m)===at(m-1))assert(pic(m).equals(pic(m-1)),m+' m');}
 console.log('more-glyphs: ok');

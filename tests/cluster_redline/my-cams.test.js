@@ -109,7 +109,7 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-'));sc=new SC.SpeedCams();sc.dir=d;assert.strictEqual(run(sc).cameras,all);assert((await keep(d,file)).ok);s=run(sc);assert.strictEqual(s.fine,null);assert.strictEqual(s.mine.count,mine.length-1);
   fs.unlinkSync(path.join(d,CAMS.NAME));s=run(sc);assert.strictEqual(s.mine,null);assert.strictEqual(s.cameras,all);
   const small=mk(list),add={app:true,n:1,date:0,at:()=>[lat0+dl(8000),lon0,70,0,0]};sc=new SC.SpeedCams(small,add);assert.strictEqual(run(sc).cameras,5);sc.reset();assert(drive(sc,7600,1,900000),'one of it alerts');fs.rmSync(d,{recursive:true,force:true});}
- // ---- (1.7.103) a file older than the app's data is deleted and the app's data used; one sent from that day on stays
+ // ---- (1.8.0) a file older than the app's data is deleted and the app's data used; one sent from that day on stays
  {const D=require(path.join(repo,'apps/cluster_redline/fine-cams-data')),dd=Number(String(D.date||D.received).replace(/-/g,'')),at0=Date.parse(String(D.date||D.received)+'T00:00:00+09:00'),f=(date,at)=>({count:1,date,at});
   assert.deepStrictEqual([f(0,at0-1),f(0,at0),f(20261201,at0+9e8),f(dd,at0),f(0,0),f(20261201,0)].map(x=>SC.older(x,dd)),[true,false,true,false,false,true]);assert.strictEqual(SC.older(f(20261201,1),0),false,'nothing to go by');assert.strictEqual(SC.older(null,dd),false);
   const run=sc=>{for(let i=0;i<300;i++)sc.tick(run.t+=100,72);return sc.status();};run.t=0;const d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-')),P=path.join(d,CAMS.NAME),put=async when=>{assert((await keep(d,file)).ok);fs.utimesSync(P,when/1000,when/1000);};

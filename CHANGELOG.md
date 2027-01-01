@@ -2,11 +2,22 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.103 (an older speedcam file gives way to the app's data; phone app and helper unchanged)
+## HUD Redline 1.8.0 (an older speedcam file gives way to the app's data; phone app and helper unchanged)
 
 - The user: a `speedcam.bin` uploaded before went on being used after the app's own data was renewed (1.7.101); delete it and use the new data.
 - A file uploaded before the day of the app's data, or dated before it, is deleted once and the app's data used (`older`, `drop` in `speed-cams.js`). A file uploaded from that day on stays. An upload time from before such files existed (the car's clock not set) deletes nothing. The public list's CSV keeps its own rule.
+- The user: past 100 the version goes up a step, so 1.8.0 follows 1.7.102.
 - The camera file screen says so. Tested on a PC, not yet in a car. Tests: `my-cams`.
+
+## HUD Redline 1.7.102 (real bold Korean letters; phone app 1.64, helper 0.15.78)
+
+- The user asked which letters are drawn over themselves to look bold, and, from comparison pictures, chose a heavier font instead. Every bold Korean text on the HUD and the cluster is now drawn once in Noto Sans CJK KR Black (all 11,172 syllables and the ASCII signs in `more-glyphs.pack`, 1.7 to 3.4 MB). Before, the regular face was drawn 2 to 12 times a little apart.
+- Most Korean words are bolder for it: alerts, guidance, calls and messages, song titles, weather, the greeting. The speed camera badge (4 drawings before) and the dong name of AR navigation are a little thinner and no longer fill up. Figures in a Korean line have the same weight; a text of figures alone is as before.
+- The speed camera badge was drawn and sent again at every metre, though the distance shown goes in steps. Now only when what it shows changes: 500 m took about 450 drawings at 80 km/h and 20 a second, now about 30.
+- Measured on a PC, the drawing of the HUD layouts with the revs and two readouts changing all the time: 6 to 66 % less time. Not measured in a car.
+- Phone app 1.64: its HUD pictures have the same letters (only those of the apps' own words, about 0.1 MB). Helper 0.15.78 carries it.
+- The settings screens, drawn by the renderer, keep their letters.
+- Tested on a PC, not yet in a car. Tests: `more-glyphs`.
 
 ## HUD Redline 1.7.101 (FineVu's speed camera data renewed; phone app and helper unchanged)
 

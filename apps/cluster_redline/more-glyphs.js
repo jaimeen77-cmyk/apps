@@ -2,11 +2,13 @@
 // (1.7.42, the user: a Japanese song title came out as '??', signs broken too) the letters the kit's atlases lack: Japanese,
 // accented Latin, Greek, Cyrillic, signs and single Hangul letters, bold, from more-glyphs.pack (tools/more-glyphs/build.py).
 // Only a text with such a letter takes this way, each letter from the atlas that has it; the other texts are drawn as before.
-// The file is opened at the first such text and read a page (64 letters) at a time. For Canvas only: the settings screen's
+// (1.7.102) Every Hangul syllable and the ASCII signs in the black face too (heavy): a bold text with Hangul is drawn with them,
+// once, instead of the regular Hangul drawn over itself. The file is opened at the first such text, read a page (16 letters) at
+// a time, and the letters used last are kept. For Canvas only: the settings screen's
 // GPU recorder draws from its own shared atlas texture, which has no room for these.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
-const FILE=path.join(__dirname,'more-glyphs.pack'),HEAVY=0x110000,PAGES_KEPT=32;
-let pack=null,pages=new Map();
+const FILE=path.join(__dirname,'more-glyphs.pack'),HEAVY=0x110000,PAGES_KEPT=16,GLYPHS_KEPT=800;
+let pack=null;const pages=new Map(),glyphs=new Map();
 function open(){
  if(pack)return pack;
  pack={count:0};
@@ -45,14 +47,21 @@ function page(n){
  if(pages.size>=PAGES_KEPT)pages.delete(pages.keys().next().value);
  pages.set(n,out);return out;
 }
-function glyph(cp){const i=indexOf(cp);return i<0?null:page(Math.floor(i/pack.per))[i%pack.per]||null;}
+function glyph(cp){
+ let g=glyphs.get(cp);if(g!==undefined){glyphs.delete(cp);glyphs.set(cp,g);return g;}
+ const i=indexOf(cp);g=i<0?null:page(Math.floor(i/pack.per))[i%pack.per]||null;
+ if(g){if(glyphs.size>=GLYPHS_KEPT)glyphs.delete(glyphs.keys().next().value);glyphs.set(cp,g);}
+ return g;
+}
+/** Whether the pack has the black face (else the bold Korean is drawn as before 1.7.102). */
+const black=()=>has(HEAVY+0xac00);
 
 const FOREIGN=/[^\x20-\x7e°·…–—가-힣]/;
 // no picture of their own: joiners, variation marks and what is beyond the first plane (emoji)
 const SILENT=/[\u200b-\u200f\u2060\ufe00-\ufe0f\ufeff]/;
 // the Latin atlases have an empty box for these
 const BOXED=/[←↑→↓│✕]/;
-/** How to draw s: null as the kit does, or {f, run: [[atlas glyph, null] or [null, our glyph]]}. heavy: Hangul in the bold face. */
+/** How to draw s: null as the kit does, or {f, run: [[atlas glyph, null] or [null, our glyph]]}. heavy: Hangul and ASCII in the black face. */
 function plan(fonts,name,size,s,heavy){
  if(!heavy&&!FOREIGN.test(s))return null;
  if(FOREIGN.test(s)&&s.normalize){try{s=s.normalize('NFC');}catch(e){/* no ICU */}}
@@ -61,7 +70,7 @@ function plan(fonts,name,size,s,heavy){
  let any=false;for(const c of s){const cp=c.codePointAt(0);if(lacks(whole,c,cp)||heavy&&has(HEAVY+cp)){any=true;break;}}
  if(!any)return null;
  // the atlas of the letters that are not ours
- let rest='';for(const c of s){const cp=c.codePointAt(0);if(!has(cp))rest+=c;}
+ let rest='';for(const c of s){const cp=c.codePointAt(0);if(!has(cp)&&!(heavy&&has(HEAVY+cp)))rest+=c;}
  const f=fonts.get(name,size,rest)||whole,run=[];
  for(const c of s){
   const cp=c.codePointAt(0);
@@ -82,4 +91,4 @@ function widthOf(p,size,spacing){
  let w=0;for(const [a,g] of p.run)w+=a?a[6]*size/p.f.size:g.adv*size/g.size;
  return w+(spacing||0)*Math.max(0,p.run.length-1);
 }
-module.exports={has,glyph,plan,widthOf,HEAVY,FILE};
+module.exports={has,black,glyph,plan,widthOf,HEAVY,FILE};
