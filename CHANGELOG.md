@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.0 (an older speedcam file gives way to the app's data; phone app and helper unchanged)
+
+- The user: a `speedcam.bin` uploaded before went on being used after the app's own data was renewed (1.7.101); delete it and use the new data.
+- A file uploaded before the day of the app's data, or dated before it, is deleted once and the app's data used (`older`, `drop` in `speed-cams.js`). A file uploaded from that day on stays. An upload time from before such files existed (the car's clock not set) deletes nothing. The public list's CSV keeps its own rule.
+- The user: past 100 the version goes up a step, so 1.8.0 follows 1.7.102.
+- The camera file screen says so. Tested on a PC, not yet in a car. Tests: `my-cams`.
+
 ## HUD Redline 1.7.102 (real bold Korean letters; phone app 1.64, helper 0.15.78)
 
 - The user asked which letters are drawn over themselves to look bold, and, from comparison pictures, chose a heavier font instead. Every bold Korean text on the HUD and the cluster is now drawn once in Noto Sans CJK KR Black (all 11,172 syllables and the ASCII signs in `more-glyphs.pack`, 1.7 to 3.4 MB). Before, the regular face was drawn 2 to 12 times a little apart.

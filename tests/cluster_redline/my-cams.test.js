@@ -109,6 +109,14 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-'));sc=new SC.SpeedCams();sc.dir=d;assert.strictEqual(run(sc).cameras,all);assert((await keep(d,file)).ok);s=run(sc);assert.strictEqual(s.fine,null);assert.strictEqual(s.mine.count,mine.length-1);
   fs.unlinkSync(path.join(d,CAMS.NAME));s=run(sc);assert.strictEqual(s.mine,null);assert.strictEqual(s.cameras,all);
   const small=mk(list),add={app:true,n:1,date:0,at:()=>[lat0+dl(8000),lon0,70,0,0]};sc=new SC.SpeedCams(small,add);assert.strictEqual(run(sc).cameras,5);sc.reset();assert(drive(sc,7600,1,900000),'one of it alerts');fs.rmSync(d,{recursive:true,force:true});}
+ // ---- (1.8.0) a file older than the app's data is deleted and the app's data used; one sent from that day on stays
+ {const D=require(path.join(repo,'apps/cluster_redline/fine-cams-data')),dd=Number(String(D.date||D.received).replace(/-/g,'')),at0=Date.parse(String(D.date||D.received)+'T00:00:00+09:00'),f=(date,at)=>({count:1,date,at});
+  assert.deepStrictEqual([f(0,at0-1),f(0,at0),f(20261201,at0+9e8),f(dd,at0),f(0,0),f(20261201,0)].map(x=>SC.older(x,dd)),[true,false,true,false,false,true]);assert.strictEqual(SC.older(f(20261201,1),0),false,'nothing to go by');assert.strictEqual(SC.older(null,dd),false);
+  const run=sc=>{for(let i=0;i<300;i++)sc.tick(run.t+=100,72);return sc.status();};run.t=0;const d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-')),P=path.join(d,CAMS.NAME),put=async when=>{assert((await keep(d,file)).ok);fs.utimesSync(P,when/1000,when/1000);};
+  await put(at0-86400000);const sc=new SC.SpeedCams();sc.dir=d;let s=run(sc);assert(!fs.existsSync(P),'deleted');assert.strictEqual(s.mine,null);assert.strictEqual(s.fine.count,D.count);assert.deepStrictEqual(s.mineOld,{count:mine.length-1,date:0});const all=s.cameras;
+  await put(at0+1000);s=run(sc);assert(fs.existsSync(P),'a later one stays');assert.strictEqual(s.mine.count,mine.length-1);assert.strictEqual(s.mineOld,null);
+  {const un=fs.unlinkSync;await put(at0-86400000);fs.unlinkSync=()=>{throw new Error('EROFS');};try{s=run(sc);}finally{fs.unlinkSync=un;}assert(fs.existsSync(P));assert.strictEqual(s.mine,null,'not used either where it cannot be deleted');assert.strictEqual(s.cameras,all);}
+  fs.rmSync(d,{recursive:true,force:true});}
  // ---- the screens: drawn, nothing cut or overlapping; the QR closes by itself when the file has come; delete asks twice
  const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json'),V={};spec.settings.forEach(s=>{V[s.key]=s.default;});V.hudCarCams='db';
  const p=new SettingsPage({schema:spec.settings,get:k=>V[k],set:(k,v)=>{V[k]=v;},onChange(){}},null,spec.version);p.dataDir=dir;let said=[];
@@ -116,7 +124,7 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   const T=cv.targets.filter(a=>!/^tab/.test(a.id));T.forEach((a,i)=>T.slice(i+1).forEach(b=>assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id)));
   said.filter(s=>s[2]>140).forEach((a,i,l)=>l.slice(i+1).forEach(b=>assert(!(a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]&&Math.abs(a[2]-b[2])<Math.min(a[4],b[4])*0.8),'text over text: '+a[0]+' / '+b[0])));return cv;};
  const has=re=>said.some(s=>re.test(s[0])),press=id=>p.layoutActions.find(a=>a.id===id).act(),live=(o,l)=>({navShare:Object.assign({state:'connected',listening:true,urls:[{url:'http://192.168.10.1:18889/'}]},o),vehicleAlerts:{list:l}});
- p.carGo('cgNav','hudCarCams');p.activate();assert.strictEqual(p.open,'carCams');draw();assert(has(/파인뷰/),'the source is named');assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
+ p.carGo('cgNav','hudCarCams');p.activate();p.open='carCamsFile';draw(live({},{mineOld:{count:1,date:0}}));assert(has(/오래되어|older than/));p.open='carCams';draw();assert(has(/파인뷰/),'the source is named');assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
  press('cams-quiet');assert.strictEqual(V.hudCarCams,'quiet');assert.strictEqual(p.open,'carCams');press('cams-file');assert.strictEqual(p.open,'carCamsQr');assert(V.camPageUntil>Date.now()+29*60000);
  draw(live({cams:true}));assert(has(/18889\/cams$/));draw(live({}));assert(has(/0\.15\.49/)&&!has(/18889\/cams/),'an older helper is named');draw({});
  assert((await keep(dir,file)).ok);draw(live({cams:true}));assert.strictEqual(p.open,'carCamsFile','it has come');assert.strictEqual(V.camPageUntil,0);
