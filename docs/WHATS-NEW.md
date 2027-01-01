@@ -28,6 +28,13 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - **Hexagon**: the hexagon is larger, the gauges stand upright against its sides, and the outer frames are gone.
 - The low tyre pressure warning shows the same new car.
 - Update the lead-car helper to 0.15.73 and the phone app to 1.60 as well. Tested on a PC, not yet in a car.
+
+## 1.7.83: lane value check (to collect a log)
+
+- A record to find out whether the lane a CarPlay navigation prefers can be shown on the HUD. Off by default; the HUD does not change.
+- Switch on **Lane value check** in QR log collection, drive with a CarPlay navigation guiding, then switch the QR on there and download **nav-capture.log**.
+- No road name, destination or place is recorded. Needs the lead-car helper 0.15.72. Tested on a PC, not yet in a car.
+
 ## 1.7.82: CarPlay's preferred lane tile was on the wrong lane
 
 - With CarPlay (reported with Naver Map) and several lanes to take, the tile was always on the rightmost one, not on the one the navigation prefers.

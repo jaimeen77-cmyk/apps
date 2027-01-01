@@ -13,6 +13,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - `lit.js`: what is kept (gauge pixels, figures) uses its memory again, for both displays together at most about 3 MB of gauges.
 - Phone app 1.60 and helper 0.15.73 carry the same drawing code.
 - Tested on a PC, not yet in a car. Tests: `lit-layouts`, `redline-layouts`, `hud`, `hud-speed`, `pdc-radar`, `door-alert`, `render`, `edit-reuse`.
+## HUD Redline 1.7.83 (lane value check; helper 0.15.72)
+
+- The user: a version that collects a log, to find the lane CarPlay prefers (1.7.82: the index the car gives is only the rightmost one).
+- QR log collection: **Lane value check · Off / On** (`laneCheck`, off). While on, nav-capture.log has the lanes as the phone and the car's own navigation send them, at each change, with the turn and distance shown on the HUD (`lane-check.js`), and the raw bytes of every lane guidance value of the car (`nav-capture.js` `only: 'lanes'`), `de.bmw.infotainment.LaneGuiding.laneGuiding` among them, never read before. Read only; no road name, destination or place is asked for.
+- The screen shows how many lane changes were kept. Its rows are now as high as with the eDrive row.
+- Helper 0.15.72. Phone app unchanged. Nothing else on the HUD changes. Tested on a PC, not yet in a car. Test: `lane-check` (new).
+
 ## HUD Redline 1.7.82 (CarPlay: no preferred lane tile on the wrong lane)
 
 - A CarPlay driver of the cafe (Naver Map): with three lanes straight on, the tile (1.7.17) was on the rightmost one, always, while the phone preferred the left one.
