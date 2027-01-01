@@ -31,7 +31,8 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 | ![HUD, every feature on](screenshots/cluster_redline/manual/intro-all-en.jpg)|![AR navigation](screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg) |
 |![HUD, layout](screenshots/cluster_redline/manual/intro-layouts-en.jpg)|![CLUSTER,animation layout](screenshots/cluster_redline/manual/car-mygif-real.gif) |
 
-| HUD NEW DESIGN|
+|HUD NEW DESIGN|
+|---|
 ![HUD, every feature on](screenshots/cluster_redline/manual/00-전체-모음-정사각형.png)|
 
 | HUD animation (the animated car) | HUD animation (your own GIF) |
