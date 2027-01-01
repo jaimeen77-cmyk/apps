@@ -31,7 +31,7 @@ const groups = CAR.SUBMENUS.carAll;
   const c = car(); [[0, null], [0, 'hudLamps'], [0, 'hudAlerts'], [0, 'hudDanger'], [3, null]].forEach(([tab, sub]) => { c.p.selectTab(tab); c.p.sub = sub; c.p.keys().forEach((k) => assert(['setupHelper', 'phoneApp'].includes(k) ? CAR.scope(k) === null : CAR.scope(k), 'a mark for ' + k)); }); }
 // the choices: on what is set, kept, read back as they are shown
 { const c = car(), p = c.p;
-  [['cgCar', 'bcHmi', ['ID7', 'ID8']], ['cgCar', 'clockZone', ['utc9', 'auto']], ['cgSound', 'musicUsbMore', ['on', 'off']], ['cgHud', 'bcStart', ['last', 'first']], ['cgHud', 'clusterLaneSides', ['on', 'off']], ['cgHud', 'clusterMusicNone', ['fill', 'cover', 'name']], ['cgNav', 'zoomMapRate', [15, 30]]].forEach(([g, k, vals]) => {
+  [['cgCar', 'bcHmi', ['ID7', 'ID8']], ['cgCar', 'clockZone', ['utc9', 'auto']], ['cgSound', 'musicUsbMore', ['on', 'off']], ['cgHud', 'bcStart', ['last', 'first']], ['cgHud', 'clusterMusicNone', ['fill', 'cover', 'name']], ['cgNav', 'zoomMapRate', [15, 30]]].forEach(([g, k, vals]) => {
     vals.forEach((x, i) => { p.carGo(g, k); p.activate(); p.choose(i); assert.strictEqual(p.config()[k], x, k); while (p.open) p.back(); p.activate(); assert.strictEqual(p.choice, i, k + ': on what is set'); p.back(); }); }); }
 // the cluster's rows only with its menu; the phone link: the page open for the pairing only while it is
 { const c = car({ clusterMenu: 'off' }); c.p.carGo('cgHud', 'hudHideWaze'); assert.deepStrictEqual(c.p.keys(), ['hudHideWaze', 'carAcc', 'bcStart', 'carRuns']);
@@ -43,7 +43,7 @@ const groups = CAR.SUBMENUS.carAll;
 // (1.7.75) nothing written over a QR code: its page open, on QR log collection and on Phone link
 { const c = car({ navShare: 'on' }), p = c.p; c.live.navShare = { state: 'connected', listening: true, urls: [{ name: 'wifi', url: 'http://192.168.10.1:18889/' }], msg: { on: true, key: 'k'.repeat(43), digits: { code: '482913' } } };
   const fill = Canvas.prototype.fillRect; let qr = []; Canvas.prototype.fillRect = function (x, y, w, h, col) { if (/^#fff(fff)?$/i.test(col) && w > 120 && w === h) qr.push([x, y, w, h]); return fill.apply(this, arguments); };
-  try { [['cgApp', 'qrLogs'], ['cgSound', 'carPhone']].forEach(([g, k]) => { p.carGo(g, k); p.activate(); qr = []; assert.deepStrictEqual(c.marks(), ['all'], k); assert.strictEqual(qr.length, 1, k + ': its QR');
+  try { [[null,'qrLogs'], ['cgSound', 'carPhone']].forEach(([g, k]) => { p.carGo(g, k); p.activate(); qr = []; assert.deepStrictEqual(c.marks(), ['all'], k); assert.strictEqual(qr.length, 1, k + ': its QR');
     const [x, y, w, h] = qr[0]; c.said.forEach((q) => assert(q.x >= x + w || q.x + q.w <= x || q.y <= y || q.y - q.z >= y + h, k + ' over the QR: ' + q.s)); p.back(); }); } finally { Canvas.prototype.fillRect = fill; } }
 // (1.7.75) HUD lamps: a way to the sounds and one to Evening mode, each to its own row
 { const c = car(), p = c.p; ['alertSounds', 'evening'].forEach((k) => { p.selectTab(0); p.sub = 'hudLamps'; c.tap('go-' + k); assert.strictEqual(p.keys()[p.focus], k); }); }
@@ -53,6 +53,6 @@ const groups = CAR.SUBMENUS.carAll;
 { const c = car({ hudMusic: 'on', hudModeSetup: JSON.stringify({ sport: { out: 'redline' } }) }), p = c.p, at = (k) => { c.draw(); return c.said.filter((q) => q.s === S.tr(CAR.MARKS[k][0])).map((q) => q.y); };
   p.selectTab(3); p.activate(p.keys().indexOf('navColor')); assert.deepStrictEqual(at('both'), [484]);
   M.open(p, 'hud', 'mode-sport'); c.tap('deco-detail'); c.tap('feat-navColor'); assert.deepStrictEqual(at('own'), [484]); p.open = 'lyricsMore'; assert.strictEqual(at('all').length, 1); }
-// the HUD tab: each drive mode and BC page its own, 0-100 and ACC the common one and their own
-{ const c = car(); c.p.selectTab(1); assert.deepStrictEqual(c.marks(), ['own', 'own', 'both']); c.p.selectTab(2); assert.deepStrictEqual(c.marks(), ['own', 'own']); c.p.selectTab(0); assert.deepStrictEqual(c.marks().slice(-3), ['all', 'both', 'own'], 'what they mean'); }
+// the HUD tab: each drive mode and BC page its own
+{ const c = car(); c.p.selectTab(1); assert.deepStrictEqual(c.marks(), ['own', 'common', 'own', 'own', 'both'], 'what they mean first (1.7.88), then each row'); c.p.selectTab(2); assert.deepStrictEqual(c.marks(), ['own', 'own']); c.p.selectTab(0); assert.deepStrictEqual(c.marks().slice(-3), ['all', 'both', 'own'], 'what they mean'); }
 console.log('PASS: Car settings: its rows, the way there, the marks');

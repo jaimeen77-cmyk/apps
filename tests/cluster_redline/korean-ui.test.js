@@ -9,7 +9,7 @@ for(let tab=0;tab<4;tab++){
  for(let i=0;i<page.keys().length;i++){
   const key=page.keys()[i];page.activate(i);draw();
   // (1.7.9) a screen's menu and each of its steps, what shows there too
-  if(/^(mode|page)-/.test(key)){for(const kind of ['out-stock','out-bc','kind-keep','kind-yield','out-redline','kind-redline'].concat(['deco-follow','deco-feat','deco-copy','deco-waze'])){const b=draw().targets.find(t=>t.id===kind);if(b){b.run();draw();if(page.open==='copyTo')page.back();}}
+  if(/^(mode|page)-/.test(key)){for(const kind of ['out-stock','out-bc','kind-keep','kind-common','kind-yield','out-redline','kind-redline'].concat(['deco-follow','deco-copy','deco-waze'])){const b=draw().targets.find(t=>t.id===kind);if(b){b.run();draw();if(page.open==='copyTo')page.back();}}
    for(const s of ['design','aux','place']){page.decoStep(s);draw();page.back();}page.decoLeave();continue;}
   if(key==='aux'){page.choose(0);draw();page.back();page.back();page.activate(i);page.choose(1);draw();}
   if(key==='layout')for(let j=0;j<page.layoutParts().length;j++){page.selectLayoutPart(j,true);draw();}

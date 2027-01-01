@@ -5,35 +5,35 @@
 // (settings-ui.js). A setting left out of phone-screens.js keys() (a screen's own features) belongs in here.
 const D=require('./display-config'),ZM=require('./zoom-map'),{tr}=require('./strings');
 const LIT={literal:true},RED='#ef4050',WHITE='#f3f5f7',SOFT='#c1cddd',DIM='#91a1b6',AMBER='#ffad45',GREEN='#5fcf86';
-const GROUPS={cgCar:['engineProfile','powerUnit','torqueUnit','shiftGoal','carGap','bcHmi','clockZone'],cgApp:['appEnabled','driverProfiles','evening','qrLogs'],
- cgSound:['alertSounds','carPhone','musicUsbMore','carLyrics'],cgHud:['hudHideWaze','carAcc','bcStart','carRuns','clusterLaneSides','clusterMusicNone'],cgNav:['hudCarCams','carNavs','carCal','zoomMapRate']};
+const GROUPS={cgCar:['engineProfile','powerUnit','torqueUnit','shiftGoal','carGap','bcHmi','clockZone'],cgApp:['appEnabled','driverProfiles','evening'],
+ cgSound:['alertSounds','carPhone','musicUsbMore','carLyrics'],cgHud:['hudHideWaze','carAcc','bcStart','carRuns','clusterMusicNone'],cgNav:['hudCarCams','carNavs','carCal','zoomMapRate']};
 const SUBMENUS=Object.assign({carAll:Object.keys(GROUPS)},GROUPS),PARENT={};Object.keys(GROUPS).forEach(g=>{PARENT[g]='carAll';});
 // only for the cluster's own screens: hidden with its menu (Hidden settings)
-const CLUSTER_ONLY=['clusterLaneSides','clusterMusicNone'];
+const CLUSTER_ONLY=['clusterMusicNone'];
 const act=(key,label)=>({key,label,type:'action'}),pick=(key,label,options)=>({key,label,type:'choice',options:options.map(o=>[o[0],tr(o[1])])}),ONOFF=[['on','On'],['off','Off']];
 const ITEMS={carAll:act('carAll','Car settings'),cgCar:act('cgCar','Car and units'),cgApp:act('cgApp','App and driver'),cgSound:act('cgSound','Sounds, phone, music'),cgHud:act('cgHud','HUD and cluster'),cgNav:act('cgNav','Cameras and turn zoom map'),
  carGap:act('carGap','Lead-car distance: correction and unit'),carPhone:act('carPhone','Phone link: on / off, weather, battery'),carLyrics:act('carLyrics','Lyrics timing and fetching'),carAcc:act('carAcc','Stock ACC area'),carRuns:act('carRuns','0-100 runs'),
  carNavs:act('carNavs','Turn zoom map: navigation app'),carCal:act('carCal','Turn zoom map: calibration')};
 // the choices, their words in the language now
 const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8','iDrive 8']]),clockZone:()=>pick('clockZone','Clock time',[['utc9','UTC+9 (Korea)'],['auto','Head unit time']]),musicUsbMore:()=>pick('musicUsbMore','Centre-box USB music',ONOFF),
- bcStart:()=>pick('bcStart','BC page at the app start',[['last','The last page'],['first','Page 1']]),clusterLaneSides:()=>pick('clusterLaneSides','Side lanes on the cluster',ONOFF),
+ bcStart:()=>pick('bcStart','BC page at the app start',[['last','The last page'],['first','Page 1']]),
  clusterMusicNone:()=>pick('clusterMusicNone','Cluster music: a song without lyrics',[['fill','Whole cover'],['cover','Cover with the title'],['name','Title only']]),
  zoomMapRate:()=>pick('zoomMapRate','Turn zoom map: movement',[[15,'Light (15)'],[30,'Smooth (30)']])};
 const NOTES={bcHmi:['The BC pages and their order follow it.'],clockZone:['For the clock on the HUD and the cluster, and the 0-100 runs.'],musicUsbMore:['Turn it on if the music from the USB inside the centre box does not show.','The helper reads 3 more USB places, then keeps the one with the song (about 7-20 MB).'],
  bcStart:['Only where the next start of the app begins.'],zoomMapRate:['Light: less work for the car, the map moves less smoothly.']};
 
-// ---- the mark: [name, colour]
-const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#5ee08f']};
+// ---- the mark: [name, colour, filled]. (1.7.88, the user) the common one filled dark green, so that the two greens are told apart
+const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#1b7a42',true]};
 const BOTH=['hudLamps','hudAlerts','hudPlace','hudDanger','hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn','hudCarAlerts','hudDoorAlert','hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf','navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight','hudLaunch','hudYieldAcc'];
 const IN_CAR=new Set([].concat(Object.keys(SUBMENUS),...Object.values(SUBMENUS)));
 /** Of a row: 'all', 'both' or null (nothing to say: the setup helper, the app's download). */
-const scope=key=>IN_CAR.has(key)?'all':BOTH.includes(key)?'both':null;
+const scope=key=>IN_CAR.has(key)||key==='qrLogs'?'all':BOTH.includes(key)?'both':null;
 // the screens of settings that are one for the car, and what of them has no room for the words beside the mark
 const ALL_OPEN=['driver','evening','alertSounds','greetSounds','gong','qrLogs','shiftGoal','carGap','carPhone','carNavs','zoomCal'],TIGHT=['carCams','lyricsMore'];
 const markWidth=(cv,kind,size)=>cv.textWidth(tr(MARKS[kind][0]),size||16,LIT)+18;
 /** The mark with its left edge at x, on the line of a text at y. Returns its width. */
-function mark(cv,kind,x,y,size){size=size||16;const [name,color]=MARKS[kind],w=markWidth(cv,kind,size),h=size+8,top=y-size-1;
- cv.roundRect(x,top,w,h,h/2,'#11151b');if(typeof cv.strokeRoundRect==='function')cv.strokeRoundRect(x+0.5,top+0.5,w-1,h-1,h/2,1.2,color);cv.text(tr(name),x+9,y,size,color,LIT);return w;}
+function mark(cv,kind,x,y,size){size=size||16;const [name,color,full]=MARKS[kind],w=markWidth(cv,kind,size),h=size+8,top=y-size-1;
+ cv.roundRect(x,top,w,h,h/2,full?color:'#11151b');if(typeof cv.strokeRoundRect==='function')cv.strokeRoundRect(x+0.5,top+0.5,w-1,h-1,h/2,1.2,color);cv.text(tr(name),x+9,y,size,full?WHITE:color,LIT);return w;}
 
 module.exports=function(o){   // o: {options, notes, links}
 Object.assign(o.notes,NOTES);
@@ -46,7 +46,7 @@ const M={
  carValue(key,cfg){const on=x=>tr(x?'On':'Off'),val=k=>String(this.value(this.itemOf(k),cfg)),off=(name,x)=>tr(name)+' '+on(x);
   if(key==='carAll')return tr('Car, app, sounds, HUD, turn zoom map');
   if(key==='cgCar')return [val('engineProfile'),cfg.powerUnit,cfg.torqueUnit==='kgfm'?'kgf·m':'Nm',tr('Shift')+' '+val('shiftGoal'),val('bcHmi')].join(' · ');
-  if(key==='cgApp')return [val('appEnabled'),off('Settings per driver',this.settings.get('driverProfiles')==='on'),off('Evening mode',!!cfg.eveningMode&&cfg.eveningMode!=='off'),off('QR',cfg.navShare==='on')].join(' · ');
+  if(key==='cgApp')return [val('appEnabled'),off('Settings per driver',this.settings.get('driverProfiles')==='on'),off('Evening mode',!!cfg.eveningMode&&cfg.eveningMode!=='off')].join(' · ');
   if(key==='cgSound')return [tr('Alert sounds')+' '+val('alertSounds'),off('Phone link',cfg.hudMsg==='on'),off('Centre-box USB',cfg.musicUsbMore==='on')].join(' · ');
   if(key==='cgHud')return [tr('Hide Map'),tr('Stock ACC area'),tr('BC page at the app start'),tr('0-100 runs')].join(' · ');
   if(key==='cgNav')return [tr('Speed cameras'),tr('Navigation app'),tr('Calibration')].join(' · ');
@@ -122,7 +122,7 @@ const M={
   if(this.open==='carPhone'&&this.config().hudMsg==='on'||this.open==='qrLogs'&&this.config().navShare==='on'){mark(cv,'all',100+cv.textWidth(tr(this.open==='qrLogs'?'QR log collection':'Phone link'),32,LIT)+20,122);return;}   // the QR is there
   const y=this.open==='zoomCal'?430:124;cv.text(s,1536,y,18,SOFT,{literal:true,align:'right'});mark(cv,'all',1536-w-markWidth(cv,'all'),y);},
  // under the first tab's rows: what the marks mean
- scopeLegend(cv){const x=100+Math.max(...['all','both','own'].map(k=>markWidth(cv,k,18)))+18;[['all','One in the car: the same in every drive mode and BC page'],['both','The common one, and a drive mode or BC page set apart keeps its own'],['own','Each drive mode and BC page has its own (HUD and cluster display setting)']].forEach(([k,s],i)=>{mark(cv,k,100,424+i*34,18);cv.text(tr(s),x,424+i*34,19,SOFT,LIT);});}
+ scopeLegend(cv){const x=100+Math.max(...['all','both','own'].map(k=>markWidth(cv,k,18)))+18;[['all','One in the car: the same in every drive mode and BC page'],['both','The common one, and a drive mode or BC page set apart keeps its own'],['own','Each drive mode and BC page has its own (HUD and cluster display setting)']].forEach(([k,s],i)=>{mark(cv,k,100,448+i*28,18);cv.text(tr(s),x,448+i*28,19,SOFT,LIT);});}
 };
 return M;
 };

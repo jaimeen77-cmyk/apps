@@ -7,7 +7,7 @@ const ui=load('settings-ui.js',{'./kit/i18n':{t:x=>x},'./kit/gauges':{},'./setti
 function canvas(){const c={labels:[],textWidth:(s,z)=>String(s).length*z/2,text(s){this.labels.push(s);}};for(const n of ['clear','line','polyline','fillRect','roundRect','gradientRect'])c[n]=()=>{};return c;}
 const saved=store({autoStart:false,appEnabled:false}),page=new ui.SettingsPage(saved,null,'draft');
 let cv=page.draw(canvas());
-assert.strictEqual(page.keys().join(','),'setupHelper,phoneApp,carAll,hudLamps,hudAlerts,hudPlace',   // (1.5.59) the cluster's row hidden (Hidden settings) in both editions
+assert.strictEqual(page.keys().join(','),'setupHelper,phoneApp,carAll,hudLamps,hudAlerts,hudPlace,qrLogs',   // (1.5.59) the cluster's row hidden (Hidden settings) in both editions
  'Basic: the first setup helper (1.6.111), the phone app (1.7.43), Car settings (1.7.74: App operation, Settings per driver, QR logs, the vehicle in it), HUD lamps, Alerts, HUD position / size');
 page.carGo('cgApp','appEnabled');cv=page.draw(canvas());
 for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);

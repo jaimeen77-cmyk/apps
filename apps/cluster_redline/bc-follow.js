@@ -39,7 +39,7 @@ const DEFAULT_PAGES={
 };
 // Waze / the stock map: the cluster only. Left out (skip, until 1.3.47) is gone: the stock cluster still shows such a
 // page, so leaving it out put the count out of step; a saved one counts as No change.
-const KINDS={cluster:['redline','yield','keep'],hud:['redline','keep']};
+const KINDS={cluster:['redline','yield','keep'],hud:['redline','keep','common']};   // (1.7.88, the user) common: the page follows the display's common screen; what is made on it is kept beside
 const DISPLAYS=['cluster','hud'],PAGES_KEY={cluster:'bcPages',hud:'bcHudPages'},NAME={cluster:'Cluster',hud:'Hud'};
 const hmiOf=(get)=>get('bcHmi')==='ID8'?'ID8':'ID7';
 // BC mode (1.3.42 the cluster, 1.3.48 the HUD): chosen in the tab's RPM rows (Sport mode / All modes: BC mode). The
@@ -64,7 +64,7 @@ function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set
 const SETUPS=['bcPages','bcHudPages','hudModeSetup','clusterModeSetup'],NO_SCHEMA=[],keyCache=new WeakMap();
 function known(settings){const schema=settings.schema||NO_SCHEMA;let c=keyCache.get(schema);if(c)return c;
  const D=require('./display-config'),defaults=Object.assign({hudRlLayouts:'{}',clusterRlLayouts:'{}'},D.defaults);schema.forEach(x=>{if(x.default!==undefined||!(x.key in defaults))defaults[x.key]=x.default;});
- c={defaults};DISPLAYS.forEach(d=>{c[d]=Object.keys(defaults).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||k==='clusterLaneLook'||COMMON.test(k)||D.layoutKey(k))).concat(d==='hud'?['musicLook']:[]);});
+ c={defaults};DISPLAYS.forEach(d=>{c[d]=Object.keys(defaults).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||k==='clusterLaneLook'||k==='clusterLaneSidesOwn'||COMMON.test(k)||D.layoutKey(k))).concat(d==='hud'?['musicLook']:[]);});
  c.screen=new Set(c.hud.concat(c.cluster,SETUPS));keyCache.set(schema,c);return c;}
 function commonKeys(d,settings){return known(settings)[d].slice();}
 // a display in BC mode in some drive mode (1.3.84: the drive-mode setup, else the older rows)
@@ -83,7 +83,7 @@ function cycleOf(text,hmi){return PAGES[hmi].map(([k])=>k);}
 function commonOf(text){const all=parse(text,{}),SW=require('./display-config').SWITCHES;['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')SW[d].forEach(k=>{if(v[k]===undefined)v[k]=true;});});return all;}
 /** The common screens kept, whole. (1.6.94) A version before left out a setting never changed: it was at its default. */
 function keptOf(settings){const all=commonOf(settings.get('bcCommon')),c=known(settings);
- DISPLAYS.forEach(d=>{const v=all[d];if(v&&typeof v==='object')c[d].forEach(k=>{if(v[k]===undefined&&COMMON.test(k)&&!/RlLayouts$/.test(k)&&c.defaults[k]!==undefined)v[k]=c.defaults[k];});});return all;}
+ DISPLAYS.forEach(d=>{const v=all[d];if(v&&typeof v==='object')c[d].forEach(k=>{if(v[k]===undefined&&(COMMON.test(k)||k==='clusterLaneSidesOwn')&&!/RlLayouts$/.test(k)&&c.defaults[k]!==undefined)v[k]=c.defaults[k];});});return all;}
 /** (1.6.94) A screen is being set up on the settings screen: the settings before it (bcEditBefore: {display, snap}) are stored
  *  too, so that an app stopped in the middle does not start with the page on the common screen. */
 function editBefore(settings){const v=parse(settings.get('bcEditBefore'),null);return v&&DISPLAYS.indexOf(v.display)>=0&&v.snap&&typeof v.snap==='object'?v:null;}
@@ -109,7 +109,9 @@ class BcFollow {
  constructor(o){
   this.settings=o.settings;this.signals=o.signals;this.log=o.log||{warn(){},info(){}};this.apply=o.apply;this.changed=o.changed||(()=>{});this.clock=o.clock||Date.now;
   this.sub=null;this.state='off';this.error=null;this.token=0;this.held=false;this.lastPress=-Infinity;this.presses=0;
-  this.settings.onChange((k)=>{if(/^(sport|all)(Cluster|Hud)Output$/.test(k)||/ModeSetup$/.test(k)||k==='bcHmi')this.sync(true);});
+  this.settings.onChange((k)=>{if(/^(sport|all)(Cluster|Hud)Output$/.test(k)||/ModeSetup$/.test(k)||k==='bcHmi')this.sync(true);
+   // a page that follows the common screen: what is changed of it shows at once
+   if(k==='bcCommon')this.follow();});
   this.onNow=(ds,off)=>{(off||[]).forEach(d=>this.restore(d));if(ds&&ds.length){ds.forEach(d=>this.keep(d));this.show();}};shared.listeners.push(this.onNow);
   // (1.6.94) started over: what a display still shows is of the page before, not the first one's (restore)
   this.stale={};if(shared.recovered)this.stale[shared.recovered]=true;if(this.get('bcStart')==='first'){if(Number(this.get('bcIndex')))this.stale.hud=this.stale.cluster=true;this.settings.set('bcIndex',0);}
@@ -168,12 +170,17 @@ class BcFollow {
  nowOn(d){return this.bcOn(d)&&shared.now[d];}
  // the settings as they were before the setup open for that display on the settings screen (main.js), or null
  edited(d){return this.editing?this.editing(d):null;}
+ // the HUD's page now follows the common screen: that as it is kept, set again
+ follow(){const page=this.current();if(!page)return;DISPLAYS.forEach(d=>{if(!this.nowOn(d)||this.edited(d))return;const s=pagesOf(this.get(PAGES_KEY[d]),hmiOf(k=>this.get(k)),d)[page];if(s.kind==='common')this.put(d,s);});}
  /** A page's screen set on a display. */
- put(d,setup){if(!setup||setup.kind!=='redline')return;
+ put(d,setup){if(setup&&setup.kind==='common'){const v=this.saved()[d],ch={};if(!v)return;this.stale[d]=false;Object.keys(v).forEach(k=>{if(!isAt(this.settings,k,v[k]))ch[k]=v[k];});
+   if(typeof this.settings.setMany==='function')this.settings.setMany(ch);else Object.keys(ch).forEach(k=>this.settings.set(k,ch[k]));return;}
+   if(!setup||setup.kind!=='redline')return;
    this.stale[d]=false;const kept=this.saved()[d],was=kept||{};
    const v={};if(setup.design)v[d+'Design']=setup.design;if(setup.aux)v[d+'AuxConfig']=setup.aux;if(setup.alert)v[d+'AlertStyle']=setup.alert;
    // (1.6.47) the Music layout's look: the page's own, else the common screen's
    if(setup.design==='rl-music'||setup.design==='rl-lanes'){const D=require('./display-config'),lk=D.lookKey(d,setup.design),look=D.lookOf(setup).look||was[lk];if(look)v[lk]=look;}
+   if(d==='cluster'){const own=require('./display-config').lookOf(setup).sides||'';if((this.get('clusterLaneSidesOwn')||'')!==own)v.clusterLaneSidesOwn=own;}   // (1.7.88) its own side lanes, else the common ones
    // a page set up with its own positions and sizes (1.3.41): those too, after the design's own layout
    if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').layoutKey(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
    // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's
@@ -184,6 +191,7 @@ class BcFollow {
  }
  /** (1.6.47) a look chosen on the settings screen while the display shows a BC page with the Music layout: kept for that page. */
  setLook(d,look){const page=this.current();if(!page||!this.bcOn(d)||!shared.now[d])return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
+  if(setup&&setup.kind==='common'){const kept=this.saved(),D=require('./display-config');if(kept[d]){kept[d][D.lookKey(d,this.get(d+'Design'))]=look;this.settings.set('bcCommon',JSON.stringify(kept));}return;}
   if(!setup||setup.kind!=='redline'||setup.design!=='rl-music'&&setup.design!=='rl-lanes')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
  saved(){return keptOf(this.settings);}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
@@ -199,7 +207,7 @@ class BcFollow {
  keepPage(d){const page=this.current();if(!page)return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
   if(!setup||setup.kind!=='redline')return;
   const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if((/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)||require('./display-config').AR_KEY.test(k))&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
-  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').lookKey(d,next.design))}));
+  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').lookKey(d,next.design)),sides:this.get('clusterLaneSidesOwn')}));
   if(setup.map)next.map=setup.map;if(setup.features)next.features=setup.features;   // (1.6.99) its own features stay (bc-features.js)
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;

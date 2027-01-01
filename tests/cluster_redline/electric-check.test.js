@@ -23,7 +23,7 @@ c.sample({ other: 1 }); assert.deepStrictEqual([c.drive, c.recup, c.driveMax, c.
 c.set(false); c.set(true); assert.strictEqual(c.status().received, 0, 'switched on afresh');
 // the screen
 const { SettingsPage } = require(dir + '/settings-ui'), { Canvas } = require(dir + '/kit/canvas'), spec = require(dir + '/kit/app-spec.json');
-const page = (profile) => { const v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); v.engineProfile = profile; const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, onChange() {} }, () => {}, 'test'); p.carGo('cgApp', 'qrLogs'); p.activate();
+const page = (profile) => { const v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); v.engineProfile = profile; const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, onChange() {} }, () => {}, 'test'); p.carGo(null,'qrLogs'); p.activate();
   return { v, p, draw: (live) => { const cv = new Canvas(1600, 520), said = [], text = cv.text; cv.text = function (t) { said.push(String(t)); return text.apply(this, arguments); }; p.draw(cv, '', live || {}); cv.said = said; return cv; } }; };
 assert(!page('petrol').draw().targets.some((t) => /^electric-/.test(t.id)), 'petrol: no such row');
 assert(!page('petrol').draw().targets.concat(page('hybrid').draw().targets).some((t) => /^(phonecheck|navcap|navlog)-/.test(t.id)), '1.6.95, 1.7.70: the phone message check and the navigation log are gone');

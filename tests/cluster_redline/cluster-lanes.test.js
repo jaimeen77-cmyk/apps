@@ -42,7 +42,7 @@ assert.strictEqual(D.lookKey('cluster','rl-lanes'),'clusterLaneLook');assert.str
  page.display=()=>'cluster';page.openLaneLook();assert.strictEqual(page.open,'laneLook');
  const cv=()=>{const c=new Canvas(1600,520);page.draw(c);return page.layoutActions;};
  const act=key=>{const t=cv().find(x=>x.key===key||x.id===key||x.name===key);assert(t,'button '+key+' in '+JSON.stringify(page.layoutActions.map(x=>Object.keys(x)+':'+(x.key||x.id))));t.act();};
- act('lanelook-8bit');assert.strictEqual(values.clusterLaneLook,'8bit');assert(!page.layoutActions.some(x=>x.id==='lanelook-sides'),'(1.7.74) in Car settings');
+ act('lanelook-8bit');assert.strictEqual(values.clusterLaneLook,'8bit');assert(!page.layoutActions.some(x=>x.id==='lanelook-scope'),'(1.7.88) no screen is set up: the common ones');act('lanelook-sides');assert.strictEqual(values.clusterLaneSides,'off');
  act('lanelook-more');assert.strictEqual(page.open,'laneMore');cv();page.back();assert.strictEqual(page.open,'laneLook');page.back();assert.strictEqual(page.open,'rlDesign');}
 // (1.7.68, a cafe report) the menu of a drive mode or a BC page set to Lane lines opens, on a PC and on the car's recorder; and with every
 // other layout of the cluster's list too

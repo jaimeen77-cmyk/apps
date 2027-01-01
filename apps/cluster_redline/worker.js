@@ -719,7 +719,7 @@ function start(ctx) {
             const guideOn = live && config.appEnabled && !!collection.guide;
             // the cluster's Lane lines (cluster-lanes.js): the picture of the last frame; a sample while it is placed in the settings
             const laneFaceOn = live && config.appEnabled && !!collection.laneFace;
-            { const pg = previewPresence.fresh() ? D.layoutPreview(config) : null; controller.aux.lanes = pg && pg.display === 'cluster' ? require('./cluster-lanes').sample(config.clusterLaneSides !== 'off') : laneFaceOn ? clusterLanes.view : null; }
+            { const pg = previewPresence.fresh() ? D.layoutPreview(config) : null; controller.aux.lanes = pg && pg.display === 'cluster' ? require('./cluster-lanes').sample(D.sidesOn(config)) : laneFaceOn ? clusterLanes.view : null; }
             { const pg = previewPresence.fresh() ? D.layoutPreview(config) : null, v = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
               if (guideOn) { const face = guideFace.tick(at, { speed: v, gear: controller.gear, rpm: controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 1800 ? controller.policy.rpm : null, nav: controller.navigation, light: guideSeen.light, lead: guideSeen.lead, going: guideSeen.going, depart: config.hudHeadwayDepart !== 'off' });
                   controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : face; }
@@ -946,7 +946,7 @@ function start(ctx) {
             const roadWanted = live && config.appEnabled && (config.hudCutin !== 'off' || config.hudVru !== 'off');
             laneLines.sync(lanesOn || laneFaceOn || lightOn || roadWanted);
             // the HUD's lane lines (lanesNow) and the cluster's (laneFaceOn) from the same reading, each with the side lanes or without
-            const sidesHud = lanesOn && config.hudLaneSides === 'on', sidesFace = laneFaceOn && config.clusterLaneSides !== 'off', sidesOn = sidesHud || sidesFace;
+            const sidesHud = lanesOn && config.hudLaneSides === 'on', sidesFace = laneFaceOn && D.sidesOn(config), sidesOn = sidesHud || sidesFace;
             const lanesSeen = lanesOn || laneFaceOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
             const lanesNow = lanesOn ? lanesSeen : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
