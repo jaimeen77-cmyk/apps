@@ -220,12 +220,17 @@ function readPlace(cfg,d,key,b,B){const s=d+sideOf(key),r=d+key,n=(k,v)=>cfg[k]|
 // (1.7.80, the user) the HUD's Calm clock: our speed and its rpm bar, off until switched on (the car's own speed is on the HUD already),
 // each a switch of its own, so that the same parts of another layout are not touched
 const CALM={RlSpeed:'hudRlCalmSpeedHidden',RlGauge:'hudRlCalmGaugeHidden'},CALM_KEYS=Object.keys(CALM).map(k=>CALM[k]);
-const SWITCHES={hud:['hudRlMarkHidden','hudRlNixieHidden'].concat(CALM_KEYS),cluster:['clusterRlMarkHidden']};
-defaults.hudRlNixieHidden=true;CALM_KEYS.forEach(k=>{defaults[k]=true;});
+// (1.7.90, the user: some like the earlier drawings better) ...RlOldHidden false: the layouts of 1.7.57 and later drawn as they were before
+const SWITCHES={hud:['hudRlMarkHidden','hudRlNixieHidden','hudRlOldHidden'].concat(CALM_KEYS),cluster:['clusterRlMarkHidden','clusterRlOldHidden']};
+// those that a page or a mode's screen saved before they were there has off, not as the common screen has them
+const OFF_KEYS=CALM_KEYS.concat('hudRlOldHidden','clusterRlOldHidden');
+defaults.hudRlNixieHidden=defaults.hudRlOldHidden=defaults.clusterRlOldHidden=true;CALM_KEYS.forEach(k=>{defaults[k]=true;});
 /** The switch a layout's part goes by instead of its Hidden, or null. */
 function calmSwitch(cfg,d,key){return d==='hud'&&cfg.hudDesign==='rl-calm'&&Object.prototype.hasOwnProperty.call(CALM,key)?CALM[key]:null;}
 /** What has to be laid over the settings for a part to be drawn though it is off (while it is placed). */
 function partShown(cfg,d,key){const sw=calmSwitch(cfg,d,key);return Object.assign({[d+key+'Hidden']:false},sw?{[sw]:false}:null);}
+/** Whether a display's layouts are drawn as before 1.7.57 (the layout picker's button). */
+function oldOn(cfg,d){return cfg[d+'RlOldHidden']===false;}
 function nixieOn(cfg){return cfg.hudRlNixieHidden===false;}
 /** Whether the M mark is shown on a display (the layout picker's button); not on the cluster's album cover. */
 function markOn(cfg,d){return cfg[d+'RlMarkHidden']===false&&cfg[d+'Design']!=='rl-none'&&!(d==='cluster'&&(cfg.clusterDesign==='rl-music'||cfg.clusterDesign==='rl-lanes'));}
@@ -270,7 +275,7 @@ function normalize(raw,out){
   // the default design's mark follows the one switch: what a setup from before 1.6.84 holds in its own Hidden is not read
   ['Mark','MarkTop','MarkBottom'].forEach(p=>{out[d+p+'Hidden']=raw[d+'RlMarkHidden']!==false;out[d+p+'LineHidden']=raw[d+p+'LineHidden']===true;});
  });
- out.hudRlNixieHidden=raw.hudRlNixieHidden!==false;CALM_KEYS.forEach(k=>{out[k]=raw[k]!==false;});
+ ['hudRlNixieHidden','hudRlOldHidden','clusterRlOldHidden'].forEach(k=>{out[k]=raw[k]!==false;});CALM_KEYS.forEach(k=>{out[k]=raw[k]!==false;});
  // Redline layout elements size uniformly (text can't stretch): height follows width.
  ['hud','cluster'].forEach(d=>RL_PARTS.forEach(p=>{const k=d+p;out[k+'Hidden']=p==='RlMark'?raw[k+'Hidden']!==false:raw[k+'Hidden']===true;['OffsetX','OffsetY'].forEach(s=>{const v=raw[k+s];if(typeof v==='number'&&isFinite(v))out[k+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});const v=raw[k+'WidthScale'];if(typeof v==='number'&&isFinite(v))out[k+'WidthScale']=Math.max(20,Math.min(sizeMax(d),Math.round(v/5)*5));
   // (1.4.13, the user: width and height on the HUD as on the cluster) an element's height its own; until set, its width
@@ -432,7 +437,7 @@ const AR_KEY=/^hudAr(Nav|Place)(OffsetX|OffsetY|Scale|ScaleX|ScaleY|Hidden)$/;
 const layoutKey=(k)=>AR_KEY.test(k)||designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k);
 function screenValues(screen,d){if(!screen)return null;const v={};v[d+'Design']=screen.design;if(screen.aux!==undefined)v[d+'AuxConfig']=screen.aux;if(screen.alert!==undefined)v[d+'AlertStyle']=screen.alert;if(screen.look!==undefined)v[lookKey(d,screen.design)]=screen.look;if(d==='cluster')v.clusterLaneSidesOwn=screen.sides||'';
  Object.keys(screen.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&layoutKey(k))v[k]=screen.layout[k];});
- if(d==='hud'&&screen.design==='rl-calm')CALM_KEYS.forEach(k=>{if(v[k]===undefined)v[k]=true;});return v;}   // (1.7.80) one saved before: off, not the common screen's
+ if(d==='hud'&&screen.design==='rl-calm')CALM_KEYS.forEach(k=>{if(v[k]===undefined)v[k]=true;});if(v[d+'RlOldHidden']===undefined)v[d+'RlOldHidden']=true;return v;}   // (1.7.80) one saved before: off, not the common screen's
 // HUD turn signals: the pair (Turn: position and size of both), then each side's own position.
 const TURN_STYLES=['arrow','chevron3','chevron'],TURN_COLORS={green:'#2fd65a',blue:'#3d8bff',orange:'#ff9a1f'};
 const TURN_PARTS=[{key:'Turn',label:'Both turn signals',prefix:'hudTurn',scale:'hudTurnScale'},{key:'TurnLeft',label:'Left turn signal',prefix:'hudTurnLeft',scale:'hudTurnScale'},{key:'TurnRight',label:'Right turn signal',prefix:'hudTurnRight',scale:'hudTurnScale'}];
@@ -521,4 +526,4 @@ function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(
 const alertHas=(mode,kind)=>mode==='all'||String(mode).split('+').indexOf(kind)>=0;
 /** Whether the HUD hides the layers under it (Waze on Map's HUD map) in this drive mode (hudHideWaze). */
 function hidesOthers(cfg,mode){return cfg.hudHideWaze==='always'||cfg.hudHideWaze!=='off'&&sportMode(mode);}
-module.exports={sidesOn,mapOn,pageMap,mapHidden,accSides,hidesOthers,ZOOM_NAVS,ZOOM_MAP_PARTS,ZOOM_MAP_SIZES,zoomMapRect,NO_SCALE,setDiesel,isDiesel,metricsNow,stockHud,ALERT_MODES,alertHas,markOn,nixieOn,SWITCHES,CALM_KEYS,calmSwitch,partShown,ownReads,sideOf,partHidden,readPlace,AR_KEY,layoutKey,FAINT,faintPart,partsOf,VIEW_USUAL,setSmallHud,isSmallHud,sizeMax,LOOK_KEY,lookKey,lookOf,RPM_FRAME_RATES,RPM_STEPS,LANE_PARTS,laneFromHeadway,modeSetupCopy,modeSetupText,wazeYield,groupYield,LANE_MODES,laneModesOf,laneGroup,lanesInMode,inChosenModes,alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,WARM_PARTS,warmRect,MSG_PARTS,MSG_BOXES,MSG_W,msgRect,WARM_OILS,WARM_RPMS,TPMS_PARTS,tpmsRect,ICE_PARTS,iceRect,DANGER_PARTS,dangerRect,REST_HOURS,BATTERY_LOWS,ICE_TEMPS,ICE_COLD_TEMPS,TPMS_UNITS,TPMS_LOWS,TPMS_LOW_DEFAULT,tpmsLowIn,MUSIC_PARTS,musicRect,AR_PARTS,arNavRect,arPlaceRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={sidesOn,mapOn,pageMap,mapHidden,accSides,hidesOthers,ZOOM_NAVS,ZOOM_MAP_PARTS,ZOOM_MAP_SIZES,zoomMapRect,NO_SCALE,setDiesel,isDiesel,metricsNow,stockHud,ALERT_MODES,alertHas,markOn,nixieOn,oldOn,SWITCHES,CALM_KEYS,OFF_KEYS,calmSwitch,partShown,ownReads,sideOf,partHidden,readPlace,AR_KEY,layoutKey,FAINT,faintPart,partsOf,VIEW_USUAL,setSmallHud,isSmallHud,sizeMax,LOOK_KEY,lookKey,lookOf,RPM_FRAME_RATES,RPM_STEPS,LANE_PARTS,laneFromHeadway,modeSetupCopy,modeSetupText,wazeYield,groupYield,LANE_MODES,laneModesOf,laneGroup,lanesInMode,inChosenModes,alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,WARM_PARTS,warmRect,MSG_PARTS,MSG_BOXES,MSG_W,msgRect,WARM_OILS,WARM_RPMS,TPMS_PARTS,tpmsRect,ICE_PARTS,iceRect,DANGER_PARTS,dangerRect,REST_HOURS,BATTERY_LOWS,ICE_TEMPS,ICE_COLD_TEMPS,TPMS_UNITS,TPMS_LOWS,TPMS_LOW_DEFAULT,tpmsLowIn,MUSIC_PARTS,musicRect,AR_PARTS,arNavRect,arPlaceRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

@@ -1,7 +1,7 @@
 'use strict';
 require('./crisp-text');
 const {gauges}=require('./units');
-const {auxConfig,metricSlots,LABELS,ownReads,readPlace}=require('./display-config');
+const {auxConfig,metricSlots,LABELS,ownReads,readPlace,oldOn}=require('./display-config');
 const {part}=require('./component-canvas');
 const {mix}=require('./kit/canvas'),{tr}=require('./strings');
 const WHITE='#f4f7fb',BLUE='#1caeff',DIM='#b8c2d1',HOUR=require('./hour-chime').HOUR,LIQUID='#ff3b30';
@@ -106,13 +106,13 @@ function drawAux(cv,state,display,geometry){
   const B={x:x-10,y:top,w:w+20,h:bottom-top};
   const parts=reads.length?group.map(s=>{const y=valueY(h,cfg,s,shift),up=s.rows===2?25:h?46:55,key=reads[s.index-1],b={x:B.x,y:y-up-labelSize-20,w:B.w,h:up+labelSize+32};return {key,b,list:[s],at:readPlace(cfg,display,key,b,B)};}):[{key:side?'AuxRight':'AuxLeft',b:B,list:group,at:cfg}];
   // (1.4.14) on the HUD: the letters bolder and 5 % larger; (1.7.84) bolder on the cluster too
-  parts.forEach(({key,b,list,at})=>part(cv,at,display,key,b,c0=>{const BT=require('./bold-text'),c=BT.look(c0,{grow:h?BT.HUD_GROW:1});
+  parts.forEach(({key,b,list,at})=>part(cv,at,display,key,b,c0=>{const BT=require('./bold-text'),old=oldOn(cfg,display),c=old&&!h?c0:BT.look(c0,{grow:h?BT.HUD_GROW:1});   // (1.7.90) old: painted as before 1.7.84
    if(selected.mode==='off')return;
    list.forEach(s=>{
     const item=metric(state,s.id),text=textOf(item);
-    const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true},F=require('./fine-face'),NAME=F.LABEL,UNIT=F.UNIT,tint=side?F.RIGHT:F.LEFT;
+    const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true},F=require('./fine-face'),NAME=old?DIM:F.LABEL,UNIT=old?DIM:F.UNIT,tint=side?F.RIGHT:F.LEFT;
     // (1.7.84) the figures with a light gradient
-    const fig=(v,px,py,size,col,o)=>{if(col===WHITE)F.lit(c,v,px,py,size,'white',o);else c.text(v,px,py,size,col,o);};
+    const fig=(v,px,py,size,col,o)=>{if(col===WHITE&&!old)F.lit(c,v,px,py,size,'white',o);else c.text(v,px,py,size,col,o);};
     if(selected.mode==='values'){
      const y=valueY(h,cfg,s,shift),size0=s.rows===2&&h?16.5:labelSize;c.text(item.label,x,y-(s.rows===2?25:h?46:55),fit(c,item.label,size0,12,w,bold),NAME,bold);
      const uw=c.textWidth(item.unit,unitSize,lit);let size=h?(s.rows===2?30:59.4):(s.rows===2?40:64);
@@ -137,8 +137,8 @@ function drawAux(cv,state,display,geometry){
     c.text(item.label,x,labelY,fit(c,item.label,labelSize,11,w-vw-uw-14,bold),NAME,bold);
     fig(text,x+w-uw-5,labelY,numberSize,WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,labelY,unitSize,UNIT,{align:'right',literal:true});
     const fraction=fractionOf(item);
-    const plain=!['outside','oil','coolant','gearbox','gforce','batteryCharge','hvCharge'].includes(s.id);if(plain){F.bar(c,gx,y+12,gw,fraction,tint,valid(item.value),h?2.6:3.4);if(valid(item.peak))c.line(gx,y+5,gx+gw*peakOf(item),y+5,1.5,F.RED);}
-    const scale=plain?{from:gx,span:gw}:s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'||s.id==='hvCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):null;
+    const plain=!['outside','oil','coolant','gearbox','gforce','batteryCharge','hvCharge'].includes(s.id);if(plain&&!old){F.bar(c,gx,y+12,gw,fraction,tint,valid(item.value),h?2.6:3.4);if(valid(item.peak))c.line(gx,y+5,gx+gw*peakOf(item),y+5,1.5,F.RED);}
+    const scale=plain?old?require('./own-old').barGauge(c,item,gx,y,gw,bh,fraction,valid(item.peak)?peakOf(item):0):{from:gx,span:gw}:s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'||s.id==='hvCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):null;
     [0,0.5,1].forEach(f=>{const px=scale.from+scale.span*f;c.line(px,y+bh+3,px,y+bh+6,1,DIM);c.text((s.id==='gforce'?(f-0.5)*4:item.minimum+(item.maximum-item.minimum)*f).toFixed(s.id==='gforce'?1:item.decimals),px,columns.bottom,scaleSize,DIM,{align:'center',font:'num',literal:true});});
    });
   }));

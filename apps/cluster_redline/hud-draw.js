@@ -49,6 +49,7 @@ function paintGear(c,gear,ring,mid,n) {
 function draw(state,target) {
     const cv=target||new Canvas(W,H),cfg=state.config,l=layoutFor(cfg),alert=alertState(state),ev=evLook(state.ev);
     if(!target)cv.clear([0,0,0,0]);
+    if(require('./display-config').oldOn(cfg,'hud')){require('./own-old').hud(state,cv,{layoutFor,TYPE});return cv;}   // (1.7.90) painted as before 1.7.84
     if(!cfg.hudMarkHidden)part(cv,cfg,'hud','Mark',{x:303,y:l.markTop,w:54,h:17},c=>drawMark(c,330,l.markTop,54,17));
     const span=l.right-l.left-l.slant;
     const gaugeBounds={x:50,y:l.barTop-5,w:580,h:l.tickBaseline-l.barTop+14};

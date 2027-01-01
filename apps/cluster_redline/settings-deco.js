@@ -201,7 +201,7 @@ const M={
  auxText(cv,cfg,d,room){const a=D.auxConfig(cfg[d+'AuxConfig']);if(a.mode==='off'||!a.items.length||d==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return tr('None');const l=a.items.map(k=>tr(D.LABELS[k]));let s=l.join(' · '),n=l.length;while(n>1&&cv.textWidth(s,20,{font:'bold',literal:true})>room)s=l.slice(0,--n).join(' · ')+' +'+(l.length-n);return s;},
  // its picture: the HUD as it shows (first-setup.js), or the cluster's design
  decoPicture(cv,t,cfg,x,y,w,h){cv.roundRect(x,y,w,h,8,'#07090b');if(t.d==='hud'){this.drawScreenPicture(cv,null,cfg,x+4,y+4,w-8,h-8);return;}
-  const n=o.designNow(cfg,'cluster'),lang=require('./strings').language(),key='deco|'+n+'|'+cfg.clusterAuxConfig+'|'+cfg.clusterMusicLook+'|'+lang;
+  const n=o.designNow(cfg,'cluster'),lang=require('./strings').language(),key='deco|'+(D.oldOn(cfg,'cluster')?'old|':'')+n+'|'+cfg.clusterAuxConfig+'|'+cfg.clusterMusicLook+'|'+lang;
   // the Lane lines are a drawn picture, kept as a layer of its own (settings-ui.js picture), so not inside another one
   if(n==='lanes'){const W=w-20,H=h-20,iw=Math.min(W,Math.round(H*1088/480)),ih=Math.round(iw*480/1088);o.picture(cv,'deco|lanes|'+o.laneKey(cfg)+'|'+iw,o.clusterLanePic(cfg,iw,ih),Math.round(x+10+(W-iw)/2),Math.round(y+10+(H-ih)/2));return;}
   o.cached(cv,key,x+10,y+10,w-20,h-20,(c,px,py)=>{const W=w-20,H=h-20;

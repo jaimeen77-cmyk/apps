@@ -118,11 +118,14 @@ class Engine {
     /** One moved alone off; the messages all. */
     turnOff(c) { if (c.chip.p.kind === 'msg') this.once(() => this.messages().forEach((f) => this.toggle(f.id, false))); else this.toggle(c.id, false); this.sel = null; }
     layoutParts() { return this.chips().filter((c) => !c.feature); }
-    // ---- (1.15, the user: "no M mark to add or move on the phone, no nixie digits") the car's layout picker's two switches
-    /** [{id, name, on}]; the M mark, on, is a part of the layout (moved and sized), the nixie digits only a look. */
-    extras() { const c = this.config(); if (this.design() === 'none') return []; return [{ id: 'mark', name: tr('M mark'), on: D.markOn(c, 'hud') }].concat(c.hudDesign === 'rl-music' ? [] : [{ id: 'nixie', name: tr('Nixie digits'), on: D.nixieOn(c) }]); }
+    // ---- (1.15, the user: "no M mark to add or move on the phone, no nixie digits") the car's layout picker's switches; (1.61) the earlier drawings too
+    /** [{id, name, on}]; the M mark, on, is a part of the layout (moved and sized), the nixie digits and the earlier drawings only a look. */
+    extras() { const c = this.config(); if (this.design() === 'none') return []; return [{ id: 'mark', name: tr('M mark'), on: D.markOn(c, 'hud') }].concat(c.hudDesign === 'rl-music' ? [] : [{ id: 'nixie', name: tr('Nixie digits'), on: D.nixieOn(c) }], [{ id: 'old', name: tr('Earlier look'), on: D.oldOn(c, 'hud') }]); }
     /** The M mark switched on is chosen, ready to be moved. */
-    setExtra(id, on) { const x = this.extras().find((e) => e.id === id); if (!x || x.on === on) return; this.mark(); this.v[id === 'mark' ? 'hudRlMarkHidden' : 'hudRlNixieHidden'] = !on; if (id === 'mark') { const m = this.markPart(); this.select(m && m.on ? m.id : null); } this.settle(); }
+    setExtra(id, on) { const x = this.extras().find((e) => e.id === id); if (!x || x.on === on) return; this.mark(); this.v[{ mark: 'hudRlMarkHidden', nixie: 'hudRlNixieHidden', old: 'hudRlOldHidden' }[id]] = !on; if (id === 'mark') { const m = this.markPart(); this.select(m && m.on ? m.id : null); } this.settle(); }
+    /** (1.61) the earlier drawings, whatever the layout: the design tab's switch. */
+    oldOn() { return D.oldOn(this.config(), 'hud'); }
+    setOld(on) { if (this.oldOn() === on) return; this.mark(); this.v.hudRlOldHidden = !on; this.settle(); }
     /** (1.59, the user: "on and off for the layouts' parts too, in the app as well") the parts of the layout in use, each with its switch: not the
      *  whole layout, nor the M mark (extras). AR navigation's arrow is the layout itself. */
     faceParts() { return this.design() === 'none' ? [] : this.layoutParts().filter((c) => !c.chip.p.uniform && c.key !== 'RlMark' && c.key !== 'Mark' && c.key !== 'ArNav'); }

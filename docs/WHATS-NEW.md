@@ -17,9 +17,17 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.60) on the phone. Update the lead-car helper to 0.15.73 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.61) on the phone. Update the lead-car helper to 0.15.74 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.90: the designs' earlier drawings to choose again
+
+- The design list has an **Earlier look: Off / On** button at the bottom. On, the designs drawn anew since 1.7.57 (19 on the HUD, 16 on the cluster) show as they were before, in the list as well, with their letter sizes and places of then.
+- Off at first. The HUD and the cluster are switched apart, and so is each drive mode and BC page with a screen of its own.
+- Designs that were not drawn anew, such as M shift lights, stay the same.
+- The phone app 1.61 has the same switch on its **디자인** (Design) tab. Update the lead-car helper to 0.15.74 and the phone app to 1.61 as well.
+- Tested on a PC, not yet in a car.
 
 ## 1.7.89: Stock and Map on cluster chosen apart on the cluster
 

@@ -268,6 +268,7 @@
 "hudRlNavOffsetY":0,
 "hudRlNavWidthScale":100,
 "hudRlNixieHidden":true,
+"hudRlOldHidden":true,
 "hudRlPicHeightScale":100,
 "hudRlPicHidden":false,
 "hudRlPicOffsetX":0,

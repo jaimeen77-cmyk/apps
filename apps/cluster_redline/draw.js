@@ -39,6 +39,7 @@ function draw(state,target) {
     if(!target&&state.renderCache){state.renderCache.begin(W,H);state.renderCache.face(module.exports,state,{x:0,y:0,w:W,h:H},'cluster');return state.renderCache.finish();}
     const cv=target||new Canvas(W,H),cfg=state.config,ev=evLook(state.ev),rpm=ev?ev.f*cfg.maxRpm:state.rpm;   // (1.6.113) on electricity: its power, blue
     if(!target)cv.clear([0,0,0,0]);
+    if(require('./display-config').oldOn(cfg,'cluster')){require('./own-old').cluster(state,cv,L,W);return cv;}   // (1.7.90) painted as before 1.7.84
     if(!cfg.clusterMarkTopHidden)part(cv,cfg,'cluster','MarkTop',{x:W/2-44,y:L.markTop,w:88,h:28},c=>drawMark(c,W/2,L.markTop));
     if(!cfg.clusterMarkBottomHidden)part(cv,cfg,'cluster','MarkBottom',{x:W/2-44,y:L.markBottom,w:88,h:28},c=>drawMark(c,W/2,L.markBottom));
     const span=L.right-L.left-L.slant,circle=cfg.clusterAlertStyle==='circle',top=clamp(rpm,0,cfg.maxRpm);

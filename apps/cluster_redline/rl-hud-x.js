@@ -50,7 +50,7 @@ function drawRibbon(cv,f,h){
  if(want(f,'gauge')){const pts=[];for(let i=0;i<=64;i++)pts.push(B(i/64));cv.polyline(pts,40,C.track);
   const p=isNum(d.rpm)?clamp(d.rpm/f.max,0,1):0,n=Math.round(p*64);if(n>0)cv.polyline(pts.slice(0,n+1),40,f.cue.shift?(f.blink?h.P.flash:C.track):tier(f,d.rpm,dm.col,h.P.mid,h.P.high));}
  // (1.4.14, the user: least room round them, larger letters)
- if(want(f,'gear'))cv.text(h.gearText(d),70,240,236,C.text,{font:h.gearFont(f.opts)});
+ if(want(f,'gear')){if(cv.reserve)cv.reserve(70,70,122,172);cv.text(h.gearText(d),70,240,236,C.text,{font:h.gearFont(f.opts)});}   // (P and D are wider than the 8 it is measured with)
  if(want(f,'mode')&&(dm.name||f.mode))cv.text(dm.name||f.mode,76,304,48,dm.col,{font:'bold',spacing:4});
  [[600,282],[848,282],[600,398],[848,398]].forEach((p,i)=>{if(!want(f,'read'+'ABCD'[i]))return;const it=f.readouts[i];readout(cv,it,p[0],p[1],36,72,'left');
   // gauge mode: a slanted band in the drive mode's colour, like the ribbon
@@ -516,5 +516,5 @@ const DRAW={lanes:drawLanes,guide:drawGuide,arnav:drawArNav,music:drawMusic,aux:
 // (1.7.60) these eight are drawn in rl-hud-new.js, in this order in the list as before
 Object.assign(DRAW,require('./rl-hud-new').DRAW);
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
-function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
-module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};
+function drawX(cv,f,layer,h){if(layer==='bg')return;const T=f.old&&require('./rl-hud-old').DRAW;(T&&T[f.opts.style]||DRAW[f.opts.style])(h.scaled(cv,S,0,0),f,h);}
+module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName,tools:{clamp,isNum,C,want,rpmText,evCol,tier,cue,ring,drive,gb,slants,isTemp,readout,sdTheme,rgbA,rr}};   // (tools: rl-hud-old.js)
