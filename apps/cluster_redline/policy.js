@@ -189,6 +189,19 @@ class Policy {
         if (this.rpm === null) this.runningSeen = false;
         else if (this.rpm >= 100) this.runningSeen = true;
     }
+    /** Why the rpm cannot be drawn now, or null (1.7.96: of its own, outputs.js asks it too). */
+    rpmWhy(now, cfg) {
+        if (!(this.rpmAt !== null && now >= this.rpmAt && now - this.rpmAt <= 1800)) return 'rpm_unknown';
+        // Fresh zero RPM after a running sample is a live stopped engine, not
+        // a reason to release the display at every automatic stop/start.
+        // A cold boot still waits for the engine; stale/invalid data and
+        // lifecycle/provider loss keep their normal release behavior.
+        // (1.5.5, the user: eDrive shows no HUD) an eDrive car (PHEV) drives off on its electric motor: the engine may not
+        // run for the whole drive, so with the eDrive profile a fresh zero RPM shows the display (the bar empty until the
+        // engine starts); the other profiles still wait for the engine after a cold boot
+        if (this.rpm < 100 && !this.runningSeen && cfg.engineProfile !== 'hybrid' && !this.eDrive) return 'engine_stopped';
+        return this.rpm > cfg.maxRpm + 1000 ? 'rpm_invalid' : null;
+    }
     evaluate(now, ready, config, requireRpm) {
         const cfg = settings(config); this.rpmStep = cfg.rpmStep;
         const fresh = (at, ttl) => at !== null && now >= at && now - at <= ttl;
@@ -198,16 +211,7 @@ class Policy {
         else if (!ready) reason = 'renderer_unavailable';
         else if (!fresh(this.modeAt, 3500)) reason = 'mode_unknown';
         else if (cfg.displayMode === 'sport' && AUTOMATIC_MODES.indexOf(this.mode) < 0) reason = 'not_sport';
-        else if (requireRpm!==false&&!fresh(this.rpmAt, 1800)) reason = 'rpm_unknown';
-        // Fresh zero RPM after a running sample is a live stopped engine, not
-        // a reason to release the display at every automatic stop/start.
-        // A cold boot still waits for the engine; stale/invalid data and
-        // lifecycle/provider loss keep their normal release behavior.
-        // (1.5.5, the user: eDrive shows no HUD) an eDrive car (PHEV) drives off on its electric motor: the engine may not
-        // run for the whole drive, so with the eDrive profile a fresh zero RPM shows the display (the bar empty until the
-        // engine starts); the other profiles still wait for the engine after a cold boot
-        else if (requireRpm!==false&&this.rpm < 100 && !this.runningSeen && cfg.engineProfile !== 'hybrid' && !this.eDrive) reason = 'engine_stopped';
-        else if (requireRpm!==false&&this.rpm > cfg.maxRpm + 1000) reason = 'rpm_invalid';
+        else if (requireRpm !== false && this.rpmWhy(now, cfg)) reason = this.rpmWhy(now, cfg);
         else if (cfg.displayMode === 'sport' && (this.activeSince === null || now - this.activeSince < 1000)) reason = 'stabilizing';
         const show = reason === 'sport' || reason === 'all_modes';
         return { show: show, reason: reason, mode: this.mode, rpm: this.shownRpm(now), engineStopped: this.rpm !== null && this.rpm < 100,

@@ -10,7 +10,7 @@ const FB = require('./flipbook'), { Flipbook } = FB, { PictureLayer } = require(
 // Only these exact server contracts describe a lost layer or temporary
 // resource/attachment failure. Malformed frames, unsupported targets, native
 // slot refusals and guard decisions must not become retry loops.
-const RETRY_MS = [2000, 5000, 10000], AGAIN_MS = 30000;   // (1.7.77) then every AGAIN_MS, as the overlays (overlay-hold.js): it stopped for good after the third
+const RETRY_MS = [2000, 5000, 10000], AGAIN_MS = 30000, FACE_MS = 3000;   // (1.7.77) then every AGAIN_MS, as the overlays (overlay-hold.js): it stopped for good after the third
 // (1.6.29) Evening mode: the colour added to the frame's bright parts as they are sent (evening.js)
 let EVENING = null; try { EVENING = require('./evening'); } catch (e) {}
 let SWEEP = null; try { SWEEP = require('./sweep'); } catch (e) {}   // (1.6.30) the start-up sweep
@@ -41,6 +41,7 @@ class Controller {
         this.flips = {};
         this.targetName = null; this.targetStates = {}; this.paintKey = null;
         this.renderCache = null;
+        this.lean = ''; this.alone = false; this.faced = false;   // (1.7.96) leanFor()
         this.tight = false; this.box = null;   // (1.7.77) hud-box.js: the HUD's picture only as large as what is drawn, once the whole one was refused
         this.now = 0; this.failure = null; this.healthySince = null; this.layerReason = '';
         client.on('disconnected', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.telemetry.clear(); this.gear = '--'; this.gearMode = null; });
@@ -50,7 +51,7 @@ class Controller {
             if (op === 'drop' || (ref && ref !== this.ref)) return;
             this.fail(op, reason);
         });
-        client.on('ready', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.refused = false; this.failure = null; this.tight = false; this.box = null; });
+        client.on('ready', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.refused = false; this.failure = null; this.tight = false; this.box = null; this.lean = ''; this.alone = false; });
         client.on('layer', (ref, state, reason) => {
             if (ref !== this.ref) return;
             this.layerState = state; this.layerReason = reason || '';
@@ -95,8 +96,26 @@ class Controller {
         this.failure = { op: op || '', reason: reason || '', retryable: retryable,
             attempts: attempts, exhausted: retryable && attempts >= RETRY_MS.length,
             nextAt: retryable ? this.now + (attempts < RETRY_MS.length ? RETRY_MS[attempts] : AGAIN_MS) : null };
-        if (retryable && BOX.MEMORY.indexOf(reason) >= 0 && this.targetName === 'hud') this.tight = true;
+        if (retryable && BOX.MEMORY.indexOf(reason) >= 0 && this.targetName === 'hud') {
+            // (1.7.96) what is drawn with the face was refused too: the guidance alone from now on (leanFor)
+            if (this.tight && this.faced) this.lean = this.leanKey || 'any';
+            this.tight = true; this.box = null;   // small again, it grows with what is drawn: it stayed as large as it was refused
+        }
         this.hide(); this.refused = true;
+    }
+    /** (1.7.96, a cafe report: the phone's guidance came on the HUD only with the layout on No layout) whether the guidance is drawn
+     *  without the HUD face: the picture with both was refused for the renderer's memory even as small as it gets. Without a turn
+     *  the face is asked for again, as often as before; another layout is a new try. */
+    leanFor(cfg, guided) {
+        this.leanKey = [cfg.hudDesign, cfg.hudWidthScale, cfg.hudHeightScale].join('|');
+        if (this.lean && this.lean !== this.leanKey) this.lean = '';
+        if (this.lean && !this.alone && this.faced && this.ref && this.now - this.madeAt >= FACE_MS) this.lean = '';   // there is room for it again
+        const alone = !!this.lean && guided;
+        if (alone !== this.alone) {
+            this.alone = alone;
+            if (alone) { this.hide(); this.box = null; if (this.refused && this.failure && this.failure.retryable) { this.refused = false; this.failure = null; } }
+        }
+        return alone;
     }
     /** (1.7.78) another of the app's pictures was refused for the memory: the HUD's gives back what it does not draw on. True when it did. */
     shrink() {
@@ -112,6 +131,7 @@ class Controller {
             this.telemetry.clear();
         } else if (this.ref && (this.layerRate !== cfg.frameRate || this.targetName !== cfg.displayTarget || (!this.liveLayout && this.layerScale !== cfg.widgetScale))) this.hide();
         this.profile = cfg.engineProfile;
+        const alone = cfg.displayTarget === 'hud' && !!this.hudPainter && !!this.hudPainter.fullTarget && this.leanFor(cfg, this.renderRpm !== false && !this.preview && !!(this.navigation && this.navigation.visible));
         const targetBefore = this.targetStates[cfg.displayTarget] || {};
         const otherOwns = targetBefore.holder === 'stock' || targetBefore.holder === 'foreign';
         // Rebuild only our failed image, with fresh live data and a bounded
@@ -144,7 +164,7 @@ class Controller {
         const panel = cfg.displayTarget === 'panel', hud = cfg.displayTarget === 'hud';
         const painter = hud ? this.hudPainter : this.painter;
         d.navigation = hud || cfg.clusterDesign === 'rl-navfocus' ? this.navigation : null;
-        d.renderRpm=this.renderRpm!==false;d.aux=this.aux||{};d.avoid=this.avoid||null;d.alertAvoid=this.alertAvoid||null;d.overAvoid=this.overAvoid||null;d.accAvoid=this.accAvoid||null;d.only=typeof this.only==='string'?this.only:null;d.faint=this.faint||null;
+        d.renderRpm=this.renderRpm!==false&&!alone;d.faceOff=alone?'memory':this.faceOff||null;d.aux=this.aux||{};d.avoid=this.avoid||null;d.alertAvoid=this.alertAvoid||null;d.overAvoid=this.overAvoid||null;d.accAvoid=this.accAvoid||null;d.only=typeof this.only==='string'?this.only:null;d.faint=this.faint||null;
         // HUD turn signals (worker: TurnSignal.read); a turn signal part being moved shows both, lit.
         const turn=this.turn||{};d.indicator=turn.indicator||'off';d.turnLit=!!turn.lit;d.turnStep=turn.step||0;d.turnPreview=!!(this.turnPreview||this.preview&&/^(Turn|Blind)/.test(this.preview.part||''));d.turnInLayer=!!this.turnInLayer;
         d.rendering=this.renderCache?this.renderCache.stats():null;
@@ -188,6 +208,7 @@ class Controller {
         this.placementKey = placementKey;
         const tight = this.tight && hud && !!painter.fullTarget;
         const make = (at) => {
+            this.madeAt = now;
             // Preserve alpha inside the image too; shrink its footprint so the
             // frame/text do not extend into the factory dials as 0.5.0 did.
             const lifted = hud && !!this.lifted;   // (1.7.39) others-off.js
@@ -225,7 +246,7 @@ class Controller {
         if (hud && this.ref) { const ex = !!config.hudExclusive; if (this.exclusiveNow !== ex) { this.client.set(this.ref, { exclusive: ex ? 1 : 0 }); this.exclusiveNow = ex; } }
         // The Animation layout's GIF: drawn by the renderer from frames sent once (flipbook.js), so the image leaves it
         // out (a still placeholder: no repaint, nothing sent, for each new frame of it); painted as before until then.
-        this.flipbook(now, d, cfg, rect, painter, panel, hud);
+        this.faced = d.renderRpm; this.flipbook(now, d, cfg, rect, painter, panel, hud);
         // Do not repaint a whole canvas 60 times/s when no source value changed.
         // Keep freshness/mode checks above this cache so stale signals still hide.
         const paintKey = painter.key ? painter.key(d) : [d.rpm,d.ev,d.shift,d.flash,d.gear,d.torqueNm,d.powerPS,d.torquePeak,d.powerPeak,JSON.stringify([cfg,d.renderRpm,d.aux,hud?d.navigation:null])].join('|');
@@ -306,7 +327,7 @@ class Controller {
     }
     // The Animation layout's GIF on a layer of its own (picture-layer.js, 1.3.64; always, since 1.3.66), or 1.3.62's GPU flipbook (flipbook.js, off); without either, painted into the layout's image.
     flipbook(now, d, cfg, rect, painter, panel, hud) {
-        const display = hud ? 'hud' : 'cluster', car = d.aux && d.aux.car, frame = car && car[display];
+        const display = hud ? 'hud' : 'cluster', car = d.aux && d.aux.car, frame = d.renderRpm === false ? null : car && car[display];
         const kind = FB.isEnabled() ? 'gpu' : 'layer', id = kind + ':' + display;
         Object.keys(this.flips).forEach((k) => { if (k !== id) { this.flips[k].release(); delete this.flips[k]; } });
         if (!kind) return;

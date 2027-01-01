@@ -807,6 +807,8 @@ class SettingsPage{
   // (1.6.122, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
   // guidance alone over the stock display told apart from the Redline screen: it goes by the Navigation display setting
   const mode=o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
+  // (1.7.96) the guidance without the chosen layout: why
+  if(o.requested&&o.faceOff)return h+mode+tr(o.faceOff==='memory'?'only the guidance: no memory left for the layout (turn off features not used)':o.faceOff==='rpm_invalid'?'only the guidance: the engine rpm does not fit the vehicle type':'only the guidance: no engine rpm yet for the layout');
   // (1.7.13) no layout chosen: the car's own HUD with the features, in a mode set to Redline too
   if(o.reason==='stock'||o.requested&&o.renderRpm===false){const c=typeof this.config==='function'?this.config():{},none=n0(c,'hud');if(none&&D.modeEntry(c,'hud',o.mode).out==='redline')return h+mode+tr('no layout chosen, only the features');}
   if(o.requested&&o.renderRpm===false)return h+mode+tr('stock display, only the guidance is Redline (Navigation display)');

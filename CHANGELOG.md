@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.96 (the guidance shows when the HUD layout cannot; phone app and helper unchanged)
+
+- A cafe report (iPhone, Naver Map; 1.7.72 to 1.7.90 by its settings screen, the number is not readable in the photo): with a layout chosen, the map, weather, lanes and camera badge show on the HUD, but neither the layout nor the turn. With **No layout** the turn came. Which of the two causes below that car has is not known. Both were found in the code and repeated on a PC.
+- The layout and the guidance are one picture. Without a usable engine rpm (none from the car yet, the engine not started, or over the vehicle type's range) the whole picture was held back, the guidance with it. Now the guidance shows alone and the layout joins it once the rpm has been there for 2 s (`rpmWhy`, `rpmMissing`).
+- Refused for the renderer's memory even as small as 1.7.77 makes it, the picture was asked for again at that same size every 30 s, never smaller, and stayed so after a change to No layout. Now the guidance is drawn alone; without a turn the layout is asked for again, and it comes back when there is room (`leanFor`).
+- **HUD now** says when only the guidance is drawn, and why.
+- Tested on a PC, not yet in a car. Tests: `guidance-alone` (new).
+
 ## HUD Redline 1.7.94 (the turn zoom map calibrated in any mode; phone app and helper unchanged)
 
 - The user: the calibration does not work, only the size of the drive mode now shows; it is one for the car, so Small / Normal / Large, the place and the zoom have to change there. The page changed the common box size and its values, while the HUD kept the size of the favourite, the drive mode's or the BC page's own features. Now the HUD shows the size chosen on the page (`zoomMapCalSize`, `calCfg`), in a drive mode on the stock display too. The page opens at the size shown now, and choosing one there no longer changes the common size.

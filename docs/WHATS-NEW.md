@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.96: the guidance shows when the HUD layout cannot
+
+- With a HUD layout chosen the turn arrow could stay away, and came only with **No layout**. This is fixed.
+- The layout and the guidance are one picture: with no engine rpm from the car, or no picture memory left for the layout, the guidance went with it. Now the guidance shows alone, and the layout comes back when it can be drawn.
+- The **HUD now** line under HUD display settings says why only the guidance shows.
+- Tested on a PC, not yet in a car. Helper and phone app unchanged.
+
 ## 1.7.94: the turn zoom map calibrated in any mode
 
 - The Small / Normal / Large chosen on the calibration page shows on the HUD whatever the drive mode now has. Before, a size set apart for a drive mode, favourite or BC page stayed there, and the buttons could do nothing. It works in a mode on the stock display too.
