@@ -2,15 +2,47 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.81 (what the marks' colours mean; the names of screens from the phone; the 0-100 screen and ACC switched in each screen; a BC page follows the common screen; phone app and helper unchanged)
+## HUD Redline 1.7.86 (what the marks' colours mean; the names of screens from the phone; a BC page follows the common screen; QR log collection under Basic settings; phone app and helper unchanged)
 
-- The user, from a mock-up: the first screen of HUD display setting says at the top right what Common and Each its own mean (Common + own, which nothing on that screen is any more, is explained under Basic settings); the common one is filled dark green, so that it is told apart from Common + own. The cards have the marks' colours: As Comfort has Comfort's, BC mode and a favourite the orange.
+- The user, from a mock-up: the first screen of HUD display setting says at the top right what Common and Each its own mean (Common + own, the row at the bottom alone, is explained beside it); the common one is filled dark green, so that it is told apart from Common + own. The cards have the marks' colours: As Comfort has Comfort's, BC mode and a favourite the orange.
 - A drive mode, a BC page and the common screen taken over from the phone show the name the screen has there, with a phone's sign, instead of Received screen (`cardState`; the name was kept already, `from`, and `screen-undo.json` for the common one). Changed in the car since: "edited" (`mod` beside `from`; the common one is compared with what came). Moving the stock ACC area, which is the car's, does not count. A screen by QR has no name.
 - The user: a BC page of the HUD can follow the common screen, as a drive mode does (`kind: 'common'`): put again as the common screen changes; anything changed on the page makes it its own. What was made on it is kept beside (Its own screen). Take the common features is gone from the page's menu and from Features on / off. Saved and untouched pages are as they were.
 - The user: what the orange dots of a screen's menu mean is said under the buttons; the BC pages have the dots too.
-- The user: the 0-100 screen and Give way to ACC stay common + own, switched in a screen's Features on / off · place · size alone. The first screen's row and the screen `accHud` are gone; what it does and ACC now show with the part selected.
+- The user: QR log collection is the last row of Basic settings, out of Car settings → App and driver; what the marks mean stands lower, below the seven rows.
+- The user: the 0-100 screen and Give way to ACC stay where they are, at the bottom of the first screen, and common + own: the row says that it changes all modes common, and that a screen of its own is switched in its Features on / off. ACC now shows there too with the part selected. The screen `accHud` goes to Car settings for the area.
 - The user: the stock ACC area's place and size are the car's. They change in Car settings alone; from a screen's Features the part is Give way to ACC, on / off only (`accLocked`). Takes back 1.7.71's moving it from a mode or a BC page.
 - Tested on a PC, not yet in a car. Tests: `screen-names`, `acc-place` (new), `car-settings`, `acc-raw`, `launch`, `traffic-light`, `draft-settings`, `hud-arrange`, `bc-features`, `bc-follow`, `korean-ui`.
+
+## HUD Redline 1.7.85 (the cluster's Sport dial redrawn)
+
+- The user chose a mock-up of the Sport dial and had it put in: a steel bezel, the face and its rim lit as far as the revs go, the revs and the gear together in the hub, the drive mode on a plate across the bezel, larger readouts in the middle of the side panels (`sport-dial.js`).
+- Kept: the drive mode's colour (Sport red, Comfort blue, Eco sky blue), yellow from the redline, the flash at the change point, up to four readouts as text or gauges, each part moved and sized on its own.
+- The gear is no longer drawn again at every change of the revs.
+
+## HUD Redline 1.7.84 (the designs redrawn on the HUD and the cluster; phone app 1.60, helper 0.15.73)
+
+- The user asked for prettier screens, chose from the mock-ups and had them put in, first on the HUD, then on the cluster too: the two default designs (Jam top alert bar, Jam circle alert), Standard, 80s digital dash, Dial, Mode ribbon, Hexagon, Classic dial and Compass, and, HUD only, the parking radar and the door-open warning. Readouts only and AR navigation stay as they were.
+- `rl-hud-fine.js` draws the seven layouts, `fine-face.js` is the default design's look, `grad-fill.js` fills shapes with gradients, `car-view.js` is the car from above (parking radar, door-open warning and, with it, the low tyre pressure warning).
+- Meanings kept: the alert line and lamps light in S and M as the change point comes near, yellow and red as before; its first stage is blue to violet instead of green. Jam circle alert is now a ring round the gear that fills with the revs, and is red all around and flashes at the change point.
+- Hexagon, as the user asked after seeing it: the hexagon larger, no outer frames, the two gauges upright against its sides, the words outside of them. It no longer needs its own enlargement of the readouts.
+- Letters are larger than in the mock-ups, to be read on the HUD, in the app's own font. Each layout keeps the height and middle of the others.
+- On the cluster the default design has its gear's letter small beside the figure, and Jam circle alert's ring around the gear (the round lamp beside it is gone). Hexagon, Classic dial and Compass are as tall there as before.
+- `lit.js`: what is kept (gauge pixels, figures) uses its memory again, for both displays together at most about 3 MB of gauges.
+- Phone app 1.60 and helper 0.15.73 carry the same drawing code.
+- Tested on a PC, not yet in a car. Tests: `lit-layouts`, `redline-layouts`, `hud`, `hud-speed`, `pdc-radar`, `door-alert`, `render`, `edit-reuse`.
+## HUD Redline 1.7.83 (lane value check; helper 0.15.72)
+
+- The user: a version that collects a log, to find the lane CarPlay prefers (1.7.82: the index the car gives is only the rightmost one).
+- QR log collection: **Lane value check · Off / On** (`laneCheck`, off). While on, nav-capture.log has the lanes as the phone and the car's own navigation send them, at each change, with the turn and distance shown on the HUD (`lane-check.js`), and the raw bytes of every lane guidance value of the car (`nav-capture.js` `only: 'lanes'`), `de.bmw.infotainment.LaneGuiding.laneGuiding` among them, never read before. Read only; no road name, destination or place is asked for.
+- The screen shows how many lane changes were kept. Its rows are now as high as with the eDrive row.
+- Helper 0.15.72. Phone app unchanged. Nothing else on the HUD changes. Tested on a PC, not yet in a car. Test: `lane-check` (new).
+
+## HUD Redline 1.7.82 (CarPlay: no preferred lane tile on the wrong lane)
+
+- A CarPlay driver of the cafe (Naver Map): with three lanes straight on, the tile (1.7.17) was on the rightmost one, always, while the phone preferred the left one.
+- `recommendedCarPositionLaneIndex` was the rightmost highlighted lane in the photos and in every row of the CarPlay log it was built on (`redline-nav-carplay-2026-11-09.txt`; only one of its rows has more than one such lane), so it does not tell the phone's preference. An index that names the rightmost highlighted lane is no longer marked: all lanes to take are lit alike. One that names another highlighted lane still is. No other field known to carry the preference.
+- The car's own navigation (index 255, one lane highlighted) is unchanged.
+- Tested on a PC, not yet in a car. Test: `lane-guidance`. 1.7.84 is PR 544. Phone app and helper unchanged.
 
 ## HUD Redline 1.7.80 (every layout part on and off; the Calm clock without speed and rpm bar; phone app 1.59, helper 0.15.71)
 

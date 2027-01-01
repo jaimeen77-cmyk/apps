@@ -22,7 +22,7 @@ let neverFn = null; const never = [];
 const HOT = new Set(['kit/canvas.js Canvas._blit', 'kit/canvas.js Canvas._blend', 'kit/canvas.js Canvas.convex', 'fast-convex.js convex', 'kit/canvas.js Canvas.fillRect',
     'kit/canvas.js Canvas.arc', 'kit/canvas.js Canvas.fillPolys', 'kit/canvas.js Canvas.drawImage', 'kit/canvas.js Canvas.text', 'retained-scene.js RetainedScene.add',
     'retained-scene.js RetainedScene.finish', 'retained-scene.js blend', 'component-canvas.js dirtyRects', 'controller.js copyRegions']);
-const DRAWING = /^(kit\/|fast-convex|retained-scene|component-canvas|crisp-text|bold-text|band-cache|[a-z-]*draw)/;
+const DRAWING = /^(kit\/|fast-convex|retained-scene|component-canvas|crisp-text|bold-text|[a-z-]*draw)/;
 const INTERPRETED = 1 << 6;
 function natives(src, V) { V.setFlagsFromString('--allow-natives-syntax'); try { return new Function('f', src); } finally { V.setFlagsFromString('--no-allow-natives-syntax'); } }
 /** The status function, or false when this V8 does not give it without waiting. */

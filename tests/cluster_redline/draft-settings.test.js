@@ -7,13 +7,13 @@ const ui=load('settings-ui.js',{'./kit/i18n':{t:x=>x},'./kit/gauges':{},'./setti
 function canvas(){const c={labels:[],textWidth:(s,z)=>String(s).length*z/2,text(s){this.labels.push(s);}};for(const n of ['clear','line','polyline','fillRect','roundRect','gradientRect'])c[n]=()=>{};return c;}
 const saved=store({autoStart:false,appEnabled:false}),page=new ui.SettingsPage(saved,null,'draft');
 let cv=page.draw(canvas());
-assert.strictEqual(page.keys().join(','),'setupHelper,phoneApp,carAll,hudLamps,hudAlerts,hudPlace',   // (1.5.59) the cluster's row hidden (Hidden settings) in both editions
+assert.strictEqual(page.keys().join(','),'setupHelper,phoneApp,carAll,hudLamps,hudAlerts,hudPlace,qrLogs',   // (1.5.59) the cluster's row hidden (Hidden settings) in both editions
  'Basic: the first setup helper (1.6.111), the phone app (1.7.43), Car settings (1.7.74: App operation, Settings per driver, QR logs, the vehicle in it), HUD lamps, Alerts, HUD position / size');
 page.carGo('cgApp','appEnabled');cv=page.draw(canvas());
 for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);
 cv.targets.find(r=>r.id==='operation-true').act();assert.strictEqual(saved.get('appEnabled'),true);assert.strictEqual(saved.get('autoStart'),true,'Start: auto start too (1.3.48)');
 cv.targets.find(r=>r.id==='operation-false').act();assert.strictEqual(saved.get('appEnabled'),false);assert.strictEqual(saved.get('autoStart'),false,'Stop: no auto start');
-page.selectTab(0);page.carGo('cgHud','carRuns');page.activate();cv=page.draw(canvas());assert(cv.labels.includes('Done')&&!cv.labels.includes('Cancel'),'(1.6.22) Done');
+page.selectTab(1);page.activate(page.keys().indexOf('hudLaunch'));cv=page.draw(canvas());assert(cv.labels.includes('Done')&&!cv.labels.includes('Cancel'),'(1.6.22) Done');
 const back=cv.targets.find(r=>r.x===1210&&r.y===448);assert(back);back.act();assert.strictEqual(page.open,null);
 assert.strictEqual(spec.settings.find(s=>s.key==='displayMode').options.length,2);
 async function lifecycle(autoStart){

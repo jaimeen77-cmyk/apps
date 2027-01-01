@@ -1,4 +1,4 @@
-# HUD Redline 1.7.81 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.86 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -105,7 +105,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
-4. [Basic settings](#4-basic-settings): [Car settings](#4-0-car-settings-and-the-marks-1774) (app, settings per driver, vehicle type and units, alert sounds, QR log collection), HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
+4. [Basic settings](#4-basic-settings): [Car settings](#4-0-car-settings-and-the-marks-1774) (app, settings per driver, vehicle type and units, alert sounds), HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, turn zoom map, traffic light
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.71**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.81** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.73**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.86** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -194,7 +194,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Tab | What it does |
 |---|---|
 | **Basic settings** | first setup helper, Android app download, **Car settings** (all that is the same on every screen), HUD lamps (lane lines, weather, parking radar, turn signals), alerts (danger alerts, door open), HUD position and size |
-| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone; the 0-100 screen and giving way to ACC are switched there too), HUD now |
+| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone; the 0-100 screen and giving way to ACC are switched there too); at the bottom the 0-100 screen and giving way to ACC for all modes common, HUD now |
 | **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way to Map on cluster guidance, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, turn zoom map, traffic light, the vehicle alerts' check line |
 | **Favorites** | save the HUD's look and settings in 5 slots and load it |
@@ -229,7 +229,7 @@ What the car has only one of is in one place: **Basic settings → Car settings*
 | Group | What is in it |
 |---|---|
 | Car and units | vehicle type, power and torque unit, shift alert ([4-4](#4-4-vehicle-type-and-units)), lead-car distance correction and unit ([headway](#lead-car-headway)), iDrive version (the order of the BC pages), clock time |
-| App and driver | app operation, settings per driver ([4-1](#4-1-settings-per-driver-and-greetings)), evening mode ([4-7](#4-7-evening-mode)), QR log collection ([4-6](#4-6-qr-log-collection)) |
+| App and driver | app operation, settings per driver ([4-1](#4-1-settings-per-driver-and-greetings)), evening mode ([4-7](#4-7-evening-mode)) |
 | Sounds, phone, music | alert sounds ([alert sounds](#alert-sounds)), phone link on / off, QR, weather, battery ([4-7-1](#4-7-1-phone-link-android)), centre-box USB music, lyrics timing |
 | HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); side lanes and a song without lyrics on the cluster (with the cluster's menu on) |
 | Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration and movement |
@@ -245,7 +245,7 @@ The mark beside a setting's name says how far it reaches.
 | **Each its own** (orange) | Each drive mode and BC page has its own. |
 | **Common** (filled dark green) | The common screen as it is. |
 
-What the last three mean also stands at the top right of the HUD display setting's first screen (1.7.81), whose cards have the same colours.
+What the last three mean also stands at the top right of the HUD display setting's first screen (1.7.86), whose cards have the same colours.
 
 ### 4-1. Settings per driver and greetings
 
@@ -772,7 +772,7 @@ Every place and size of the HUD and the cluster is set here.
 
 ### 4-6. QR log collection
 
-In **Basic settings → Car settings → App and driver** (since 1.7.74).
+The last row of **Basic settings** (since 1.7.86; from 1.7.74 to 1.7.85 in Car settings → App and driver).
 
 ![QR log collection](../screenshots/cluster_redline/manual/t0-qrlogs-en.jpg)
 
@@ -787,6 +787,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Warning recording, Save a miss | Taken off in 1.6.104; nothing more is recorded, also where it was on. **Delete logs** deletes a road-alerts.log and message.log left over. |
 | Navigation log | Taken off in 1.7.70; nothing more is recorded, also where it was on. A nav-capture.log left over may hold the places of cameras and of the car near them: delete it with **Delete logs**. |
 | Phone message check | Taken off in 1.6.95: what it was for is known. It stops also where it was on; **Delete logs** deletes a phone-check.log left over. |
+| Lane value check | From 1.7.83 (helper 0.15.72). While it is on, the lane values the navigation and the car send go to **nav-capture.log** at each change, to find the lane a CarPlay navigation prefers. With the lane guidance on the HUD and a route guiding, the count of lane changes kept on the screen goes up. No road name, destination or place. Press **Delete logs** first to keep old records out. |
 | Delete logs | press again within 5 s to delete; the records no longer on the screen (road-alerts.log, message.log, phone-check.log, nav-capture.log, ar.log, power.log, economy.log) and the numbered parts (.1, .2 ...) go too |
 | Probe log (CPU / memory) | While it is on, **probe.txt** has the app's CPU and memory and its own log. The ACC signal check and the car's values that 1.7.62 to 1.7.69 kept with it were taken out in 1.7.70 (helper 0.15.67). |
 | Probe log (album cover check) | Since 1.6.114 (helper 0.15.23): while it is on, each song's cover file (its place, size and kind) goes into **probe.txt** under *album cover check*. A value check for CarPlay showing the note instead of the cover. The Music layout or the music line must be on; titles and artists are not kept. |
@@ -797,7 +798,7 @@ On the page:
 
 - **message.log**, **road-alerts.log**: records from before 1.6.104; downloadable while left over, deleted with **Delete logs**. When a message does not show on the HUD, turn on **문제 찾기 기록** in the phone app and look at its recent list. No names, numbers or texts.
 - **Electric power check** (1.6.93, only with the eDrive vehicle type or a car recognised as one): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. Since 1.7.18 also the values around the moment the power was none, with the speed (**Value gone**), and the last values (power/charging). Since 1.7.45 also the battery's kW, V and A and the motor's part of it. They are gone when the car is switched off, so take a photo before.
-- **nav-capture.log**: a record of the Navigation log from before 1.7.70. It may hold places; downloadable while left over, deleted with **Delete logs**.
+- **nav-capture.log**: the Lane value check's record (1.7.83). One of the Navigation log from before 1.7.70, if left over, may hold places; downloadable while left over, deleted with **Delete logs**.
 - **phone-check.log**: a record from before 1.6.95; downloadable while left over, deleted with **Delete logs**.
 - **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.
 - **power.log**, **ar.log**: 1.5.110's power-off log and the AR navigation log; downloadable while left over, deleted with **Delete logs**.
@@ -941,8 +942,8 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 | Suggested arrangement (All modes common) | places the features in use apart from each other; pressed again, as before |
 | Follow the common screen (drive modes) | deletes this mode's own screen; it then follows the common screen again. Pressed twice. With nothing set apart it is dim and reads **Following the common screen** |
 
-- **A mode set up by itself is wholly apart** (1.7.26). Change anything in Sport and its design, extra values, features, places and sizes are all kept for Sport. Changing the common screen or another mode leaves it as it is from then on. The first screen says **Own screen**, or for one taken from the phone the name it has there (1.7.81), with **edited** once it is changed in the car; one that came by QR has no name and says **Received screen**; what differs from the common screen has an orange dot on its button.
-- The **orange dot** on a button: it differs from all modes common now. Since 1.7.81 this is said under the buttons, and the BC pages have the dots too. What has no dot is kept apart as well and does not follow the common screen.
+- **A mode set up by itself is wholly apart** (1.7.26). Change anything in Sport and its design, extra values, features, places and sizes are all kept for Sport. Changing the common screen or another mode leaves it as it is from then on. The first screen says **Own screen**, or for one taken from the phone the name it has there (1.7.86), with **edited** once it is changed in the car; one that came by QR has no name and says **Received screen**; what differs from the common screen has an orange dot on its button.
+- The **orange dot** on a button: it differs from all modes common now. Since 1.7.86 this is said under the buttons, and the BC pages have the dots too. What has no dot is kept apart as well and does not follow the common screen.
 - **A mode never set up by itself** follows the common screen. **Follow the common screen**, pressed twice, takes a mode back to that.
 - **Modes set up before**: up to 1.7.25 only what was changed in a mode was its own and the rest followed the common screen. The first time the app is opened in 1.7.26, such a mode is kept **just as it shows then**, and follows the common screen no more.
 - **Done / Back**: changes are kept at once and **Done** goes back to the first screen. **Back** takes back what was changed since this menu opened (pressed twice); with nothing changed it just leaves.
@@ -991,10 +992,10 @@ A value not received yet, or too old, shows as `--`. Missing values are never es
 With **BC mode** chosen for a drive mode, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
 
 - Choose **iDrive 7 / iDrive 8** in **Basic settings → Car settings → Car and units → iDrive version**, then press the page to decorate under **BC pages** on the first screen of HUD display setting.
-- **On the HUD**: **Follow the common screen** (1.7.81: the common screen shows, also as it changes later) / **Its own screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
+- **On the HUD**: **Follow the common screen** (1.7.86: the common screen shows, also as it changes later) / **Its own screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
 - **Feature settings** (1.7.72, on a drive mode's screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car; the turn zoom map and On the hour are set in their own menus.
-- A BC page that follows the common screen says **Same as common** in green on the first screen. Change anything on it and that page alone is its own: it follows the common screen no more. **Follow the common screen** takes it back, and what was made stays under **Its own screen**. **Take the common features**, which copied them once until 1.7.80, is gone. The stock ACC area is always common; since 1.7.81 it is moved in Car settings only.
+- A BC page that follows the common screen says **Same as common** in green on the first screen. Change anything on it and that page alone is its own: it follows the common screen no more. **Follow the common screen** takes it back, and what was made stays under **Its own screen**. **Take the common features**, which copied them once until 1.7.80, is gone. The stock ACC area is always common; since 1.7.86 it is moved in Car settings only.
 - A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
@@ -1075,7 +1076,7 @@ A screen taken over holds its design, extra values, places and sizes and also it
 
 In this example the phone's screen has the traffic light and the weather off, the turn signals on, and the headway moved to the left.
 
-**To have a page just like the common screen**, press **Follow the common screen** on it (1.7.81). Its design, extra values and features are the common ones, also as they change later. Change anything there and it is kept for that page from then on. A screen made before is not deleted: **Its own screen** brings it back.
+**To have a page just like the common screen**, press **Follow the common screen** on it (1.7.86). Its design, extra values and features are the common ones, also as they change later. Change anything there and it is kept for that page from then on. A screen made before is not deleted: **Its own screen** brings it back.
 
 ![Follow the common screen](../screenshots/guide/phone-bc/8-car-common-en.jpg)
 
@@ -1122,7 +1123,7 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 
 ![0-100 screen](../screenshots/cluster_redline/manual/t1-launch-en.jpg)
 
-**HUD display setting → the screen to change → Features on / off · place · size → 0-100 screen**, then **Turn feature on / off** (off by default; since 1.7.81 no longer a row of the first screen). For all modes common, a drive mode or a BC page by itself: the speed (large), the acceleration in g with its bar, and the 0-100 km/h time.
+**0-100 screen** at the bottom of **HUD display setting**'s first screen (off by default) sets all modes common. A drive mode or BC page of its own is set in its **Features on / off · place · size**, with the part selected and **Turn feature on / off**. It shows the speed (large), the acceleration in g with its bar, and the 0-100 km/h time.
 
 ![0-100](../screenshots/cluster_redline/manual/hud-launch-en.jpg)
 
@@ -1151,11 +1152,11 @@ Since 1.7.39, while a danger alert, a vehicle alert, an open door, the parking r
 
 | Row | Choices | What it does |
 |---|---|---|
-| Give way to ACC | Off / On (default) | **HUD display setting → the screen to change → Features on / off · place · size → Give way to ACC**, then **Turn feature on / off** (1.7.81); for all modes common, a drive mode or a BC page by itself. While the car's cruise control (ACC) shows, every Redline HUD picture that touches the **stock ACC area** is hidden (since 1.7.71 the HUD layouts, the rev display, the guidance, the turn map and the turn signals too). Parts beside the area keep showing. **Alerts stay**: the speed / camera alert, danger alerts, parking radar, door-open warning and blind spot signs. Messages and calls whose place touches it come after the ACC has gone. |
-| Stock ACC area | place / size | **Basic settings → Car settings → HUD and cluster → Stock ACC area**. Move and size that box to where your car draws its ACC; 228, 198 · 112 × 130 by default (since 1.7.79, less at the top; the bottom of an area placed by hand stays). A dashed box (ACC) shows on the HUD while placing it. All screens share one place; since 1.7.81 it is changed here only. |
+| Give way to ACC | Off / On (default) | **Give way to ACC** at the bottom of **HUD display setting**'s first screen sets all modes common. A drive mode or BC page of its own is set in its **Features on / off · place · size**, with the part selected and **Turn feature on / off**. While the car's cruise control (ACC) shows, every Redline HUD picture that touches the **stock ACC area** is hidden (since 1.7.71 the HUD layouts, the rev display, the guidance, the turn map and the turn signals too). Parts beside the area keep showing. **Alerts stay**: the speed / camera alert, danger alerts, parking radar, door-open warning and blind spot signs. Messages and calls whose place touches it come after the ACC has gone. |
+| Stock ACC area | place / size | **Basic settings → Car settings → HUD and cluster → Stock ACC area**. Move and size that box to where your car draws its ACC; 228, 198 · 112 × 130 by default (since 1.7.79, less at the top; the bottom of an area placed by hand stays). A dashed box (ACC) shows on the HUD while placing it. All screens share one place; since 1.7.86 it is changed here only. |
 
 - They come back 2 s after the ACC goes.
-- The lead-car helper reads the ACC from the car's FASuS signal. Cars send different bytes, so **ACC now**, under the size when Give way to ACC is selected, shows them as read; it counts as on when the **first or third byte** is not 0 (e.g. off `00 40 00`, on `13 40 80`). Since 1.7.62 it says **No ACC signal** when nothing has come.
+- The lead-car helper reads the ACC from the car's FASuS signal. Cars send different bytes, so **ACC now** on the screen HUD · give way to ACC (also with the part selected in Features on / off · place · size) shows them as read; it counts as on when the **first or third byte** is not 0 (e.g. off `00 40 00`, on `13 40 80`). Since 1.7.62 it says **No ACC signal** when nothing has come.
 - If pictures disappear with the ACC off, send a photo of that line.
 
 ---
@@ -1388,7 +1389,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 - **Red near the turn** (1.6.51, the button under Arrow style, on by default): from 100 m before the turn the whole arrow goes little by little from its own colour over yellow and orange to red at 30 m. The distance steps on the left light in turn in the chosen colour, yellow, orange and red (from 600 m). On the HUD and the cluster; the colour changes each time the navigation sends a distance.
 - **Arrow colour** (turn arrows, recommended lanes) and **Text colour** (distance, road name), each from orange, green, blue, white and **Neon**; blue arrows and white text by default.
-- **Preferred lane** (1.7.17): when several lanes fit the route and the navigation names the better one, that lane has a tile in the arrow colour behind it, in every arrow style and direction. With the car's own navigation the other lanes that fit are now lit too. CarPlay and the car's own navigation only; Android Auto sends no lanes. Not tried in a car yet.
+- **Preferred lane** (1.7.17): when several lanes fit the route and the navigation names the better one, that lane has a tile in the arrow colour behind it, in every arrow style and direction. With the car's own navigation the other lanes that fit are now lit too. CarPlay and the car's own navigation only; Android Auto sends no lanes. With CarPlay the car has only ever named the rightmost lane that fits, whatever the phone prefers: then there is no tile and all lanes that fit are lit alike (1.7.82).
 - **Arrow style**: **3D** (default, a thick arrow lying on the road) / **Drawn arrows** (a bevelled arrow without the road; at a fork the road not taken is grey) / **Glow** (a glowing white arrow on the road). Every turn, fork, roundabout and motorway exit / entry is drawn in the same manner, the destination as a red pin (1.7.55). It applies to the lane guidance too. The lane guidance has the same arrow shapes in all three styles; a lane with several directions is one stem that branches, the way to take in the arrow colour and the rest grey (1.7.54).
 - **Neon** has the same shapes as the other colours, in neon lime (1.7.55), and lights the lanes to take.
 
@@ -1510,7 +1511,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
 | Blind spot | Turn signals screen | off | a mirror lamp lit (engine running; eDrive on electricity too) |
 | Door open | Alerts → Door-open warning | on | a door, the bonnet or the boot open |
-| 0-100 screen | HUD display setting → the screen to change → Features on / off · place · size | off | always while on |
+| 0-100 screen | HUD display setting, at the bottom | off | always while on |
 | Driver greeting | Settings per driver | on | 5 s at engine start and switch-off |
 
 When they overlap:
@@ -1621,8 +1622,8 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | No weather | "When it changes" (nothing on a clear day)? the Camera line on the Weather screen; with "nothing received yet" send services.txt and probe.txt (some cameras do not send the weather) |
 | No parking radar | switched on? in R? the Sensors line on its screen; helper 0.11.8 |
 | No HUD turn signals | switched on? the Turn signal input line; on another body send it with services.txt |
-| HUD pictures stay with the ACC on | ACC now, shown with Give way to ACC selected in Features on / off · place · size. "ACC not read": giving way is off in the drive mode (BC page) now; "No ACC signal": switch the Probe log on and send probe.txt |
-| HUD pictures go with the ACC off | send a photo of ACC now (the bytes read), shown with Give way to ACC selected in Features on / off · place · size |
+| HUD pictures stay with the ACC on | HUD display setting → Give way to ACC → ACC now. "ACC not read": giving way is off in the drive mode (BC page) now; "No ACC signal": switch the Probe log on and send probe.txt |
+| HUD pictures go with the ACC off | send a photo of HUD display setting → Give way to ACC → ACC now (the bytes read) |
 | No alert sound | that row On, that warning's feature on; Listen only standing still |
 | The QR page does not open | the phone on the car's hotspot, QR On, 18889 in the address |
 | Install fails | [install failure diagnosis (Korean)](REDLINE-INSTALL-FAILED.ko.md), [log collection (Korean)](COLLECT-CLUSTER-REDLINE.ko.md) |

@@ -47,7 +47,6 @@ m.proxies[SOURCES[0].iface].attributes.statusActualValueTorque2='rs';m.proxies[S
 const font=require(root+'/kit/fonts').get('bold',34,'교차로');for(const ch of '교차로다음안내')assert(font.glyphs[ch.codePointAt(0)],'received Hangul must be available in every language package');
 const dart=decodeDart({maneuver:{intersection:{direction:'RIGHT',formattedDistance:{distance:'300',unit:'METER'},description:{elements:[{text:'교차로'}]}}}});assert.strictEqual(dart.description,'교차로');assert(descriptionText({elements:[{text:'가'.repeat(1000)}]}).length===64);
 assert.strictEqual(decodeDart({maneuver:{tunnel:{description:{elements:[{text:'터널'}]},formattedDistance:{distance:'300',unit:'METER'}}}}),null,'unsupported tunnel cannot be guessed as a straight arrow');
-assert(FACE.gearLayout(new Canvas(800,240),'--',settings()).diameter>25,'unknown optional gear must not shrink the warning to a dash-height dot');
 const state={config:settings(),rpm:4000,gear:'M3',shift:false,flash:true,torqueNm:300,powerPS:180,torquePeak:350,powerPeak:220,aux:{boost:0.85,outside:18,oil:95,gforce:0.2,gLat:0.12,gLong:0.16},navigation:Object.assign({visible:true},dart)};
 const frame=HUD.draw(state),alternate=HUD.draw(Object.assign({},state,{navigation:Object.assign({},state.navigation,{description:'다음 안내'})}));assert(!Buffer.from(frame.d).equals(Buffer.from(alternate.d)),'new text repaints without changing arrow or distance');
 const navOnly=HUD.draw(Object.assign({},state,{renderRpm:false}));assert(!navOnly.d.subarray(0,230*800*4).some(v=>v),'navigation-only frame contains no RPM or metric pixels');

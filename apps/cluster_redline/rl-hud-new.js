@@ -280,4 +280,4 @@ function drawFuel(cv, f, h) {
 }
 const DRAW = { logger: drawLogger, needle: drawNeedle, rings: drawRings, sporthud: drawSportHud, tyres: drawTyres, gg: drawGg, eco: drawEco, fuel: drawFuel }, laid = {};
 Object.keys(DRAW).forEach((k) => { laid[k] = (cv, f, h) => DRAW[k](h.scaled(cv, 1, DX, DY), f, h); });
-module.exports = { DRAW: laid, tyreCol };
+module.exports = { DRAW: laid, tyreCol, words, TEMP, rpmText, revs, mode, tick };

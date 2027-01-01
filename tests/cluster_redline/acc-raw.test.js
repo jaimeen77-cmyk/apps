@@ -8,8 +8,7 @@ const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
 const texts=(live)=>{const out=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(s,...a)=>{out.push(String(s));return t(s,...a);};page.draw(cv,'',live);return out.join(' | ');};
 const live=(acc)=>({acc,outputs:{cluster:{requested:true,targetState:'shown'}}});
-page.selectTab(1);assert(!page.keys().includes('hudYieldAcc'));page.carGo('cgHud','carAcc');page.activate();assert.strictEqual(page.open,'layout');   // (1.7.81) said where the area is placed
-{const cv=new Canvas(1600,520);page.draw(cv,'',null);const c=cv.targets.find(t=>/ACC/.test(t.label));if(!page.layoutSelected.has('Acc'))(c.act||c.run)();}
+page.selectTab(1);page.activate(page.keys().indexOf('hudYieldAcc'));assert.strictEqual(page.open,'accHud');
 let t=texts(live({asked:true,helper:'connected',on:true,raw:'13 00 20'}));
 assert(/(ACC on|ACC 켜짐) \(13 00 20\)/.test(t),'HUD · give way to ACC: on, with its bytes: '+t);
 t=texts(live({asked:true,helper:'connected',on:false,raw:'00 00 00'}));assert(/(ACC off|ACC 꺼짐) \(00 00 00\)/.test(t),'off, with its bytes');

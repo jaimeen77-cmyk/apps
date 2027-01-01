@@ -25,6 +25,6 @@ const at=(cv,x,y)=>{const i=(Math.round(y*400/582*K)*cv.w+Math.round(x*400/582*K
 // let go a minute after the last picture, kept while drawn
 {assert(LIT.size()>0,'kept while it is drawn');for(let i=0;i<5;i++){pass(LIT.IDLE*0.6);draw(3000);}assert(LIT.size()>0,'not while it is still drawn');
  pass(LIT.IDLE*2);assert.strictEqual(LIT.size(),0,'nothing kept once it is not');assert.strictEqual(timers.length,0,'and no timer left');
- const o=frame(3000);o.opts.style='standard';const cv=new Canvas(800,260);DRAW.drawLayer(DRAW.scaled(cv,K,0,0),o);assert.strictEqual(LIT.size(),0,'another design makes none');assert.strictEqual(timers.length,0);
+ const o=frame(3000);o.opts.style='shift';const cv=new Canvas(800,260);DRAW.drawLayer(DRAW.scaled(cv,K,0,0),o);assert.strictEqual(LIT.size(),0,'another design makes none');assert.strictEqual(timers.length,0);
  const a=Buffer.from(draw(3000).d);pass(LIT.IDLE*2);assert(a.equals(Buffer.from(draw(3000).d)),'the same picture when it comes back');}
 global.setTimeout=st;global.clearTimeout=ct;Date.now=realNow;console.log('ramp-lit: ok');

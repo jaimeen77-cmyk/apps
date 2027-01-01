@@ -25,7 +25,7 @@ const on=k=>c=>c[k]==='on',notOff=k=>c=>!!c[k]&&c[k]!=='off',DETAILS=[
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
 const CAR=require('./settings-car');
-// (1.7.81, the user, from a mock-up) the colours of the marks (settings-car.js) for what a card says too: the common screen filled
+// (1.7.86, the user, from a mock-up) the colours of the marks (settings-car.js) for what a card says too: the common screen filled
 // dark green, a screen of its own orange. A screen from the phone by the name it has there, changed in the car since: said
 const COMMON=CAR.MARKS.common[1],OWN=CAR.MARKS.own[1],named=(from,mod,color)=>[from,color,{phone:from!==tr('Received screen'),mod:!!mod}];
 module.exports=function(o){   // o: {effective(raw), defaults, defaultOf(schema,k), designName(cfg,d), jam, options, waze, cached, vector}
@@ -76,7 +76,7 @@ const M={
  screenFrom(d,get){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=get(k);if(v!==undefined)layout[k]=v;});D.SWITCHES[d].forEach(k=>{layout[k]=get(k)!==false;});
   const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.lookKey(d,design))}));},
  // ---- the first screen: its entries, in the order the controller goes through them
- decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),BC.bcOf(k=>this.config()[k],d)?['bc-sync']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]));},
+ decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),BC.bcOf(k=>this.config()[k],d)?['bc-sync']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudYieldAcc']:[]);},
  homeAct(key){const d=this.display(),m=/^(mode|page)-(.*)$/.exec(key),cfg=this.config();
   if(m){if(this.settings.get('decoSeen')!=='on')this.settings.set('decoSeen','on');this.decoOpen(m[1]==='page'?{d,kind:'bc',hmi:hmiOf(cfg),page:m[2]}:m[2]==='common'?{d,kind:'common'}:{d,kind:'mode',group:m[2]});return;}
   // (1.7.74) iDrive 7 / 8 and the page at the app's start: Car settings
@@ -106,7 +106,7 @@ const M={
   if(!ph){this.fitText(cv,state,x+w/2,y,19,ink,w-(full?40:16),{align:'center'});return;}
   if(icon){cv.roundRect(x0,y-17,13,20,3,ink);cv.fillRect(x0+2,y-14,9,12,full?COMMON:'#11151b');}
   cv.text(s,x0+icon,y,z,ink,LIT);if(tail)cv.text(tail,x0+icon+sw,y,19,ink,LIT);},
- // (1.7.81, the user) the marks' meaning at the top right of the HUD's first screen. Returns its left edge
+ // (1.7.86, the user) the marks' meaning at the top right of the HUD's first screen. Returns its left edge
  homeLegend(cv){let r=1536;[['own','Kept for that screen'],['common','Follows the common one']].forEach(([k,s],i)=>{const w=Math.max(cv.textWidth(tr(s),17,LIT),CAR.markWidth(cv,k,18));r-=w+(i?26:0);CAR.mark(cv,k,r,121,18);cv.text(tr(s),r,154,17,SOFT,LIT);});return r;},
  drawHome(cv,cfg,targets){
   const d=this.display(),hud=d==='hud',hmi=hmiOf(cfg),bcOn=BC.bcOf(k=>cfg[k],d),now=bcOn&&this.bcFollow?this.bcFollow.current():null;
@@ -127,8 +127,10 @@ const M={
   btn('bc-check',tr('BC button check'),1260,266,276,42,false,19);
   const pages=BC.PAGES[hmi],pw=Math.floor(1460/pages.length);
   pages.forEach(([key],i)=>{const t={d,kind:'bc',hmi,page:key};card('page-'+key,84+i*pw,318,pw-10,this.pageName(t),this.pageState(t),now===key);});
-  // (1.7.81, the user) the 0-100 screen and giving way to ACC: in each screen's Features on / off, no longer here too
-  if(hud){const out=this.outsideStatus(cfg);if(out)this.fitText(cv,out,100,438,17,AMBER,1080);
+  // the 0-100 screen and giving way to ACC: the common ones here, a screen of its own in its Features on / off (1.7.86: said)
+  if(hud){CAR.mark(cv,'both',100,438,16);const x=100+CAR.markWidth(cv,'both',16)+16,out=this.outsideStatus(cfg);this.fitText(cv,tr('Here for all modes common; a screen of its own, in its Features on / off'),x,438,17,SOFT,out?520:1080-x);if(out)this.fitText(cv,out,x+540,438,17,AMBER,1180-x-540);
+   const row=(key,label,i)=>{this.button(cv,targets,label,84+i*366,448,356,64,()=>this.activate(this.keys().indexOf(key)),false,key,22);};
+   row('hudLaunch',tr('0-100 screen')+': '+tr(cfg.hudLaunch==='on'?'On':'Off'),0);row('hudYieldAcc',tr('Give way to ACC')+': '+tr(cfg.hudYieldAcc==='off'?'Off':'On'),1);
   }else{
    this.fitText(cv,tr('The cluster cannot give way to ACC: with ACC on the car shows its Assist view in the cluster\'s centre.'),100,452,19,'#ffd84a',1090);
    const y=this.yieldStatus(cfg)||this.outsideStatus(cfg);if(y)this.fitText(cv,y,100,486,18,AMBER,1090);
@@ -162,7 +164,7 @@ const M={
  modeEntrySet(d,g,f){this.modeSave(d,all=>{all[g]=f(all[g]);});},
  // a HUD mode's own things gone: the common screen again, also as it changes later
  followCommon(){const t=this.deco;if(!this.arm('follow'))return;this.modeEntrySet(t.d,t.group,e=>({out:'redline'}));this.modeNote={text:'It follows the common screen again',good:true,at:Date.now()};this.changed();},
- // (1.7.81, the user: "the BC pages take all modes common too, and one that is changed is its own") a page of the HUD follows the common
+ // (1.7.86, the user: "the BC pages take all modes common too, and one that is changed is its own") a page of the HUD follows the common
  // screen, also as it changes later. What was made on it is kept beside and is back with Its own screen; one never made starts
  // as the common screen is now
  pageKind(t,kind){this.modeNote=null;const own=()=>{const v=this.decoValues(t),get=k=>v[k];return Object.assign(this.screenFrom(t.d,get),{features:this.featPack(k=>k in v?v[k]:this.settings.get(k),true,BF.FOLLOW)});};
@@ -256,7 +258,7 @@ const M={
    if(shows)P.push(['deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',take]);else btn('deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',84,372,492,56,take,false,24);
    const w=t.kind==='common'?this.screenWas():page&&page.kind==='common'?null:(e||page).was,arm=t.kind==='common'?!!this.screenArmed&&Date.now()-this.screenArmed<ARM_MS:this.armed('taken');if(w&&shows){const b=['deco-before',tr(arm?'Press again':'Back to before'),()=>this.beforeTaken(),arm];if(P.length<6)P.push(b);else{const p=P[5];p[1]=tr('From phone');p[6]=0;b[6]=1;P.push(b);}}}   // (1.7.72) six already: the last place shared by two
   P.forEach((b,k)=>{if(!b)return;const half=b[6]!==undefined,i=half?5:k,x=544+(i%2)*500+(b[6]===1?250:0),y=218+(i>>1)*70;btn(b[0],b[1],x,y,half?242:492,62,b[2],!!b[3],25);if(b[4])cv.roundRect(x+477,y+1,14,14,7,AMBER);if(b[5])cv.roundRect(x,y,492,62,8,[0,0,0,140]);});
-  // (1.7.81, the user) what the dots say
+  // (1.7.86, the user) what the dots say
   if(P.some(b=>b&&b[4])){cv.roundRect(1046,427,12,12,6,AMBER);cv.text(tr('Different from all modes common'),1066,439,17,SOFT,LIT);}
   // two lines at the bottom: what was just done, else how this screen is kept
   const said=this.modeNote&&Date.now()-this.modeNote.at<5000?this.modeNote:null;

@@ -42,27 +42,6 @@ function look(state,id,gauge){
 function valueY(h,cfg,s,shift){return (s.rows===2?(h?(cfg.hudAlertStyle==='circle'?(s.row?184:126):(s.row?204:159)):(s.row?385:315)):h?(cfg.hudAlertStyle==='circle'?146:180):370)+shift;}
 // Largest size up to `size` (not below `min`) whose text fits `width`.
 function fit(c,text,size,min,width,opts){while(size>min&&c.textWidth(text,size,opts)>width)size-=0.5;return size;}
-// Slanted band. With [top, mid, bottom] it is drawn as a solid mid-tone band with a
-// lighter upper and darker lower band on top (no seams between slices).
-function band(c,gx,y,length,bh,slant,stops){
- if(length<=0)return;
- const strip=(t0,t1,color)=>{const l0=slant*(1-t0),l1=slant*(1-t1);c.quad([[gx+l0,y+bh*t0],[gx+l0+length,y+bh*t0],[gx+l1+length,y+bh*t1],[gx+l1,y+bh*t1]],color);};
- if(stops.length===1){strip(0,1,stops[0]);return;}
- strip(0,1,stops[1]);strip(0,0.38,stops[0]);strip(0.68,1,stops[2]);
-}
-function barGauge(c,item,gx,y,gw,bh,fraction){
- const slant=7,span=gw-slant;
- band(c,gx+2,y+2,span,bh,slant,['#00000088']);                                  // drop shadow (cluster)
- band(c,gx,y,span,bh,slant,['#2c3543','#181e27','#0d1117']);                   // recessed track
- c.line(gx+slant,y+0.5,gx+slant+span,y+0.5,1,'#3c4858');
- if(fraction>0){
-  band(c,gx,y,span*fraction,bh,slant,[tone(BLUE,0.5),BLUE,tone(BLUE,-0.4)]);
-  band(c,gx+slant*0.1,y+1.5,span*fraction-1.5,bh*0.2,slant*0.2,['#ffffff50']);   // gloss
- }
- if(valid(item.value))c.line(gx+slant+span*fraction,y-1,gx+span*fraction,y+bh+1,1.5,WHITE);
- if(valid(item.peak))c.line(gx+slant,y-2,gx+slant+span*peakOf(item),y-2,2,'#ff2a2a');
- return {from:gx,span:gw-7};
-}
 // A real thermometer lying on its side: glass bulb and tube, red liquid, scale marks.
 function thermometer(c,item,gx,y,gw,bh,fraction){
  const cy=y+bh/2,r=bh*0.44,th=bh*0.4,tx=gx+r*1.55,tw=gw-r*1.55-2,glass='#9aabbe',inner='#0e1319';
@@ -126,37 +105,40 @@ function drawAux(cv,state,display,geometry){
   // (1.6.84, the user) three or four text readouts: each a part of its own, placed on its side's place
   const B={x:x-10,y:top,w:w+20,h:bottom-top};
   const parts=reads.length?group.map(s=>{const y=valueY(h,cfg,s,shift),up=s.rows===2?25:h?46:55,key=reads[s.index-1],b={x:B.x,y:y-up-labelSize-20,w:B.w,h:up+labelSize+32};return {key,b,list:[s],at:readPlace(cfg,display,key,b,B)};}):[{key:side?'AuxRight':'AuxLeft',b:B,list:group,at:cfg}];
-  // (1.4.14) on the HUD: the letters bolder and 5 % larger
-  parts.forEach(({key,b,list,at})=>part(cv,at,display,key,b,c0=>{const c=h?require('./bold-text').look(c0,{grow:require('./bold-text').HUD_GROW}):c0;
+  // (1.4.14) on the HUD: the letters bolder and 5 % larger; (1.7.84) bolder on the cluster too
+  parts.forEach(({key,b,list,at})=>part(cv,at,display,key,b,c0=>{const BT=require('./bold-text'),c=BT.look(c0,{grow:h?BT.HUD_GROW:1});
    if(selected.mode==='off')return;
    list.forEach(s=>{
     const item=metric(state,s.id),text=textOf(item);
-    const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true};
+    const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true},F=require('./fine-face'),NAME=F.LABEL,UNIT=F.UNIT,tint=side?F.RIGHT:F.LEFT;
+    // (1.7.84) the figures with a light gradient
+    const fig=(v,px,py,size,col,o)=>{if(col===WHITE)F.lit(c,v,px,py,size,'white',o);else c.text(v,px,py,size,col,o);};
     if(selected.mode==='values'){
-     const y=valueY(h,cfg,s,shift),size0=s.rows===2&&h?16.5:labelSize;c.text(item.label,x,y-(s.rows===2?25:h?46:55),fit(c,item.label,size0,12,w,bold),DIM,bold);
+     const y=valueY(h,cfg,s,shift),size0=s.rows===2&&h?16.5:labelSize;c.text(item.label,x,y-(s.rows===2?25:h?46:55),fit(c,item.label,size0,12,w,bold),NAME,bold);
      const uw=c.textWidth(item.unit,unitSize,lit);let size=h?(s.rows===2?30:59.4):(s.rows===2?40:64);
      while(size>16&&c.textWidth(text,size,num)+uw+5>w)size--;
-     c.text(text,x+w-uw-5,y,size,item.colour||WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,y,unitSize,DIM,{align:'right',literal:true});return;
+     fig(text,x+w-uw-5,y,size,item.colour||WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,y,unitSize,UNIT,{align:'right',literal:true});return;
     }
     const labelY=columns.top+15,y=columns.top+29,bh=h?28.8:26,gw=w*0.9,gx=x+(w-gw)/2;
     const uw=item.unit?c.textWidth(item.unit,unitSize,lit):0;
     if(TEXT_ONLY.includes(s.id)){
-     c.text(item.label,x,labelY,fit(c,item.label,labelSize,12,w,bold),DIM,bold);
+     c.text(item.label,x,labelY,fit(c,item.label,labelSize,12,w,bold),NAME,bold);
      let size=BIG_TEXT.includes(s.id)?(h?44:50):(h?36:42);while(size>16&&c.textWidth(text,size,num)+uw+6>w)size--;
-     c.text(text,x+w-(uw?uw+6:0),y+bh+(BIG_TEXT.includes(s.id)?6:0),size,item.colour||WHITE,{font:'num',literal:true,align:'right'});if(uw)c.text(item.unit,x+w,y+bh,unitSize,DIM,{align:'right',literal:true});return;
+     fig(text,x+w-(uw?uw+6:0),y+bh+(BIG_TEXT.includes(s.id)?6:0),size,item.colour||WHITE,{font:'num',literal:true,align:'right'});if(uw)c.text(item.unit,x+w,y+bh,unitSize,UNIT,{align:'right',literal:true});return;
     }
     if(s.id==='phoneCharge'){
      const k=Math.min((columns.bottom-columns.top)/66,w/118),tx=x+42*k,room=w-42*k,ls=Math.min(labelSize,16*k),us=Math.min(unitSize,15*k),pw=c.textWidth(item.unit,us,lit)+3*k;
-     phoneGauge(c,item,x+2*k,columns.top,k,chargingOf(state));c.text(item.label,tx,columns.top+17*k,fit(c,item.label,ls,11,room,bold),DIM,bold);
+     phoneGauge(c,item,x+2*k,columns.top,k,chargingOf(state));c.text(item.label,tx,columns.top+17*k,fit(c,item.label,ls,11,room,bold),NAME,bold);
      let size=38*k;while(size>16&&c.textWidth(text,size,num)+pw>room)size-=0.5;
-     c.text(text,tx,columns.top+53*k,size,WHITE,num);c.text(item.unit,tx+c.textWidth(text,size,num)+3*k,columns.top+53*k,us,DIM,lit);return;
+     fig(text,tx,columns.top+53*k,size,WHITE,num);c.text(item.unit,tx+c.textWidth(text,size,num)+3*k,columns.top+53*k,us,DIM,lit);return;
     }
     // Value and unit share the label's line: shrink only a label that would collide.
     const vw=c.textWidth(text,numberSize,num);
-    c.text(item.label,x,labelY,fit(c,item.label,labelSize,11,w-vw-uw-14,bold),DIM,bold);
-    c.text(text,x+w-uw-5,labelY,numberSize,WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,labelY,unitSize,DIM,{align:'right',literal:true});
+    c.text(item.label,x,labelY,fit(c,item.label,labelSize,11,w-vw-uw-14,bold),NAME,bold);
+    fig(text,x+w-uw-5,labelY,numberSize,WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,labelY,unitSize,UNIT,{align:'right',literal:true});
     const fraction=fractionOf(item);
-    const scale=s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'||s.id==='hvCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):barGauge(c,item,gx,y,gw,bh,fraction);
+    const plain=!['outside','oil','coolant','gearbox','gforce','batteryCharge','hvCharge'].includes(s.id);if(plain){F.bar(c,gx,y+12,gw,fraction,tint,valid(item.value),h?2.6:3.4);if(valid(item.peak))c.line(gx,y+5,gx+gw*peakOf(item),y+5,1.5,F.RED);}
+    const scale=plain?{from:gx,span:gw}:s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'||s.id==='hvCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):null;
     [0,0.5,1].forEach(f=>{const px=scale.from+scale.span*f;c.line(px,y+bh+3,px,y+bh+6,1,DIM);c.text((s.id==='gforce'?(f-0.5)*4:item.minimum+(item.maximum-item.minimum)*f).toFixed(s.id==='gforce'?1:item.decimals),px,columns.bottom,scaleSize,DIM,{align:'center',font:'num',literal:true});});
    });
   }));

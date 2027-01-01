@@ -39,7 +39,7 @@ const DEFAULT_PAGES={
 };
 // Waze / the stock map: the cluster only. Left out (skip, until 1.3.47) is gone: the stock cluster still shows such a
 // page, so leaving it out put the count out of step; a saved one counts as No change.
-const KINDS={cluster:['redline','yield','keep'],hud:['redline','keep','common']};   // (1.7.81, the user) common: the page follows the display's common screen; what is made on it is kept beside
+const KINDS={cluster:['redline','yield','keep'],hud:['redline','keep','common']};   // (1.7.86, the user) common: the page follows the display's common screen; what is made on it is kept beside
 const DISPLAYS=['cluster','hud'],PAGES_KEY={cluster:'bcPages',hud:'bcHudPages'},NAME={cluster:'Cluster',hud:'Hud'};
 const hmiOf=(get)=>get('bcHmi')==='ID8'?'ID8':'ID7';
 // BC mode (1.3.42 the cluster, 1.3.48 the HUD): chosen in the tab's RPM rows (Sport mode / All modes: BC mode). The

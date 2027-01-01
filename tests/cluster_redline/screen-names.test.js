@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.81) HUD display setting's first screen: what the marks mean, the name of a screen taken over from the phone, and "edited"
+// (1.7.86) HUD display setting's first screen: what the marks mean, the name of a screen taken over from the phone, and "edited"
 // once it is changed in the car.
 const assert=require('assert'),path=require('path'),root=process.argv[2],J=path.join(root,'source/javascript/'),R=(f)=>require(J+f);
 const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),P=R('policy'),D=R('display-config'),BC=R('bc-follow'),PS=R('phone-screens'),CAR=R('settings-car'),S=R('strings'),spec=R('kit/app-spec.json'),M=require('./screens-menu');
@@ -15,7 +15,7 @@ function car(name){
  c.take=(w)=>{M.open(p,'hud',w);c.tap('deco-phone');c.tap('phone-0');c.tap('back');};return c;}
 const tr=S.tr,mod=' · '+tr('edited');
 { // the legend: each mark once at the top right, right of the HUD's state
- const c=car('야간'),said=c.home();for(const s of ['Follows the common one','Kept for that screen'])assert(said.some((q)=>q.s===tr(s)&&q.y===154&&q.x>1000),s);assert(!said.some((q)=>q.s===tr('Common + own')),'no setting of that kind on this screen');
+ const c=car('야간'),said=c.home();for(const s of ['Follows the common one','Kept for that screen'])assert(said.some((q)=>q.s===tr(s)&&q.y===154&&q.x>1000),s);assert(said.some((q)=>q.s===tr('Common + own')&&q.y>400),'on the row at the bottom alone');
  const at=said.find((q)=>q.s===tr('Same as common'));assert(at);assert.notStrictEqual(CAR.MARKS.common[1],CAR.MARKS.both[1]);
  c.p.selectTab(2);c.draw();assert(!c.said.some((q)=>q.s===tr('Follows the common one')),'not on the cluster');}
 for(const w of ['mode-sport','page-efficiency','mode-common']){const c=car('야간');assert(!c.has('야간'));c.take(w);assert(c.has('야간'),w);assert(!c.has(mod),w+': as it came');

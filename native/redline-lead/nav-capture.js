@@ -21,6 +21,9 @@
 // 0.14.28 (app 1.6.61, the user: drive with the car's own navigation, then without it, and collect a log): back, for the
 // car's speed cameras: anything named for cameras or the map's ADAS data first, the phone's last; the app's own lines too.
 // 0.14.29 (app 1.6.62): no road names or coordinates from the raw values (PLACE, placeIn).
+// 0.15.72 (app 1.7.83, the user: which lane does CarPlay prefer?): {only: 'lanes'} takes the lane guidance members alone (LANE),
+// of the navigation, the phone projection, the cluster and the HUD (de.bmw.infotainment.LaneGuiding, never read before, among
+// them), each change at most every 2 s once busy (their distance counts down all the time).
 // At most 10 MB (0.14.29; 4 MB before, a long drive lost its start): nav-capture.log up to 2 MB, then it becomes
 // nav-capture.log.1, the one before .2 ... up to .4.
 const fs = require('fs'), path = require('path'), P = require('./probe'), X = require('./explore');
@@ -52,6 +55,7 @@ function placeIn(h) {
 }
 const hex4 = (n) => '0x' + n.toString(16).padStart(4, '0');
 
+const LANE = /lane/i, LANE_FROM = /\.navigation\.|laneguid|carplay|androidauto|projected|kombi|headup|\.hud\b/i, LANE_BUSY_MS = 2000;
 function groupOf(name) { for (const [g, re] of GROUPS) if (re.test(name)) return g; return null; }
 /** Every interface description of the car's catalog and the apps' into all; true when the catalog is there. */
 function interfaces(catalog, root, all) {
@@ -67,10 +71,14 @@ function interfaces(catalog, root, all) {
 /** The first instance a description names (1 without any). */
 function instanceOf(j) { const i = j.instances && typeof j.instances === 'object' ? Object.keys(j.instances).map(Number).filter((n) => n > 0 && n < 0xffff) : []; return i.length ? i[0] : 1; }
 /** The interfaces to capture: [{name, sid, major, inst, group, members}] in GROUPS' order, and those left out. */
-function pick(catalog, root) {
+function pick(catalog, root, only) {
     const all = [], seen = {}, out = [], cat = interfaces(catalog, root, all);
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId); if (sid === null || seen[sid]) return;
+        if (only === 'lanes') {
+            const mem = LANE_FROM.test(name) ? X.members(j).filter((m) => LANE.test(m.name)) : []; if (!mem.length) return;
+            seen[sid] = true; out.push({ name, sid, major: P.major(j.version), inst: instanceOf(j), group: 'guidance', members: mem }); return;
+        }
         const g = groupOf(name); if (!g || NOT_NAME.test(name.replace(/projectedmode/i, ''))) return;
         seen[sid] = true;
         out.push({ name, sid, major: P.major(j.version), inst: instanceOf(j), group: g, members: X.members(j) });
@@ -83,10 +91,10 @@ function pick(catalog, root) {
 
 class NavCapture {
     constructor(catalog, root) { this.catalog = catalog || process.env.REDLINE_CATALOG || '/etc/oap/someip/someip-interfaces.json'; this.root = root; this.reset(); }
-    reset() { this.picked = []; this.offers = {}; this.moved = 0; this.moves = 0; this.on = false; this.dir = null; this.askedAt = 0; this.list = []; this.missing = []; this.values = {}; this.busy = {}; this.queue = []; this.lines = 0; this.error = null; this.child = 'off'; this.ifaces = []; this.mark = null; this.ver = null; this.src = undefined; }
+    reset() { this.picked = []; this.offers = {}; this.moved = 0; this.moves = 0; this.on = false; this.dir = null; this.askedAt = 0; this.list = []; this.missing = []; this.values = {}; this.busy = {}; this.queue = []; this.lines = 0; this.error = null; this.child = 'off'; this.ifaces = []; this.mark = null; this.only = null; this.ver = null; this.src = undefined; }
     /** The redline-someip specs (after the app first asks). */
     start() {
-        const f = pick(this.catalog, this.root);
+        const f = pick(this.catalog, this.root, this.only);
         this.picked = f.list; this.found = { catalog: f.catalog, total: f.total };
         return this.build();
     }
@@ -147,6 +155,7 @@ class NavCapture {
             this.add({ t: typeof e.t === 'number' && Math.abs(now - e.t) < 60000 ? e.t : now, src: 'app', k: e.k.slice(0, 60), v }); });
         if (o.src !== undefined && o.src !== this.src) { this.src = o.src; this.add({ t: now, src: 'app', k: 'guidance', v: typeof o.src === 'string' ? o.src.slice(0, 30) : null }); }
         if (this.on) return false;
+        this.only = o.only === 'lanes' ? 'lanes' : null;
         this.on = true; this.ver = o.ver ? String(o.ver).slice(0, 20) : null; this.add({ t: now, src: 'log', k: 'start', v: this.ver });
         return true;
     }
@@ -167,7 +176,7 @@ class NavCapture {
         if (h === v.hex) return;
         v.hex = h; v.changes.push(now); while (v.changes.length && now - v.changes[0] > 60000) v.changes.shift();
         const busy = v.changes.length > BUSY;
-        if (busy && now - v.loggedAt < BUSY_MS) { this.busy[k] = true; return; }
+        if (busy && now - v.loggedAt < (this.only === 'lanes' ? LANE_BUSY_MS : BUSY_MS)) { this.busy[k] = true; return; }
         v.logged = h; v.loggedAt = now;
         if (this.entry) { this.add(Object.assign({ t: now }, this.entry(s, k, p[3], h, busy))); return; }   // 0.15.1: phone-check.js
         const hidden = PLACE.test(s.field) || PLACE.test(s.iface.split('.').pop()) ? 'may name a place' : placeIn(h) ? 'a place in it' : null;

@@ -17,20 +17,47 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.59) on the phone. Update the lead-car helper to 0.15.71 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.60) on the phone. Update the lead-car helper to 0.15.73 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.81: what the colours mean, and the names of screens from the phone
+## 1.7.86: what the colours mean, and the names of screens from the phone
 
 - The first screen of **HUD display setting** says at its top right what **Common** and **Each its own** mean. Common is filled dark green, so it is told apart from Common + own. The drive modes' and BC pages' cards have the same colours.
 - A screen taken from the phone app shows **the name it has on the phone** instead of "Received screen", the common screen too. Changed in the car since, it says **edited** after the name (changes from this version on).
 - A screen that came by QR holds no name and stays "Received screen". Renamed on the phone, it shows the new name once it is taken again.
 - A **BC page** can **Follow the common screen** too, as a drive mode does: it changes with it, and once anything on the page is changed that page is its own. **Take the common features**, which copied them once, is gone. Pages set up before, and those never set up, are as they were.
 - What the **orange dots** on the buttons mean (different from all modes common) is said under them, and the BC pages have them too.
-- The **0-100 screen** and **Give way to ACC** are now switched after choosing a screen (all modes common, a drive mode, a BC page), in **Features on / off · place · size**. The row at the bottom of the first screen is gone; what was on stays on.
+- The **0-100 screen** and **Give way to ACC** at the bottom of the first screen now say, beside **Common + own**, that they change all modes common. A screen of its own is switched in its **Features on / off · place · size**.
+- **QR log collection** is now the last row of **Basic settings** (it was under Car settings → App and driver).
 - The **stock ACC area** is moved and sized in **Basic settings → Car settings → HUD and cluster** only: every screen shares it, so setting up one mode no longer changes it for all.
 - Tested on a PC, not yet in a car.
+
+## 1.7.85: the cluster's Sport dial redrawn
+
+- **Sport dial** (cluster only): the face and its rim light up as far as the revs go, the revs and the gear are together in the middle, the drive mode is on a plate below, and the readouts are larger. At the change point the whole rim flashes.
+- The colour follows the drive mode as before: Sport red, Comfort blue, Eco sky blue.
+- Tested on a PC, not yet in a car. The lead-car helper and the phone app are those of 1.7.84.
+
+## 1.7.84: the designs redrawn on the HUD and the cluster
+
+- **A new look** on the HUD and the cluster for Jam top alert bar, Jam circle alert, Standard, 80s digital dash, Dial, Mode ribbon, Hexagon, Classic dial and Compass, and on the HUD for the parking radar and the door-open warning. Readouts only and AR navigation stay as they were.
+- **Jam circle alert**: a ring round the gear fills with the revs; at the change point all of it is red and flashes.
+- **Hexagon**: the hexagon is larger, the gauges stand upright against its sides, and the outer frames are gone.
+- The low tyre pressure warning shows the same new car.
+- Update the lead-car helper to 0.15.73 and the phone app to 1.60 as well. Tested on a PC, not yet in a car.
+
+## 1.7.83: lane value check (to collect a log)
+
+- A record to find out whether the lane a CarPlay navigation prefers can be shown on the HUD. Off by default; the HUD does not change.
+- Switch on **Lane value check** in QR log collection, drive with a CarPlay navigation guiding, then switch the QR on there and download **nav-capture.log**.
+- No road name, destination or place is recorded. Needs the lead-car helper 0.15.72. Tested on a PC, not yet in a car.
+
+## 1.7.82: CarPlay's preferred lane tile was on the wrong lane
+
+- With CarPlay (reported with Naver Map) and several lanes to take, the tile was always on the rightmost one, not on the one the navigation prefers.
+- The number the car gives the app was that of the rightmost lane, not the phone's preferred one. There is no tile then: every lane to take is lit alike.
+- The tile with the car's own navigation is unchanged. Tested on a PC, not yet in a car.
 
 ## 1.7.80: every part of a layout on and off, the Calm clock without speed and rpm
 

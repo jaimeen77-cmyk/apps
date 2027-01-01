@@ -22,8 +22,13 @@ function decode(value){
  // when more than one is highlighted and the index names one of those (255 or none: not known). The car's own navigation
  // (nav-capture.log, 2026-12-24 and 26) leaves the index at 255 and highlights that one alone; the others that fit have
  // their directions to follow too: they are lit as CarPlay's are.
+ // (1.7.82, a CarPlay driver with Naver Map) the car's index for the phone is not the lane the phone prefers: it was the
+ // rightmost highlighted lane each time (the cafe's photos: three to take, the phone prefers the left one, the index said the
+ // right one; redline-nav-carplay-2026-11-09.txt: the right one of two too). That one is therefore not marked; an index that
+ // names another highlighted lane is no such default and still is.
  let best=row.recommendedCarPositionLaneIndex;
- if(lanes.every(Boolean)&&!(Number.isInteger(best)&&lanes[best])&&lanes.filter(l=>l.highlighted).length===1){
+ if(Number.isInteger(best)&&row.lanes[best]&&!row.lanes.some((l,i)=>i>best&&l&&l.isHighlighted===true))best=null;
+ else if(lanes.every(Boolean)&&!(Number.isInteger(best)&&lanes[best])&&lanes.filter(l=>l.highlighted).length===1){
   best=lanes.findIndex(l=>l.highlighted);
   if(list(row.lanes[best].directionsToFollow).length)lanes.forEach((l,i)=>{if(!l.blocked&&list(row.lanes[i].directionsToFollow).length)l.highlighted=true;});
  }
@@ -31,7 +36,7 @@ function decode(value){
  return lanes.every(Boolean)?(toGo===null?{lanes}:{lanes,toGo}):null;
 }
 class LaneGuidance{
- constructor(clock){this.clock=clock;this.sub=null;this.key=null;this.epoch=0;this.revision=0;this.pending=false;this.lastPoll=-Infinity;this.value=null;this.at=null;this.closed=false;this.confirmed=false;this.state='not_connected';this.available=false;}
+ constructor(clock,seen){this.clock=clock;this.seen=seen||null;this.sub=null;this.key=null;this.epoch=0;this.revision=0;this.pending=false;this.lastPoll=-Infinity;this.value=null;this.at=null;this.closed=false;this.confirmed=false;this.state='not_connected';this.available=false;}
  attach(sub){if(!this.closed){this.sub=sub;this.context(null);}}
  context(key){
   const available=!!(this.sub&&this.sub.available===true&&!this.sub.error&&this.sub.proxy);
@@ -48,7 +53,7 @@ class LaneGuidance{
   this.pending=true;this.lastPoll=now;const epoch=this.epoch,revision=this.revision;
   const current=()=>!this.closed&&epoch===this.epoch&&key===this.key&&s===this.sub&&s.available===true&&!s.error;
   Promise.resolve().then(()=>s.proxy.getValue(FIELD,1000)).then(v=>{
-   if(!current())return;this.confirmed=true;if(revision===this.revision)this.accept(v);
+   if(!current())return;if(this.seen)this.seen(v);this.confirmed=true;if(revision===this.revision)this.accept(v);
   },()=>{if(current()){this.value=null;this.at=null;this.confirmed=false;this.state='read_failed';}}).then(()=>{this.pending=false;});
  }
  read(now,key){return !this.closed&&key!==null&&key===this.key&&this.sub&&this.sub.available===true&&!this.sub.error&&this.value&&this.at!==null&&now>=this.at&&now-this.at<=5000?Object.assign({visible:true},this.value):null;}
