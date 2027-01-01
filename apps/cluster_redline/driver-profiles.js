@@ -34,7 +34,7 @@ function fuller(name,first){
  return hangul(name)&&hangul(first)?name+first:first+' '+name;
 }
 // bcIndex / bcCluster: the BC page in step now and what it asks of the cluster (the car's state, not a driver's)
-const SAVE_MS=1000,CAR_KEYS=['engineProfile','autoStart','driverProfiles','bcIndex','bcCluster','bcCommon'];
+const SAVE_MS=1000,CAR_KEYS=['engineProfile','autoStart','driverProfiles','bcIndex','bcCluster','bcClusterMap','bcCommon'];
 const BC=require('./bc-follow');
 function idOf(v){
  if(typeof v==='string'||typeof v==='number')return String(v)||null;

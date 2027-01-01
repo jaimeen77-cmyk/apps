@@ -122,7 +122,7 @@ class BcFollow {
  sync(first){
   // the presses are counted whenever the app runs (1.3.45), BC mode or not: a page changed while no row was in BC
   // mode would otherwise put the count out of step once BC mode is chosen; only the screens wait for BC mode
-  if(!this.bcOn('cluster')&&this.get('bcCluster'))this.settings.set('bcCluster','');
+  if(!this.bcOn('cluster'))['bcCluster','bcClusterMap'].forEach(k=>{if(this.get(k))this.settings.set(k,'');});
   if(!this.on())this.changed();
   else if(first)this.show();
   if(this.sub||this.state==='subscribing'||this.state==='not_installed')return;
@@ -157,6 +157,7 @@ class BcFollow {
  show(only){
   const hmi=hmiOf(k=>this.get(k)),page=this.current();
   const cs=page&&this.bcOn('cluster')?pagesOf(this.get('bcPages'),hmi,'cluster')[page]:S.keep,cluster=!this.bcOn('cluster')?'':cs.kind==='yield'?'yield':cs.kind==='redline'?'redline':'';
+  const map=this.bcOn('cluster')&&(cs.map==='on'||cs.map==='off')?cs.map:'';if((this.get('bcClusterMap')||'')!==map)this.settings.set('bcClusterMap',map);   // (1.7.89)
   if((this.get('bcCluster')||'')!==cluster)this.settings.set('bcCluster',cluster);
   if(!page)return;
   DISPLAYS.forEach(d=>{
@@ -199,7 +200,7 @@ class BcFollow {
   if(!setup||setup.kind!=='redline')return;
   const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if((/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)||require('./display-config').AR_KEY.test(k))&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
   const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').lookKey(d,next.design))}));
-  if(setup.features)next.features=setup.features;   // (1.6.99) its own features stay (bc-features.js)
+  if(setup.map)next.map=setup.map;if(setup.features)next.features=setup.features;   // (1.6.99) its own features stay (bc-features.js)
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;
   all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}

@@ -4,6 +4,7 @@
 // waze-on-cluster 0.21.0+), which this app does not change:
 //  - hosted: cluster-render's `host` draws a part of its map under this app's layer on the HUD (no picture passes through
 //    here); the map is then not on the cluster;
+//  - hidden (1.7.89): the stock cluster alone is set to show: hosted and shown nowhere, as long as this app draws something on the HUD;
 //  - copied: while the map is to stay on the cluster too, its pictures (cluster_map_pictures.js) are cut out here, a few a second.
 // Every navigation app draws its map its own way, so where the car stands in it is set by the user for each (calibration): the
 // car goes to the mark, in the middle of the box at first (the user), higher or lower for an app that needs it, and the zoom keeps it there.
@@ -129,19 +130,19 @@ class ZoomMap {
         this.client = o.client; this.layers = o.layers || o.client; this.open = o.pictures || (() => require('./cluster_map_pictures').open()); this.note = o.note || null;
         this.turn = new Turn(); this.box = null; this.copy = null; this.feed = null; this.sent = ''; this.live = false; this.why = ''; this.exclusive = false; this.lifted = 0; this.said = ''; this.way = 'off'; this.reason = 'off'; this.known = null; this.pic = null; this.openedAt = 0; this.checkAt = 0; this.near = false; this.calm = null;
         if (typeof this.client.on === 'function') {
-            this.client.on('hosting', (target, into, state, reason) => { if (target !== 'map') return; this.live = state === 'live'; this.why = state === 'live' ? '' : String(reason || state).slice(0, 160); if (state === 'refused') { this.sent = ''; this.refusedAt = this.at; } });
+            this.client.on('hosting', (target, into, state, reason) => { if (target !== 'map') return; this.live = state === 'live' && !this.hiding; this.why = state === 'live' ? '' : String(reason || state).slice(0, 160); if (state === 'refused') { this.sent = ''; this.refusedAt = this.at; } });
             this.client.on('disconnected', () => { this.live = false; });
         }
     }
     /** (others-off.js) above the layer that hides the other apps', under the HUD's face. */
     lift(z) { this.lifted = z || 0; const at = (l, up) => { if (l) this.layers.set(l.ref, z ? { klass: 'overlay', z } : { klass: 'content', z: 98 + up }); }; at(this.box, 0); at(this.copy, 1); }
     /** s: { cfg, on, provider, nav, blocked, preview, cal (the calibration is open), page, hud (its target is there), hideOthers,
-     *  clusterStock (the drive mode's cluster is the car's display), yielding (the cluster gives way to the map), bcYield (a BC page does) } */
+     *  clusterStock (the drive mode's cluster is the car's display), yielding (the cluster gives way to the map), bcYield (a BC page does), hideMap (none of these: the stock cluster without the map) } */
     tick(at, s) {
         this.at = at; const cfg = s.cfg, link = PROVIDERS[s.provider] || null, on = !!s.on && s.hud !== false;
         if (link) this.link = link;
         if (!on) this.turn.reset(); else this.turn.tick(at, link ? s.nav : null, cfg);
-        const cal = calOf(cfg, s.cal ? cfg.zoomMapLink : link || this.link || cfg.zoomMapLink), stay = !!(s.bcYield || s.clusterStock || s.yielding);   // (1.7.76, the user) the cluster shows the map as it is set, a drive mode or a BC page: never hidden there by this
+        const cal = calOf(cfg, s.cal ? cfg.zoomMapLink : link || this.link || cfg.zoomMapLink), stay = !s.hideMap && !!(s.bcYield || s.clusterStock || s.yielding);   // (1.7.76, the user) the cluster shows the map as it is set, a drive mode or a BC page: never hidden there by this
         const want = on && !s.blocked && !s.preview && (s.cal || !!link && this.turn.on && !cfg.hudZoomMapHidden), factor = s.cal ? cfg.zoomMapTestNear === 'on' ? 1 + NEAR_MORE : 1 : this.turn.factor;
         this.sense(at, s.hud !== false && (s.page || on && (!!link || s.cal)), want, want && stay || s.page && !s.cal);
         const map = this.known === true;
@@ -161,7 +162,8 @@ class ZoomMap {
         }
         if (!s.cal || !want) this.calm = null;
         if (this.way !== 'copy') this.dropCopy();
-        if (this.way !== 'host') this.unhost();
+        // (1.7.89) no map on the cluster: hosted, shown nowhere (the place only has to be a valid one)
+        if (this.way !== 'host') { if (s.hideMap && this.client.hostHide) { const c = crop(cfg, cal, 1, !!this.client.smallHud); this.host(Object.assign({ target: 'map', src_x: c.src.x, src_y: c.src.y, src_w: c.src.w, src_h: c.src.h, shown: false, hide: true }, c.dst)); } else this.unhost(); }
         this.say(cal);
         return showing;
     }
@@ -169,9 +171,9 @@ class ZoomMap {
         const key = JSON.stringify(o); if (key === this.sent) return;
         if (this.refusedAt !== undefined && this.refusedAt !== null && this.at - this.refusedAt < 10000) return;
         this.refusedAt = null; if (typeof this.client.host !== 'function') return;
-        this.sent = key; this.client.host('hud', o); if (!o.shown) this.live = false;
+        this.sent = key; this.hiding = !o.shown; this.client.host('hud', o); if (!o.shown) this.live = false;
     }
-    unhost() { if (!this.sent) return; this.sent = ''; this.live = false; this.client.unhost('hud', 'map'); }
+    unhost() { if (!this.sent) return; this.sent = ''; this.hiding = false; this.live = false; this.client.unhost('hud', 'map'); }
     /** (1.7.49, the user: the music cut out) whether there is a map to show. Maps on cluster copies every picture (up to 30 a second)
      *  for whoever is connected to its pictures, and here they are needed only to draw a copy (full): else it is asked once in a
      *  while, and let go once it says there is a map. While there is none, no picture is made: the connection stays. */

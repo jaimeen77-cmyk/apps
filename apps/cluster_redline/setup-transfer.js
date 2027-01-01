@@ -8,7 +8,7 @@
 // the phone's weather (it sends the car's rounded place out: chosen in each car).
 const fs=require('fs'),path=require('path');
 const OUT='setup-out.json',IN='setup-in.json',UNDO='setup-undo.json',KIND='hud-redline-setup',MAX=512*1024,MAX_TEXT=200000;   // (1.6.99) was 20000: the setups of five BC pages were longer, and left out without a word
-const SKIP=/^_|(At|Until|Share|Check|Log)$|^(appEnabled|autoStart|layoutPreview|displaySettingsRevision|renderer|frameRate|shiftRpm|shiftCap|gongTestId|launchBest|launchRuns|bcIndex|bcCluster|bcCommon|myPicIds|navProbeReset95|linkWeather)$/;
+const SKIP=/^_|(At|Until|Share|Check|Log)$|^(appEnabled|autoStart|layoutPreview|displaySettingsRevision|renderer|frameRate|shiftRpm|shiftCap|gongTestId|launchBest|launchRuns|bcIndex|bcCluster|bcClusterMap|bcCommon|myPicIds|navProbeReset95|linkWeather)$/;
 // what was set for the car the app is in (kept on an import unless asked)
 const CAR=['engineProfile','hudHeadwayCorrection','hudHeadwayGapUnit'];
 const OWN=/^favorite\d$|LayoutSlot\d$/;

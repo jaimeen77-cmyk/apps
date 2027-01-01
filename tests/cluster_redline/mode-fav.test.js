@@ -58,8 +58,8 @@ assert(demand(mf.use(R,B,'COMFORT'),'COMFORT').fields.has('de.bmw.infotainment.d
 // loading one keeps which mode uses which; registering leaves that out (and never refers to itself)
 page.loadFavorite(1);assert.strictEqual(vals.hudDesign,'rl-standard');assert.strictEqual(out('hud','sport'),'fav1');assert.strictEqual(out('hud','comfort'),'fav2');assert.strictEqual(out('hud','eco'),'redline','(1.6.122) the drive modes stay');assert.strictEqual(out('cluster','comfort'),'fav4');
 page.favArmed={n:1,at:Date.now()};assert(page.registerFavorite(1));const again=JSON.parse(vals.favorite1).values;assert(!/fav\d/.test(again.hudModeSetup+again.clusterModeSetup));assert.strictEqual(JSON.parse(again.hudModeSetup).comfort.out,'redline','(1.6.122) it always shows its look');assert.strictEqual(JSON.parse(again.hudModeSetup).sport.out,'redline');
-// the cluster's screen has the button too; the tab's line says a favourite is in use
-vals.clusterMenu='on';favOf('cluster','eco');assert.strictEqual(out('cluster','eco'),'fav1');
+// (1.7.89) the cluster's screen has the button no more; the tab's line says a favourite is in use
+vals.clusterMenu='on';M.open(page,'cluster','mode-eco');assert(!scr().some(t=>t.id==='out-fav'));
 page.liveState={modeFav:{hud:1,cluster:0},outputs:{hud:{requested:true,targetState:'shown'}}};const l1=page.hudStatus();page.liveState.modeFav.hud=0;assert.notStrictEqual(l1,page.hudStatus());assert(/ 1 /.test(l1));
 // the background app itself, with a renderer that only counts: Sport, Comfort, Eco, and Sport again
 (async()=>{

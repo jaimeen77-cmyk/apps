@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.89 (the cluster: Stock and Map on cluster chosen apart; phone app and helper unchanged)
+
+- The user, from a mock-up: a drive mode of the cluster shows Redline app, Stock or BC mode. Stock · Map on cluster is now **Stock** with **Map on cluster: On / Off** beside it, and Favorite is gone from the cluster's row (one chosen before shows until another is pressed; the HUD keeps its own).
+- BC mode has **Map on cluster: On / Off** for all its pages: off, no page shows the map; on, as each page has it. Every BC page of the cluster, with a Redline screen, Stock or No change, has its own **Give way to Map on cluster: On / Off** (`map` in `bcPages` and `clusterModeSetup`; the page in step says its own in `bcClusterMap`).
+- As it was until chosen: Stock modes and pages saved before show the map; a Redline page gives way as its drive mode did. Only a drive mode newly set to Stock is without the map.
+- Without the map: it is hosted on the HUD and shown nowhere (`zoom-map.js`, cluster-render's `hide`). That holds only while this app draws something on the HUD, and needs a renderer with `host_hide`. The turn zoom map still shows it on the HUD before a turn.
+- Tested on a PC, not yet in a car. Tests: `cluster-map` (new), `mode-own`, `mode-fav`.
+
 ## HUD Redline 1.7.87 (a BC page on Stock · Map on cluster keeps the cluster's map; phone app and helper unchanged)
 
 - The user: with a BC page of the cluster on **Stock · Map on cluster** only the stock display showed, no map; the same choice for a drive mode showed it. With the turn zoom map on, such a page was not told apart from a Redline layout (its state was said as `stock`, never `bc_yield`), so before a turn and during the calibration the map was moved from the cluster to the HUD. Now it is copied to the HUD and stays on the cluster, as in a drive mode (`outputs.js`).
