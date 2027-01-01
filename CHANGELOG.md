@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.91 (Feature settings holds all a screen keeps by itself; phone app and helper unchanged)
+
+- The user, from a photo of a BC page's Feature settings: the turn zoom map was not there. Compared with every setting a screen keeps for itself, four were missing: the turn zoom map, On the hour (no place in the car to set it for one screen), Give way to ACC and the 0-100 screen. They are in the list now (`DETAILS`), eight buttons in a row.
+- The turn zoom map and On the hour still follow the common screen until changed there, each setting by itself (`BF.FOLLOW`).
+- The user: the 0-100 screen and Give way to ACC are gone from the bottom of HUD display setting's first screen; a line there says where they are. So that the common ones have a place, All modes common has Feature settings too, "Kept in the common screen" at its top right.
+- Tested on a PC, not yet in a car. Tests: `mode-details`, `acc-place`, `car-settings`, `launch`, `acc-raw`, `draft-settings`, `screen-names`, `traffic-light`.
+
 ## HUD Redline 1.7.90 (the earlier drawings of the designs to choose again; phone app 1.61, helper 0.15.74)
 
 - The user, from a mock-up: some people like the designs' earlier drawings better. The design list has an **Earlier look: Off / On** button. On, the designs drawn anew since 1.7.57 (19 on the HUD, 16 on the cluster) are as they were before, in the list as well, with their letter sizes and places of then. The others do not change with it.
