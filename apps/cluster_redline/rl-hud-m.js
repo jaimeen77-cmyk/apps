@@ -132,7 +132,7 @@ function arcBand(s, f, h, dim) {
     SHADE.dab(s, [e[0] - 12, e[1] - 12, e[0] + 12, e[1] + 12], (x, y) => { const v = SHADE.bandAt(s, x, y, A.cx, A.cy, A.b0, A.b1, R(rpm) - 0.25, R(rpm) + 0.1); return v ? [[255, 255, 255], v[0]] : null; });
 }
 function drawArc(cv, f, layer, h) {
-    const o = f.opts, d = f.d, cue = f.cue, bg = layer !== 'fg', fg = layer !== 'bg', R = (r) => aAng(r / f.max), want = wants(f), px = f.measure ? null : SHADE.surface(cv);
+    const o = f.opts, d = f.d, cue = f.cue, bg = layer !== 'fg', fg = layer !== 'bg', R = (r) => aAng(r / f.max), want = wants(f), px = f.measure || f.old ? null : SHADE.surface(cv);
     if (o.lights && want('alert')) {
         const n = 8, gap = 1.3, step = 2 * A.span / n, fl = flashing(cue);
         // "Shift light style": M is the F80's own amber and red; Race and one colour as the app's lights
@@ -172,8 +172,8 @@ function drawArc(cv, f, layer, h) {
     if (!fg) return;
     const W = '#f4f4f4', P = h.P, items = f.readouts || [];
     if (f.chip && want('gear')) ring(cv, A.cx, 102, 28, 70, f.chip, P);
-    const look = 'white';
-    if (o.gear && want('gear')) shaded(cv, 'gear', h.gearText(d), A.cx, 124, 62, cue.limiter && f.blink ? AC.red : W, W, { align: 'center', font: h.gearFont(o) });
+    const look = f.old ? null : 'white';   // (old: the drawing before 1.7.57)
+    if (o.gear && want('gear')) shaded(cv, f.old ? null : 'gear', h.gearText(d), A.cx, 124, 62, cue.limiter && f.blink ? AC.red : W, W, { align: 'center', font: h.gearFont(o) });
     if (f.mode && o.gear && want('mode')) cv.text(f.mode, A.cx + 30, 86, 16, withAlpha(W, 0.85), { font: 'bold' });
     if (want('gear')) h.drawDown(cv, A.cx - 40, 112, f.down || 0, 0.8, P.arrow);
     // left, under the band and kept high (BMW's assistance graphic sits bottom left): readout 4
@@ -274,7 +274,7 @@ function drawRamp(cv0, f, layer, h) {
     const rpm = isNum(d.rpm) ? clamp(d.rpm, 0, max) : 0, H = RP.t / 2;
     const full = cue.shift || cue.limiter;
     // (1.7.57, the user) the shaded look, sizes as they were: the flat one below still measures the parts (redline-hud.js bounds)
-    const px = f.measure ? null : LIT.surface(cv), TX = px ? '#f4efe2' : RC.text, LB = px ? '#d8d2c3' : RC.text;
+    const px = f.measure || f.old ? null : LIT.surface(cv), TX = px ? '#f4efe2' : RC.text, LB = px ? '#d8d2c3' : RC.text;
     if (want('alert')) {
         // (1.6.43, the user) the eight blocks fill from the shift alert's start to its change point, green, yellow, red; there all red, flashing
         const start = (i) => cue.from + (cue.at - cue.from) * i / 8, lit = (i) => (full ? f.blink : rpm > 50 && rpm >= start(i)), tone = (i) => (full || start(i) >= cue.red ? 'red' : start(i) >= cue.yellow ? 'yellow' : 'green');

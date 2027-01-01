@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.90 (the earlier drawings of the designs to choose again; phone app 1.61, helper 0.15.74)
+
+- The user, from a mock-up: some people like the designs' earlier drawings better. The design list has an **Earlier look: Off / On** button. On, the designs drawn anew since 1.7.57 (19 on the HUD, 16 on the cluster) are as they were before, in the list as well, with their letter sizes and places of then. The others do not change with it.
+- Off at first. The HUD and the cluster each have their own, and so has each drive mode's and BC page's own screen (`hudRlOldHidden`, `clusterRlOldHidden`, kept as the M mark's switch is); a screen saved before has it off.
+- The earlier code of nine layouts is back in `rl-hud-old.js`, that of the two default designs in `own-old.js` (with `band-cache.js`); the other nine still had theirs. These files are loaded only while the button is on. What came later stays: the clock's colour on the hour, the nixie gear and rpm. Mode ribbon's gear P is no longer cut off at its right edge.
+- The list's buttons are narrower to make room; the note that a layout has no nixie digits is inside that button now.
+- Phone app 1.61: **구버전 그림** on the Design tab and among the layout's parts under Shown items. Helper 0.15.74 carries it.
+- Compared on a PC with the 1.7.56 build, picture by picture; not yet in a car. Tests: `old-look` (new), `position-menu`, `phone-decorate`.
+
 ## HUD Redline 1.7.89 (the cluster: Stock and Map on cluster chosen apart; phone app and helper unchanged)
 
 - The user, from a mock-up: a drive mode of the cluster shows Redline app, Stock or BC mode. Stock · Map on cluster is now **Stock** with **Map on cluster: On / Off** beside it, and Favorite is gone from the cluster's row (one chosen before shows until another is pressed; the HUD keeps its own).

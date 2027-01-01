@@ -23,14 +23,15 @@ function auxiliary(s,d,side,index){
 function partKey(s,d,name,sub){
  const c=s.config,style=c[d+'AlertStyle'];let value=[];
  const NX=d==='hud'?require('./nixie').look(s):null;   // (1.6.105) the figures' look
+ const OLD=require('./display-config').oldOn(c,d);   // (1.7.90) the earlier look: no revs in its round alert
  if(name==='RpmGauge')value=[c.maxRpm,c.redlineRpm,sub==='track'||sub==='ticks'?null:s.rpm].concat(!s.ev?[]:sub==='track'||sub==='ticks'?['ev']:['ev',s.ev.f,!!s.ev.regen]);
  else if(name==='RpmValue')value=s.ev?['ev',!!s.ev.regen]:[Math.round(s.rpm/10)*10,!!s.shift,NX];
- else if(name==='Alert')value=[c[d+'AlertHidden']?null:d==='cluster'&&style==='circle'?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):s.ev?null:alertKey(s)];
- else if(name==='Gear')value=[s.gear,d==='hud'&&style==='circle'&&!c.hudAlertHidden?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):null,NX];   // (1.7.84: the ring around it shows the revs)
+ else if(name==='Alert')value=[c[d+'AlertHidden']?null:d==='cluster'&&style==='circle'&&!OLD?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):s.ev?null:alertKey(s)];
+ else if(name==='Gear')value=[s.gear,d==='hud'&&style==='circle'&&!c.hudAlertHidden?OLD?(s.ev?'ev':alertKey(s)):alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):null,NX];   // (1.7.84: the ring around it shows the revs)
  else if(name==='AuxLeft'||name==='AuxRight')value=[auxiliary(s,d,name==='AuxLeft'?0:1),d==='hud'?c.hudAuxTextOffsetY:0];
  else if(/^RlRead[A-D]$/.test(name))value=[auxiliary(s,d,0,'ABCD'.indexOf(name[6])+1),d==='hud'?c.hudAuxTextOffsetY:0];   // (1.6.84) the default design's text readouts
  else value=[!!c[d+name+'Hidden']];
- return JSON.stringify([style,name,sub||'',value]);
+ return JSON.stringify([style,name,sub||'',value].concat(OLD?['old']:[]));
 }
 function navKey(s,part){
  if(part==='Then'){const c=s.config,n=s.navigation,t=n&&n.then;return D.navAllowed(c,s.mode)&&n&&n.visible&&n.maneuverVisible!==false&&!n.reroute&&!c.hudNavHidden&&t&&t.maneuver?[t.maneuver,t.exitNumber,t.text,c.navColor,c.navTextColor,c.navArrowStyle]:null;}

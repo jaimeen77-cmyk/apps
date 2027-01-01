@@ -186,7 +186,7 @@ class BcFollow {
    // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's
    if(setup.design==='rl-arnav'){const D=require('./display-config');Object.keys(was).forEach(k=>{if(D.AR_KEY.test(k)&&v[k]===undefined)v[k]=was[k];});}
    // (1.6.89) the M mark: the page's own switch; a page that has none kept, the common screen's, never the page's before it
-   require('./display-config').SWITCHES[d].forEach(mk=>{const own=v[mk]!==undefined?v[mk]:require('./display-config').CALM_KEYS.includes(mk)?true:kept?kept[mk]:this.get(mk);if((own!==false)!==(this.get(mk)!==false))v[mk]=own!==false;});
+   require('./display-config').SWITCHES[d].forEach(mk=>{const own=v[mk]!==undefined?v[mk]:require('./display-config').OFF_KEYS.includes(mk)?true:kept?kept[mk]:this.get(mk);if((own!==false)!==(this.get(mk)!==false))v[mk]=own!==false;});
    if(Object.keys(v).length)try{this.apply(v,d);}catch(e){this.log.warn('bc follow: '+e);}
  }
  /** (1.6.47) a look chosen on the settings screen while the display shows a BC page with the Music layout: kept for that page. */

@@ -332,7 +332,7 @@ function drawCompass(cv, f) {
 
 const DRAW = { standard: drawStandard, digital: drawDigital, dial: drawDial, ribbon: drawRibbon, hexagon: drawHexagon, classic: drawClassic, compass: drawCompass, sportdial: (cv, f, h) => require('./sport-dial').draw(cv, f, h) };
 /** Whether this frame's layout is drawn here. */
-const mine = (f) => Object.prototype.hasOwnProperty.call(DRAW, f.opts.style);
+const mine = (f) => !f.old && Object.prototype.hasOwnProperty.call(DRAW, f.opts.style);
 /** One pass, no separate background (as rl-hud-x.js). */
 function draw(cv, f, layer, h) { if (layer !== 'bg') DRAW[f.opts.style](h.scaled(cv, S, 0, 0), f, h); }
 module.exports = { DRAW, mine, draw, glowing, shade, spot, tone, C };
