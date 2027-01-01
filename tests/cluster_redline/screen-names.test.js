@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.86) HUD display setting's first screen: what the marks mean, the name of a screen taken over from the phone, and "edited"
+// (1.7.88) HUD display setting's first screen: what the marks mean, the name of a screen taken over from the phone, and "edited"
 // once it is changed in the car.
 const assert=require('assert'),path=require('path'),root=process.argv[2],J=path.join(root,'source/javascript/'),R=(f)=>require(J+f);
 const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),P=R('policy'),D=R('display-config'),BC=R('bc-follow'),PS=R('phone-screens'),CAR=R('settings-car'),S=R('strings'),spec=R('kit/app-spec.json'),M=require('./screens-menu');

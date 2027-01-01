@@ -567,7 +567,7 @@ class SettingsPage{
   this.editEnd(e,false);this.decoShown();return true;}
  // nothing changed since the setup began
  editSame(e){return !!e.start&&Object.keys(e.start).every(k=>this.isNow(k,e.start[k]));}
- // (1.7.86) more than the stock ACC area, which is the car's: a screen from the phone is not as it came any more
+ // (1.7.88) more than the stock ACC area, which is the car's: a screen from the phone is not as it came any more
  editTouched(e){return !e.start||Object.keys(e.start).some(k=>!PS.ACC.includes(k)&&!this.isNow(k,e.start[k]));}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);if(e.kind==='common'){this.commonSave(e);this.decoShown();return true;}
   this.accKeep(e);if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
@@ -1115,7 +1115,7 @@ class SettingsPage{
   this.sideLanes(cv,cfg,local);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // (1.7.86, the user) the lanes beside ours on the cluster, out of Car settings: on / off, and whether this drive mode or BC page follows
+ // (1.7.88, the user) the lanes beside ours on the cluster, out of Car settings: on / off, and whether this drive mode or BC page follows
  // the common ones (every screen that does changes with it) or keeps its own
  sideLanes(cv,cfg,local){
   const own=!!this.bcEdit&&!!cfg.clusterLaneSidesOwn,on=this.bcEdit?D.sidesOn(cfg):cfg.clusterLaneSides!=='off',S='#f3f5f7',L={literal:true,font:'bold'},put=(k,v)=>{this.settings.set(k,v);this.changed();};
@@ -1162,7 +1162,7 @@ class SettingsPage{
   cv.text(tr('Stock ACC area')+': '+r.x+', '+r.y+' · '+r.w+' × '+r.h,100,372,20,'#ffad45',{literal:true});
   // (1.4.18, a user: parts hidden with the ACC off) what the car says now, so a wrong 'on' shows here
   {const l=this.liveState;cv.text(tr('ACC now')+': '+(l?accText(l.acc):tr('waiting for the background app')),100,410,20,'#ffad45',{literal:true});}
-  // (1.7.86, the user) the area is the car's: set in Car settings alone
+  // (1.7.88, the user) the area is the car's: set in Car settings alone
   this.carLink(cv,local,'Stock ACC area',84,448,700,64,'cgHud','carAcc');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -2401,7 +2401,7 @@ class SettingsPage{
  screenKeep(o){this._screenWas=o||null;if(!this.dataDir)return;try{if(o)ST.write(this.dataDir,SCREEN_UNDO,o);else ST.remove(this.dataDir,SCREEN_UNDO);}catch(e){}}
  screenWas(){if(this._screenWas===undefined){let o=null;try{o=this.dataDir?JSON.parse(ST.read(this.dataDir,SCREEN_UNDO)||'null'):null;}catch(e){}this._screenWas=o&&o.was&&o.got&&typeof o.was==='object'&&typeof o.got==='object'?o:null;}
   const o=this._screenWas;return o&&(o.driver||0)===this.screenDriver()?o:null;}
- // (1.7.86) the common screen taken over: {name, mod: changed since}, or null. A setting it did not know then says nothing
+ // (1.7.88) the common screen taken over: {name, mod: changed since}, or null. A setting it did not know then says nothing
  commonFrom(){const o=this.screenWas();if(!o)return null;const now=this.screenNow();return {name:String(o.name||''),mod:Object.keys(o.got).some(k=>k in now&&!PS.ACC.includes(k)&&now[k]!==o.got[k])};}
  // before: screenNow() ahead of the change. A second screen over an untouched first one: still back to the driver's own one
  screenTaken(before,name){const old=this.screenWas(),got=this.screenNow(),keys=Object.keys(got),was=old&&keys.every(k=>before[k]===old.got[k])?old.was:before;
@@ -2807,7 +2807,7 @@ class SettingsPage{
   this.arrangeReset=null;this.layoutNote=null;this.selectLayoutPart(chip.i);this.choice=at;}
  // whether a part is on: a feature by its own setting, a layout part by its Hidden
  arrangeOn(cfg,p,kind){return !kind&&this.isMark(p)?D.markOn(cfg,this.display()):kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key)&&!(p.key==='RlRead'&&this.readsOf(cfg).length&&this.readsOf(cfg).every(k=>D.partHidden(cfg,this.display(),k)));}
- // (1.7.86, the user: "the ACC's place and size are the car's, on / off common and each its own") moved from Car settings alone;
+ // (1.7.88, the user: "the ACC's place and size are the car's, on / off common and each its own") moved from Car settings alone;
  // here the part is Give way to ACC, switched for the screen being set up
  accLocked(g){return !this.accReturn&&g.some(p=>p.kind==='acc');}
  partLabel(p){return p.kind==='nav'&&p.key==='Text'?'Navigation text':p.kind==='acc'&&!this.accReturn?'Give way to ACC':p.label;}

@@ -50,7 +50,7 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
     assert(/받은 화면 "야간"/.test(c.said())); M.step(c.p, 'place'); assert.deepStrictEqual(sees(P.settings(c.v)), MADE); assert.deepStrictEqual(sees(c.hud()), MADE);
     const chip = (name) => { const b = c.draw().find((x) => x.label === name); assert(b, name); b.act(); }, T = (s) => R('strings').tr(s); assert(!/공통 설정이라/.test(c.said()));
     chip(T('Weather')); c.tap('toggle-Hidden'); assert.notStrictEqual(c.v.hudWeather, 'off'); { const x = c.v.hudWeatherOffsetX; c.tap('right'); assert(c.v.hudWeatherOffsetX > x); }
-    // (1.7.86, the user) the stock ACC area's place and size are the car's: not moved or sized from a page or a drive mode, nor kept in it
+    // (1.7.88, the user) the stock ACC area's place and size are the car's: not moved or sized from a page or a drive mode, nor kept in it
     const pickAcc = () => { c.p.layoutKind = 'features'; const i = R('arrange-boxes').FEATURE_PARTS.findIndex((q) => q.kind === 'acc'); c.p.layoutPart = i; c.p.layoutSelected = new Set([R('arrange-boxes').FEATURE_PARTS[i].key]); };
     const accIs = () => [c.v.hudAccOffsetX, c.v.hudAccOffsetY, c.v.hudAccScale], accNow = accIs(); pickAcc(); c.tap('right'); assert.deepStrictEqual(accIs(), accNow, 'not moved on a BC page'); assert(!c.draw().some((x) => x.id === 'size-plus0'), 'no size'); pickAcc();
     const moved = c.v.hudWeatherOffsetX; c.p.bcDone(); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON, 'the common ones back'); assert.strictEqual(c.v.hudWeatherOffsetX, dof('hudWeatherOffsetX')); assert.strictEqual(c.v.bcEditBefore, '');
@@ -73,7 +73,7 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
 { const c = car(common, screen(made)); M.open(c.p, 'hud', 'page-media'); c.tap('deco-phone'); c.tap('phone-0'); assert.deepStrictEqual(sees(c.hud()), COMMON); c.f.here('media'); assert.deepStrictEqual(sees(c.hud()), MADE); c.end(); }
 // made for the other HUD size: what is on, with the common places and sizes
 { const c = car(common, screen(made, true)); M.open(c.p, 'hud', 'page-trip'); c.tap('deco-phone'); c.tap('phone-0'); const h = c.hud(); assert.deepStrictEqual([h.hudWeather, h.hudHeadway, h.hudHeadwayOffsetX, h.hudHeadwayScale], ['off', 'detail', 7, 100]); c.end(); }
-// (1.7.86, the user) a BC page follows the common screen, also as it changes later, until something is changed on it
+// (1.7.88, the user) a BC page follows the common screen, also as it changes later, until something is changed on it
 {
     const c = car(Object.assign({ hudDesign: 'rl-arc', bcIndex: 0 }, common)), shows = () => [c.hud().hudDesign, ...sees(c.hud())], T = (s) => R('strings').tr(s);
     const round = () => { for (let i = 0; i < 6; i++) c.f.press(); }, state = (p) => c.p.pageState({ d: 'hud', kind: 'bc', hmi: 'ID7', page: p })[0], homeCommon = (f) => { M.step(c.p, 'place', 'hud', 'mode-common'); f(); c.p.bcDone(); c.p.decoLeave(); };

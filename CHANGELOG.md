@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.86 (what the marks' colours mean; the names of screens from the phone; a BC page follows the common screen; QR log collection under Basic settings; phone app and helper unchanged)
+## HUD Redline 1.7.88 (what the marks' colours mean; the names of screens from the phone; a BC page follows the common screen; QR log collection under Basic settings; phone app and helper unchanged)
 
 - The user, from a mock-up: the first screen of HUD display setting says at the top right what Common and Each its own mean (Common + own, the row at the bottom alone, is explained beside it); the common one is filled dark green, so that it is told apart from Common + own. The cards have the marks' colours: As Comfort has Comfort's, BC mode and a favourite the orange.
 - A drive mode, a BC page and the common screen taken over from the phone show the name the screen has there, with a phone's sign, instead of Received screen (`cardState`; the name was kept already, `from`, and `screen-undo.json` for the common one). Changed in the car since: "edited" (`mod` beside `from`; the common one is compared with what came). Moving the stock ACC area, which is the car's, does not count. A screen by QR has no name.
@@ -13,6 +13,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: the 0-100 screen and Give way to ACC stay where they are, at the bottom of the first screen, and common + own: the row says that it changes all modes common, and that a screen of its own is switched in its Features on / off. ACC now shows there too with the part selected. The screen `accHud` goes to Car settings for the area.
 - The user: the stock ACC area's place and size are the car's. They change in Car settings alone; from a screen's Features the part is Give way to ACC, on / off only (`accLocked`). Takes back 1.7.71's moving it from a mode or a BC page.
 - Tested on a PC, not yet in a car. Tests: `screen-names`, `acc-place`, `cluster-sides` (new), `car-settings`, `acc-raw`, `launch`, `traffic-light`, `draft-settings`, `hud-arrange`, `bc-features`, `bc-follow`, `korean-ui`.
+
+## HUD Redline 1.7.87 (a BC page on Stock · Map on cluster keeps the cluster's map; phone app and helper unchanged)
+
+- The user: with a BC page of the cluster on **Stock · Map on cluster** only the stock display showed, no map; the same choice for a drive mode showed it. With the turn zoom map on, such a page was not told apart from a Redline layout (its state was said as `stock`, never `bc_yield`), so before a turn and during the calibration the map was moved from the cluster to the HUD. Now it is copied to the HUD and stays on the cluster, as in a drive mode (`outputs.js`).
+- The cluster's status line says "stock display for this BC page" on such a page, no longer "in this drive mode".
+- Reproduced and tested on a PC, not yet in a car. Test: `bc-follow`.
 
 ## HUD Redline 1.7.85 (the cluster's Sport dial redrawn)
 

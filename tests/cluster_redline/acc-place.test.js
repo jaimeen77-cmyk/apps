@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.86, the user) the stock ACC's place and size are the car's: moved from Car settings alone. Give way to ACC and the 0-100
+// (1.7.88, the user) the stock ACC's place and size are the car's: moved from Car settings alone. Give way to ACC and the 0-100
 // screen are switched for the common screen, a drive mode or a BC page, in its Features on / off; the common one on the first screen too, which says so.
 const assert=require('assert'),path=require('path'),root=process.argv[2],J=path.join(root,'source/javascript/'),R=(f)=>require(J+f);
 const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),D=R('display-config'),S=R('strings'),spec=R('kit/app-spec.json'),M=require('./screens-menu'),schema=spec.settings;

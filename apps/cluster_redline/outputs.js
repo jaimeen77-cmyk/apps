@@ -155,9 +155,10 @@ class Outputs {
             out.avoid = name === 'hud' ? this.pdcAvoid || null : null; out.alertAvoid = name === 'hud' ? this.alertAvoid || null : null; out.overAvoid = name === 'hud' ? this.overAvoid || null : null; out.accAvoid = name === 'hud' ? this.accAvoid || null : null;   // (1.6.4) a vehicle alert's place; (1.7.2) a door's, a danger alert's
             out.only = name === 'hud' ? onlyPart(local, pv) : null; out.faint = name === 'hud' ? D.faintPart(preview) : null;   // (1.6.84; 1.6.86: with a turn signal, door or alert being placed too)
             states[name] = out.tick(now, arg);
-            if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
+            // (1.7.87) before 'stock', which a page that steps aside is too: the turn zoom map took it for a layout and the map off the cluster
+            if(bcYield && cfg.appEnabled)states[name].reason='bc_yield';
+            else if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
             else if(greeting && cfg.appEnabled)states[name].reason='greeting';
-            else if(bcYield && cfg.appEnabled)states[name].reason='bc_yield';
             else if(doorYield && cfg.appEnabled)states[name].reason='door_yield';
             else if(accYield && cfg.appEnabled)states[name].reason='acc_yield';
             else if(yielded && cfg.appEnabled)states[name].reason='cluster_yield';

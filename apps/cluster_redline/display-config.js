@@ -367,7 +367,7 @@ function legacyOut(cfg,d,g){const s=cfg['sport'+capOf(d)+'Output'],a=cfg['all'+c
  return a==='redline'||a==='nosport'?'redline':a==='bc'?'bc':'stock';}
 // (1.6.47) the Music layout's look goes with a BC page's or a drive mode's screen (kept only for that layout)
 const LOOK_KEY={hud:'musicLook',cluster:'clusterMusicLook'},lookOf=(v)=>Object.assign(v&&(v.design==='rl-music'||v.design==='rl-lanes')&&typeof v.look==='string'?{look:v.look}:{},v&&v.design==='rl-lanes'&&(v.sides==='on'||v.sides==='off')?{sides:v.sides}:null);
-// (1.7.86, the user: the cluster's side lanes common + own) clusterLaneSides is the common one; a drive mode's or a BC page's own goes
+// (1.7.88, the user: the cluster's side lanes common + own) clusterLaneSides is the common one; a drive mode's or a BC page's own goes
 // with its screen (sides, in clusterLaneSidesOwn while it shows), '' when it follows the common one
 const sidesOn=(cfg)=>(cfg.clusterLaneSidesOwn||cfg.clusterLaneSides)!=='off';
 // the setting a layout's look is kept in: Music's, or the cluster's Lane lines'
@@ -387,7 +387,7 @@ function modeSetup(cfg,d){d=dispOf(d);const raw=cfg[d+'ModeSetup']||'{}',k=raw+'
 function modeSetupCopy(cfg,d){return JSON.parse(JSON.stringify(modeSetup(cfg,d)));}
 // (1.7.9) what a group keeps besides: over (mode-own.js: the HUD's differences from the common screen), waze (the cluster gives way to
 // Waze: on / off), from (the name of the screen taken over from a phone), was (what it had before that: {out, screen, over}), mod
-// ((1.7.86) that screen was changed in the car since)
+// ((1.7.88) that screen was changed in the car since)
 const MODE_MORE=['over','waze','from','was','mod'],MORE_OK={over:(v,d)=>d==='hud'&&!!v&&typeof v==='object'&&!!v.v&&typeof v.v==='object',waze:(v,d)=>d==='cluster'&&(v==='on'||v==='off'),from:v=>typeof v==='string'&&!!v,was:v=>!!v&&typeof v==='object',mod:v=>v===true};
 function buildModeSetup(cfg,d){const saved=savedSetup(cfg,d);
  const out={};MODE_GROUPS.forEach(g=>{const v=saved[g]||{},ok=MODE_OUTS.concat(g==='other'?['comfort']:[]);out[g]={out:ok.includes(v.out)?v.out:legacyOut(cfg,d,g),screen:screenOk(v.screen)};MODE_MORE.forEach(k=>{if(MORE_OK[k](v[k],d))out[g][k]=v[k];});});return out;}

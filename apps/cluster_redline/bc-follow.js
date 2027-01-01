@@ -39,7 +39,7 @@ const DEFAULT_PAGES={
 };
 // Waze / the stock map: the cluster only. Left out (skip, until 1.3.47) is gone: the stock cluster still shows such a
 // page, so leaving it out put the count out of step; a saved one counts as No change.
-const KINDS={cluster:['redline','yield','keep'],hud:['redline','keep','common']};   // (1.7.86, the user) common: the page follows the display's common screen; what is made on it is kept beside
+const KINDS={cluster:['redline','yield','keep'],hud:['redline','keep','common']};   // (1.7.88, the user) common: the page follows the display's common screen; what is made on it is kept beside
 const DISPLAYS=['cluster','hud'],PAGES_KEY={cluster:'bcPages',hud:'bcHudPages'},NAME={cluster:'Cluster',hud:'Hud'};
 const hmiOf=(get)=>get('bcHmi')==='ID8'?'ID8':'ID7';
 // BC mode (1.3.42 the cluster, 1.3.48 the HUD): chosen in the tab's RPM rows (Sport mode / All modes: BC mode). The
@@ -179,7 +179,7 @@ class BcFollow {
    const v={};if(setup.design)v[d+'Design']=setup.design;if(setup.aux)v[d+'AuxConfig']=setup.aux;if(setup.alert)v[d+'AlertStyle']=setup.alert;
    // (1.6.47) the Music layout's look: the page's own, else the common screen's
    if(setup.design==='rl-music'||setup.design==='rl-lanes'){const D=require('./display-config'),lk=D.lookKey(d,setup.design),look=D.lookOf(setup).look||was[lk];if(look)v[lk]=look;}
-   if(d==='cluster'){const own=require('./display-config').lookOf(setup).sides||'';if((this.get('clusterLaneSidesOwn')||'')!==own)v.clusterLaneSidesOwn=own;}   // (1.7.86) its own side lanes, else the common ones
+   if(d==='cluster'){const own=require('./display-config').lookOf(setup).sides||'';if((this.get('clusterLaneSidesOwn')||'')!==own)v.clusterLaneSidesOwn=own;}   // (1.7.88) its own side lanes, else the common ones
    // a page set up with its own positions and sizes (1.3.41): those too, after the design's own layout
    if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').layoutKey(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
    // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's

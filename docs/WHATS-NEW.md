@@ -21,7 +21,7 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.86: what the colours mean, and the names of screens from the phone
+## 1.7.88: what the colours mean, and the names of screens from the phone
 
 - The first screen of **HUD display setting** says at its top right what **Common** and **Each its own** mean. Common is filled dark green, so it is told apart from Common + own. The drive modes' and BC pages' cards have the same colours.
 - A screen taken from the phone app shows **the name it has on the phone** instead of "Received screen", the common screen too. Changed in the car since, it says **edited** after the name (changes from this version on).
@@ -33,6 +33,11 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - The cluster's **Side lanes** (Lane lines) move from Car settings to the bottom of the screen that chooses the lane look. They follow all modes common, or with **Applies to: this screen only** a drive mode or BC page keeps its own. What you had set is the common one.
 - The **stock ACC area** is moved and sized in **Basic settings → Car settings → HUD and cluster** only: every screen shares it, so setting up one mode no longer changes it for all.
 - Tested on a PC, not yet in a car.
+
+## 1.7.87: a BC page on "Stock · Map on cluster" shows the map
+
+- With the turn zoom map on, a cluster BC page set to **Stock · Map on cluster** lost its map before a turn and during the calibration, and only the stock display showed. The map now stays on the cluster, as it does when a drive mode is set so.
+- Tested on a PC, not yet in a car. The lead-car helper and the phone app are unchanged.
 
 ## 1.7.85: the cluster's Sport dial redrawn
 

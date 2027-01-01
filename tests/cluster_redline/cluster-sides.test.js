@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.86, the user) the cluster's side lanes: common + own, at the bottom of the lane look's screen, out of Car settings.
+// (1.7.88, the user) the cluster's side lanes: common + own, at the bottom of the lane look's screen, out of Car settings.
 const assert=require('assert'),path=require('path'),root=process.argv[2],J=path.join(root,'source/javascript/'),R=(f)=>require(J+f);
 const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),D=R('display-config'),BC=R('bc-follow'),P=R('policy'),S=R('strings'),spec=R('kit/app-spec.json'),M=require('./screens-menu'),schema=spec.settings;
 const LANES={design:'rl-lanes',layout:{},look:'8bit'};
