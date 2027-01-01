@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.99: connects to the car's values again by itself
+
+- When the link for the car's drive mode or engine speed failed as the app started, no value came until a setting changed or the app started again. Setting the cluster to Redline and back to stock made the HUD come, most likely for this reason.
+- Now it links again by itself after 15 s without a value, then less and less often.
+- Tested on a PC, not yet in a car. Helper and phone app unchanged.
+
 ## 1.7.98: the guidance shows when the HUD layout cannot
 
 - With a HUD layout chosen the turn arrow could stay away, and came only with **No layout**. This is fixed.
