@@ -1,4 +1,4 @@
-# HUD Redline 1.7.91 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.92 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.74**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.91** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.75**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.92** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -805,7 +805,7 @@ On the page:
 - **power.log**, **ar.log**: 1.5.110's power-off log and the AR navigation log; downloadable while left over, deleted with **Delete logs**.
 - **services.txt**: the car's list of vehicle services (helper 0.9.0+, read only), to find why a feature does not work on another car.
 - **probe.txt**: values that come only as root, such as the weather and the park distance, and whether the car offers them (helper 0.11.1+). From helper 0.12.1 its top says **what the helper reads**: whether the car offers the front camera's objects, the lanes, the radar and the traffic light camera, how many came and how long ago, and the position, ACC, parking radar and turn signal requests, so one file tells whether lane lines, side lanes and the headway work on another car.
-- **All at once**: everything in one tar.gz.
+- **Choose** (1.7.92): tick the files and press **선택한 파일 받기** to get one zip. The problem report is on the same page, which the QR of **Report a problem** opens too; **모두 선택** ticks everything.
 
 The bottom **Weather recognition** and **Park distance** lines show what the helper receives now.
 

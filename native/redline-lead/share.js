@@ -11,7 +11,7 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
 // 18885: 18884 is the GIF player's (127.0.0.1, lending GIFs to Cluster Redline); sharing it, one of the two could not listen
 const { Services } = require('./services');
-const GIFS = require('./gifs'), SETUP = require('./setup'), CAMS = require('./cams'), SCREEN = require('./screen-in');
+const GIFS = require('./gifs'), SETUP = require('./setup'), CAMS = require('./cams'), SCREEN = require('./screen-in'), PICK = require('./pick');
 // 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
 const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share', RULE_AGAIN_MS = 5000;
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
@@ -163,11 +163,11 @@ class Share {
         if (/^gif(\/|$)/.test(u)) return this.serveGif(q, r, u);
         if (/^cams(\/|$)/.test(u)) return CAMS.serve(this, q, r, u);   // (0.15.29) cams.js
         if (/^screen(\/|$)/.test(u)) return SCREEN.serve(this, q, r, u);   // (0.15.32) screen-in.js
+        if (u === '' || u === 'report' || u === 'pick') return PICK.serve(this, q, r, u);   // (0.15.75) the one page of the report and the logs: pick.js
         if (/^(setup|report)(\/|$)/.test(u)) return SETUP.serve(this, q, r, u);
         if (q.method !== 'GET') { r.writeHead(405); return r.end(); }
         // (0.13.0) the logs only while QR log collection is on (the server may be open for the GIFs alone)
-        if (!this.logs && u !== '') { r.writeHead(404); return r.end(); }
-        if (!this.logs) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title><style>' + GIFS.STYLE + '</style>' + GIFS.tabs('logs') + '<h2>Cluster Redline · QR 로그 수집</h2><p class="no">QR 로그 수집이 꺼져 있습니다. 차에서 <b>기본설정 → 차량 설정 → 앱 · 운전자 → QR 로그 수집 → QR 켜짐</b>으로 켜면 여기서 받을 수 있습니다.</p>'); }
+        if (!this.logs) { r.writeHead(404); return r.end(); }
         if (partOf(u)) {
             const b = this.dir ? readPlain(path.join(this.dir, u)) : null; if (!b) { r.writeHead(404); return r.end(); }
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + u + '"', 'Content-Length': b.length });
@@ -198,17 +198,7 @@ class Share {
             r.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="redline-logs.tar.gz"', 'Content-Length': gz.length });
             return r.end(gz);
         }
-        if (u !== '') { r.writeHead(404); return r.end(); }
-        const s = this.parts(), kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
-        // (0.15.17, the user) only the logs there are: most are no longer recorded
-        const row = (n, label) => !s[n].length ? '' : '<p>' + label + '<br>' + (s[n].map((p) => '<a href="/' + p.file + '">' + p.file + ' 받기</a> · ' + kb(p.size)).join('<br>') + (s[n].length > 1 ? '<br><span class="no">번호가 클수록 오래된 기록입니다. 모두 받아 주세요.</span>' : '')) + '</p>';
-        r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
-            '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
-            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록 (예전 기록)') + row('nav-capture.log', '차선 값 확인 기록 (1.7.70 전의 길안내 기록이 남아 있으면 도로 이름이나 좌표가 있을 수 있음)') + row('phone-check.log', '문자·앱 알림·전화 확인 기록 (예전 기록, 내용은 없음)') + row('message.log', '전화기 연동이 온 과정 기록 (예전 기록, 이름과 내용은 없음)') + row('ar.log', 'AR 길안내 값 기록 (예전 기록, 위치가 있을 수 있음)') + row('power.log', '시동 끔 값 기록 (예전 기록)') + row('economy.log', '연비 값 기록 (예전 기록)') +
-            '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
-            '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
-            '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
+        r.writeHead(404); return r.end();
     }
     status() { const l = addresses(), g = this.gif && this.dir ? GIFS.list(this.dir) : null;
         return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir && this.logs ? this.sizes() : null, size: this.dir && this.logs ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error,

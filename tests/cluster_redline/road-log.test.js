@@ -35,7 +35,9 @@ const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1,mv:2}]},lane:{data:{li
  assert.deepStrictEqual(sh.parts()['nav-capture.log'].map(p=>p.file),['nav-capture.log','nav-capture.log.1','nav-capture.log.2','nav-capture.log.10']);assert.strictEqual(sh.sizes()['nav-capture.log'],13);assert.strictEqual(String(sh.read('nav-capture.log')),'n10\nn2\nn1\nn0\n');
  [['nav-capture.log','n0\n'],['nav-capture.log.1','n1\n'],['nav-capture.log.10','n10\n']].forEach(([u,x])=>{const o=get(u);assert.strictEqual(String(o.body),x);assert(o.head['Content-Disposition'].includes('"'+u+'"'));});
  ['nav-capture.log.3','nav-capture.log.4','nav-capture.log.bak','secret.log.1','nav-capture.log.0','../x.log.1'].forEach(u=>assert.strictEqual(get(u).code,404,u));
- {const h=String(get('').body);['nav-capture.log','nav-capture.log.1','nav-capture.log.2','nav-capture.log.10','nav-probe.log'].forEach(u=>assert.strictEqual(h.includes('href="/'+u+'"'),u!=='nav-probe.log',u));assert(!h.includes('log.3"')&&!h.includes('secret'));
+ // (1.7.92) one row a log on the page, its older parts in the zip with it
+ {const h=String(get('').body);assert.strictEqual(h.split('value="nav-capture.log"').length,2);assert(!h.includes('nav-probe.log')&&!h.includes('nav-capture.log.')&&!h.includes('secret'));
+  const z=get('pick?f=nav-capture.log').body.toString('latin1');['nav-capture.log','nav-capture.log.1','nav-capture.log.2','nav-capture.log.10'].forEach(u=>assert(z.includes(u+'PK'),u));assert(!z.includes('log.3')&&!z.includes('log.bak')&&!z.includes('secret'));
   const a=zlib.gunzipSync(get('redline-logs.tar.gz').body).toString('latin1');['nav-capture.log.1','nav-capture.log.2','nav-capture.log.10','nav-probe.log.1'].forEach(u=>assert(a.includes(u+'\0'),u));}
  {const d3=fs.mkdtempSync(path.join(os.tmpdir(),'roadlog-clear-'));['road-alerts.log','road-alerts.log.1','nav-capture.log','nav-capture.log.1','nav-capture.log.4','nav-capture.log.12','nav-capture.log.bak','keep.log.1'].forEach(n=>fs.writeFileSync(path.join(d3,n),'x'));
   new RoadLog({dir:d3}).clear(['nav-capture.log']);assert.deepStrictEqual(fs.readdirSync(d3).sort(),['keep.log.1','nav-capture.log.bak']);}
