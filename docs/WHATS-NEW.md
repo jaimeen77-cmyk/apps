@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.87: a BC page on "Stock · Map on cluster" shows the map
+
+- With the turn zoom map on, a cluster BC page set to **Stock · Map on cluster** lost its map before a turn and during the calibration, and only the stock display showed. The map now stays on the cluster, as it does when a drive mode is set so.
+- Tested on a PC, not yet in a car. The lead-car helper and the phone app are unchanged.
+
 ## 1.7.85: the cluster's Sport dial redrawn
 
 - **Sport dial** (cluster only): the face and its rim light up as far as the revs go, the revs and the gear are together in the middle, the drive mode is on a plate below, and the readouts are larger. At the change point the whole rim flashes.

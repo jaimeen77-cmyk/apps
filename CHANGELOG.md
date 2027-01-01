@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.87 (a BC page on Stock · Map on cluster keeps the cluster's map; phone app and helper unchanged)
+
+- The user: with a BC page of the cluster on **Stock · Map on cluster** only the stock display showed, no map; the same choice for a drive mode showed it. With the turn zoom map on, such a page was not told apart from a Redline layout (its state was said as `stock`, never `bc_yield`), so before a turn and during the calibration the map was moved from the cluster to the HUD. Now it is copied to the HUD and stays on the cluster, as in a drive mode (`outputs.js`).
+- The cluster's status line says "stock display for this BC page" on such a page, no longer "in this drive mode".
+- Reproduced and tested on a PC, not yet in a car. Test: `bc-follow`.
+
 ## HUD Redline 1.7.85 (the cluster's Sport dial redrawn)
 
 - The user chose a mock-up of the Sport dial and had it put in: a steel bezel, the face and its rim lit as far as the revs go, the revs and the gear together in the hub, the drive mode on a plate across the bezel, larger readouts in the middle of the side panels (`sport-dial.js`).
