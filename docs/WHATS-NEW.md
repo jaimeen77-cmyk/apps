@@ -21,6 +21,14 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.93: overlap and border on one screen
+
+- Whether an alert hides the HUD parts under it, and whether its badge has a border and background, are set on one screen, **Overlap and border**. The danger alerts, vehicle alerts, door-open warning and parking radar have a row each, so you see what each is for.
+- From **Basic settings → Alerts → Overlap and border** the common ones change; from **Feature settings → Overlap and border of the alerts** only that screen's.
+- The buttons **What is under it**, **Badge border and background** and **Alerts first** on the alerts' own screens are gone. What you had set stays.
+- **Feature settings** has the danger alerts and the other alerts in a row each.
+- Phone app 1.62 says at the danger alerts' border that it is for all of them. Tested on a PC, not yet in a car.
+
 ## 1.7.92: the problem report and the logs on one phone page
 
 - Both QR codes, **QR log collection** and **Report a problem**, open the same page on the phone.

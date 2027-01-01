@@ -25,8 +25,8 @@ if (process.argv[2]) {
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
   const tap = (id) => { const t = p.draw(new Canvas(1600, 520), '', {}).targets.find((x) => x.id === id); assert(t, id); t.run(); };
   p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); assert(!p.keys().includes('hudBadgeBox'), 'no row for all at once');
-  [['hudDanger', 'danger', 'hudDangerBox'], ['hudCarAlerts', 'car', 'hudCarAlertBox']].forEach(([row, kind, key]) => { p.activate(p.keys().indexOf(row)); tap('box-' + kind); assert.strictEqual(p.configNow()[key], 'off'); assert(B.on(kind), 'the preview leaves the switch as it was');
-    const t = p.draw(new Canvas(1600, 520), '', {}).targets; t.forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id)); tap('box-' + kind); assert.strictEqual(v[key], 'on'); p.back(); });
+  [['danger', 'hudDangerBox'], ['car', 'hudCarAlertBox']].forEach(([kind, key]) => { p.activate(p.keys().indexOf('overlap')); tap('box-' + kind + '-off'); assert.strictEqual(p.configNow()[key], 'off'); assert(B.on(kind), 'the preview leaves the switch as it was');
+    const t = p.draw(new Canvas(1600, 520), '', {}).targets; t.forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id)); tap('box-' + kind + '-on'); assert.strictEqual(v[key], 'on'); p.back(); });
   // the weather: its style; the box again there does not bring back the others'
   v.hudBadgeBox = 'off'; v.hudDangerBox = v.hudCarAlertBox = 'same'; p.back(); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('hudWeather')); tap('weatherstyle-box'); assert.deepStrictEqual([v.hudBadgeBox, v.hudWeatherStyle, v.hudDangerBox, v.hudCarAlertBox], ['on', 'box', 'off', 'off']);
 }

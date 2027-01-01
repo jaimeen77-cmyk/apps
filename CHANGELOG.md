@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.93 (the overlap and the border of all alerts on one screen; phone app 1.62, helper 0.15.76)
+
+- The user: it was not written which alerts **What is under it** and **Badge border and background** in Feature settings are for (the danger alerts alone). From the mock-ups they chose one screen with all of them: **Overlap and border** has the danger alerts, the vehicle alerts, the door-open warning and the parking radar, each hidden / not hidden, and the border of the two that have one (`drawOverlap`).
+- It opens from a screen's Feature settings (that screen's own) and, as the user asked, from the last row of Basic settings → Alerts (the common ones). The row says which are not hidden.
+- The user: the same buttons elsewhere are gone: under the Danger alerts list, on the screens of the vehicle alerts, the door-open warning and the parking radar, and **Alerts first** in Position / size. Those screens say where it is now. No setting changed.
+- Feature settings has the danger alerts in a row of their own, apart from the vehicle alerts and the door-open warning.
+- Phone app 1.62: the danger alerts' **테두리와 배경** says that it is for all of them, as 겹치는 표시 did. Helper 0.15.76 carries it.
+- Tested on a PC, not yet in a car. Tests: `alert-clear`, `badge-box`, `mode-details`, `ice`, `phone-settings`.
+
 ## HUD Redline 1.7.92 (one phone page for the problem report and the logs; helper 0.15.75, phone app unchanged)
 
 - The user: the download screens merged, so that the problem report and the other files can be chosen together. Both QR codes (QR log collection and Report a problem) open the same page. Tick what is wanted and **선택한 파일 받기** gives one zip (`redline-files-…zip`; the report alone keeps `redline-report-…zip`).
