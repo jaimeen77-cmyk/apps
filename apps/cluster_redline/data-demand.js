@@ -30,7 +30,7 @@ function demand(base,mode,eDrive){
  const zoom=enabled&&cfg.hudZoomMap==='on'&&!cfg.hudZoomMapHidden;
  const navAny=enabled&&(zoom||nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav||guide),turns=enabled&&(zoom||nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav||guide);
  const navPotential=enabled&&cfg.hudNavigationEnabled&&cfg.navDisplayMode!=='stock'&&D.NAV_PARTS.some(p=>p.key!=='Then'&&!cfg[p.prefix+'Hidden']);
- const modeNeeded=navPotential||enabled&&/"fav|"features"|"over"|"waze"/.test((base.hudModeSetup||'')+(base.clusterModeSetup||''))||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
+ const modeNeeded=navPotential||enabled&&/"fav|"features"|"over"|"waze"|"map"/.test((base.hudModeSetup||'')+(base.clusterModeSetup||''))||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
  // (1.7.14) some of the HUD's drive modes on the stock display, some not: the mode says whether the features show
  const hudOuts=D.MODE_GROUPS.map(g=>D.modeSetup(base,'hud')[g].out),stockSome=enabled&&hudOuts.includes('stock')&&hudOuts.some(o=>o!=='stock'&&o!=='comfort');
  const add=(i,f)=>fields.add(i+(f?'.'+f:''));
@@ -73,7 +73,7 @@ function demand(base,mode,eDrive){
  const arCheck=enabled&&cfg.arTurnCheck==='on';if(arCheck){aux.add('yaw');aux.add('steer');}
  SOURCES.forEach(s=>{if(Object.keys(s.members).some(k=>aux.has(auxOf(k))))add(s.iface,s.field);});
  // Cluster yields to route guidance: watch the guidance state while the cluster face is shown.
- const yieldNav=enabled&&(cfg.clusterYieldGuidance!=='off'||/"waze":"on"/.test(base.clusterModeSetup||''))&&faces.includes('cluster');
+ const yieldNav=enabled&&(cfg.clusterYieldGuidance!=='off'||/"waze":"on"/.test(base.clusterModeSetup||'')||/"bc"/.test(base.clusterModeSetup||'')&&/"map":"on"/.test(base.bcPages||''))&&faces.includes('cluster');
  // Yield also follows the phone's own guidance flags (Waze over CarPlay / Android Auto), not only the guidance channel.
  if(yieldNav&&!navAny){add(G,'guidanceState');add(G,'guidingProvider');Object.keys(PROJECTED).forEach(p=>['projectedGuidanceActive','projectedGuidanceMetadataAvailable'].forEach(f=>add(PROJECTED[p].iface,f)));}
  if(navAny){add(G,'guidanceState');add(G,'guidingProvider');Object.keys(PROJECTED).forEach(p=>['projectedGuidanceActive','projectedGuidanceMetadataAvailable'].forEach(f=>add(PROJECTED[p].iface,f)));}

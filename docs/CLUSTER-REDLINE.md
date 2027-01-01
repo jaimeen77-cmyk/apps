@@ -1,4 +1,4 @@
-# HUD Redline 1.7.88 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.89 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -61,7 +61,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Hide Map · give way to ACC | Whether to cover the HUD map (Map on cluster …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-map) · [5-6](#5-6-hud--give-way-to-acc) |
 | Cluster | Cluster Redline | 20 designs, each drive mode by itself, BC mode | [6](#6-cluster-display-setting) |
 | | Animation | The animated car, your own pictures and GIFs (upload from a phone) | [6-3](#6-3-animation-the-animated-car--adding-your-own-pictures) |
-| | Give way to Map on cluster guidance | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance) |
+| | Give way to Map on cluster | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-to-map-on-cluster) |
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
 | | Vehicle type and units | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-type-and-units) |
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.73**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.88** at the top right means it is done.
+4. Open the app: **v1.7.89** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1189,10 +1189,10 @@ Much like the HUD tab; the cluster and the HUD each have their own output, desig
 
 The cluster has no **All modes common** screen (1.7.9). Press Sport, Comfort, Eco or Other modes and set each one; changes are kept for that mode only.
 
-- **On the cluster**: **Redline app / Stock · Map on cluster / Favorite / BC mode**. With **Stock · Map on cluster** Redline steps aside, so the car's own display or Map on cluster shows.
+- **On the cluster**: **Redline app / Stock / BC mode** (1.7.89). With **Stock** Redline steps aside and the car's own cluster shows; Map on cluster's map is switched on or off apart. A favorite chosen before stays until another one is pressed.
 - **Its design**, **Extra values**, **Place · size**: that mode's cluster screen.
 - **The same in other modes**: copies this mode's design, extra values, places and sizes to the modes you choose. Giving way to Map on cluster is not copied.
-- **Give way to Map on cluster guidance**: [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance)
+- **Give way to Map on cluster**: [6-5](#6-5-cluster--give-way-to-map-on-cluster)
 
 The cluster screens you had set show in each mode as before.
 
@@ -1213,7 +1213,7 @@ The cluster has **22 designs** (pictures: [12. All designs](#cluster-20)): Jam t
 - **Standing**: the traffic light the camera sees (the gear without one), how long you stand, the gap to the car ahead.
 - **Moving off**: the light turns green or the car ahead pulls away while you stand: **GO** with a green edge round the display. Not for a car ahead creeping on at a red light, nor in P. The car ahead part follows the headway's moving-off alert setting and needs the lead car helper.
 - **Position / size**: picture, big text, car ahead and bottom line move, size and hide on their own, in the same place on every page. **Show: route / shifts / standing / moving off** puts that page with sample values on the cluster, parked too.
-- It stays on during guidance whatever **Give way to Map on cluster guidance** is set to, and has no auxiliary values.
+- It stays on during guidance whatever **Give way to Map on cluster** is set to, and has no auxiliary values.
 
 **Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the speed small at the top. The drive mode is the colour of the line under the date (Comfort blue, Sport red, Eco green, 1.6.84); on Music it is the time line, on Readouts only the line under each number, on Compass the box. The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own. **On the HUD the speed and the rpm bar (RPM alert) are off at first** (1.7.80): select one in Features on / off · place · size and press **Turn feature on / off**. The rpm bar, switched on, shows in S and M only.
 
@@ -1314,20 +1314,22 @@ From 1.4.53, straight from the phone, without the GIF player. It needs the **lea
 
 ![Cluster BC mode](../screenshots/cluster_redline/manual/t2-cluster-bc-en.jpg)
 
-As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps aside for Map on cluster or the stock map). The iDrive 7 defaults:
+As on the HUD, plus **Stock** on the cluster (Redline steps aside) and **Give way to Map on cluster** for each page. The iDrive 7 defaults:
 
 | Stock BC page | Cluster default | HUD default |
 |---|---|---|
-| No display | Stock · Map on cluster | No change |
+| No display | Stock · map on | No change |
 | Efficiency · consumption | Analog needle / average speed, outside temperature | Same |
 | Trip data | Tyres & trip / outside temperature, battery voltage, average speed, average consumption | Jam top alert bar / the same text |
 | Torque · power | G-force + RPM rings / boost, oil temperature | Same |
 | G-meter | Jam top alert bar / power, torque | Same |
 | Current media | Animation / clock | Animation / clock |
 
-### 6-5. Cluster · give way to Map on cluster guidance
+### 6-5. Cluster · give way to Map on cluster
 
-- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster guidance: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
+- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster: On / Off** is there (for each mode since 1.7.9). Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
+- **BC mode (1.7.89)**: with the drive mode's **Map on cluster: Off** no BC page shows the map; **On**: as each page has it. Press a BC page for its own **Give way to Map on cluster: On / Off**.
+- **Stock (1.7.89)**: **Map on cluster: On / Off** beside it. Modes and pages set before are On; a drive mode newly set to Stock is Off. The map can be hidden only while Redline shows something on the HUD.
 - While guidance (Map on cluster included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 
@@ -1343,7 +1345,7 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Giving way to navigation (app) | the app steps aside as set |
 | The car's stock display took the place (car) | the car turned the middle to its own screen, whatever the setting |
 | Another app holds the display (e.g. Map on cluster) | another app showing a map took the place |
-| Stock display in this drive mode (setting) | that mode is set to Stock · Map on cluster |
+| Stock display in this drive mode (setting) | that mode is set to Stock |
 
 ---
 
@@ -1434,7 +1436,7 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 - **Shows from**: 300 m (default) or 500 m before a turn. It stays when the next turn is already that near.
 - **Box size**: Small / Normal (default) / Large (1.7.47), 20 % less and 20 % more than Normal, which is 1.7.46's Small. Only these three; its place is moved under **Position**. The map is at the bottom, the arrow and the alerts over it. Move the arrow, the distance and the lanes in Position / size if they lie on it.
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
-- **The cluster's map**: as the cluster is set, with the turn zoom map on too (1.7.76). Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster guidance](#6-5-cluster--give-way-to-map-on-cluster-guidance) on. While the map is there too, the HUD's moves at up to 8 pictures a second. The Hidden setting of 1.7.50 to 1.7.75 is gone.
+- **The cluster's map**: as the cluster is set, with the turn zoom map on too (1.7.76). Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster](#6-5-cluster--give-way-to-map-on-cluster) on. While the map is there too, the HUD's moves at up to 8 pictures a second. The Hidden setting of 1.7.50 to 1.7.75 is gone.
 - **Map movement** (Car settings → Cameras and turn zoom map): Smooth (30, default) / Light (15, 1.7.49). Light makes at most 15 pictures of the map a second while the box shows: less work for the car, and the map moves a little less smoothly. The map on the cluster and other apps' videos are held to 15 meanwhile too. What the phone sends over Wi-Fi stays the same. The same for every screen.
 - These settings are **shared by every mode**: drive modes and BC screens set up by themselves follow them too. Only the **place** is kept for each. Switched on or off in one screen, that screen has its own. What is taken over from the phone app for one mode or BC screen stays in that one.
 - With no map there is no box, only the arrow as always. Naver Map has the same box as the others (1.7.48); over Android Auto it sends an arrow instead of a map, so its first zoom is the widest.
@@ -1564,7 +1566,7 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 
 - **Update**: MGU Store, Check now on the source → **Installed → HUD Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
 - **Stop for a while**: Basic settings → Car settings → App and driver → App operation → **Stop app (no auto start)**.
-- **Stock in some modes**: HUD / CLUSTER display setting → that mode → **Stock display** (the cluster: **Stock · Map on cluster**).
+- **Stock in some modes**: HUD / CLUSTER display setting → that mode → **Stock display** (the cluster: **Stock**).
 - **Remove**: MGU Store → Installed → HUD Redline → remove.
 
 ## 12. All designs

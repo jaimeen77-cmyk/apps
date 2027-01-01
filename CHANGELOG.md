@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.89 (the cluster: Stock and Map on cluster chosen apart; phone app and helper unchanged)
+
+- The user, from a mock-up: a drive mode of the cluster shows Redline app, Stock or BC mode. Stock · Map on cluster is now **Stock** with **Map on cluster: On / Off** beside it, and Favorite is gone from the cluster's row (one chosen before shows until another is pressed; the HUD keeps its own).
+- BC mode has **Map on cluster: On / Off** for all its pages: off, no page shows the map; on, as each page has it. Every BC page of the cluster, with a Redline screen, Stock or No change, has its own **Give way to Map on cluster: On / Off** (`map` in `bcPages` and `clusterModeSetup`; the page in step says its own in `bcClusterMap`).
+- As it was until chosen: Stock modes and pages saved before show the map; a Redline page gives way as its drive mode did. Only a drive mode newly set to Stock is without the map.
+- Without the map: it is hosted on the HUD and shown nowhere (`zoom-map.js`, cluster-render's `hide`). That holds only while this app draws something on the HUD, and needs a renderer with `host_hide`. The turn zoom map still shows it on the HUD before a turn.
+- Tested on a PC, not yet in a car. Tests: `cluster-map` (new), `mode-own`, `mode-fav`.
+
 ## HUD Redline 1.7.88 (what the marks' colours mean; the names of screens from the phone; a BC page follows the common screen; QR log collection under Basic settings; phone app and helper unchanged)
 
 - The user, from a mock-up: the first screen of HUD display setting says at the top right what Common and Each its own mean (Common + own, the row at the bottom alone, is explained beside it); the common one is filled dark green, so that it is told apart from Common + own. The cards have the marks' colours: As Comfort has Comfort's, BC mode and a favourite the orange.

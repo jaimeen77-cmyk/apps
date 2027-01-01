@@ -87,10 +87,12 @@ for(const [w,of] of [['mode-sport',c=>c.at('sport')],['page-trip',c=>c.p.decoCfg
 // (the user) with nothing set apart the button stays, dim: a press changes nothing
 {const c=car({hudDesign:'rl-standard'});M.open(c.p,'hud','mode-sport');assert(/공통을 따르는 중/.test(c.said())&&!c.find('deco-follow'));const b=JSON.stringify(c.v);c.tap('deco-following');same(JSON.stringify(c.v),b);same(c.p.open,'deco');c.end();}
 
-// 10. giving way to Waze is chosen in a mode of BC pages or a favorite too; not where the stock display shows
+// 10. (1.7.89) Map on cluster: BC mode has a switch for all its pages, a favorite chosen before keeps its giving way, the stock display with or without the map
 {const c=car({favorite1:JSON.stringify({version:1,savedAt:1,values:{clusterDesign:'rl-calm'}}),clusterModeSetup:JSON.stringify({sport:{out:'bc'},comfort:{out:'fav1'},eco:{out:'stock'},other:{out:'comfort'}})}),cfg=()=>P.settings(c.v);
- for(const [g,m] of [['sport','SPORT'],['comfort','COMFORT']]){M.open(c.p,'cluster','mode-'+g);same(D.wazeYield(cfg(),m),false);c.tap('deco-waze');same(D.wazeYield(cfg(),m),true);same(c.own(g,'cluster').out,g==='sport'?'bc':'fav1');c.tap('done');assert(/Map on cluster 양보/.test(c.said()));}
- M.open(c.p,'cluster','mode-eco');assert(!c.find('deco-waze'));c.end();}
+ M.open(c.p,'cluster','mode-comfort');assert(!c.find('out-fav'),'no favorite on the cluster');assert(c.find('out-fav')===undefined);same(D.wazeYield(cfg(),'COMFORT'),false);c.tap('deco-waze');same(D.wazeYield(cfg(),'COMFORT'),true);same(c.own('comfort','cluster').out,'fav1');c.tap('done');
+ M.open(c.p,'cluster','mode-sport');c.tap('deco-waze');eq([c.own('sport','cluster').map,c.own('sport','cluster').waze],['off',undefined]);c.tap('done');
+ // saved before: with the map, as it was; chosen anew: without; BC mode chosen anew: with
+ same(D.mapHidden(cfg(),'ECO_PRO'),false);M.open(c.p,'cluster','mode-eco');c.tap('out-stock');same(D.mapHidden(cfg(),'ECO_PRO'),false,'pressed again: kept');c.tap('deco-waze');same(D.mapHidden(cfg(),'ECO_PRO'),true);c.tap('deco-waze');c.tap('out-redline');c.tap('out-stock');same(D.mapHidden(cfg(),'ECO_PRO'),true);c.tap('out-bc');same(c.own('eco','cluster').map,undefined);c.end();}
 
 // 11. another driver while a menu is open: it closes, and Back puts nothing of the driver before into theirs
 for(const w of ['mode-sport','mode-common','page-trip'])for(const at of ['menu','place','phone']){const c=car({hudDesign:'rl-standard',hudWeather:'off'});if(at==='place')M.step(c.p,'place','hud',w);else M.open(c.p,'hud',w);if(at==='phone')c.tap('deco-phone');

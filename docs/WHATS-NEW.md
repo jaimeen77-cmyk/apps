@@ -21,6 +21,15 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.89: Stock and Map on cluster chosen apart on the cluster
+
+- **Drive modes**: Redline app, Stock or BC mode. Stock has **Map on cluster: On / Off**. The cluster's Favorite button is gone; one chosen before shows until another button is pressed.
+- **BC mode**: with **Map on cluster: Off** no page shows the map; On: as each page has it.
+- **BC pages**: **Give way to Map on cluster: On / Off** is below This screen, Stock and No change.
+- Modes and pages that were on "Stock · Map on cluster" still show the map. A drive mode newly set to Stock starts with it off.
+- The map can be hidden only while Redline shows something on the HUD.
+- Tested on a PC, not yet in a car. The lead-car helper and the phone app are unchanged.
+
 ## 1.7.88: what the colours mean, and the names of screens from the phone
 
 - The first screen of **HUD display setting** says at its top right what **Common** and **Each its own** mean. Common is filled dark green, so it is told apart from Common + own. The drive modes' and BC pages' cards have the same colours.
