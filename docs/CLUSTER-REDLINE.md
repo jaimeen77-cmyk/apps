@@ -810,7 +810,7 @@ On the page:
 - **power.log**, **ar.log**: 1.5.110's power-off log and the AR navigation log; downloadable while left over, deleted with **Delete logs**.
 - **services.txt**: the car's list of vehicle services (helper 0.9.0+, read only), to find why a feature does not work on another car.
 - **probe.txt**: values that come only as root, such as the weather and the park distance, and whether the car offers them (helper 0.11.1+). From helper 0.12.1 its top says **what the helper reads**: whether the car offers the front camera's objects, the lanes, the radar and the traffic light camera, how many came and how long ago, and the position, ACC, parking radar and turn signal requests, so one file tells whether lane lines, side lanes and the headway work on another car.
-- **All at once**: everything in one tar.gz.
+- **Choose** (1.7.92): tick the files and press **선택한 파일 받기** to get one zip. The problem report is on the same page, which the QR of **Report a problem** opens too; **모두 선택** ticks everything.
 
 The bottom **Weather recognition** and **Park distance** lines show what the helper receives now.
 

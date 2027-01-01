@@ -68,6 +68,10 @@
       "mode": "0644"
     },
     {
+      "path": "pick.js",
+      "mode": "0644"
+    },
+    {
       "path": "cams.js",
       "mode": "0644"
     },

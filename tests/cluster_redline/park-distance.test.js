@@ -54,7 +54,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
   /* (0.13.31) the gauges' group: only the four fields they read */
   assert.deepStrictEqual([].concat.apply([],P.wanted(['eco']).map(t=>t[1])).sort(),P.ECO_FIELDS.slice().sort());assert(!P.wanted(['eco']).some(t=>/Powertrain$|ResetLogic|ConsumptionHistory2/.test(t[0])));assert(P.wanted(['weather']).some(t=>t[1].indexOf('wiper')>=0));}
  {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/memory/.test(String(out.b)));
-  const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
+  const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/value="probe\.txt"/.test(pg.b));}
  lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/memory/.test(lead.probeText()),'the probe log kept');
  const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.15.76');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
