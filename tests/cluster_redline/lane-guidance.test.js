@@ -10,7 +10,12 @@ const blocked=JSON.parse(JSON.stringify(row));blocked.rows[0].lanes[1].additiona
 // (1.7.17) the preferred lane: only among several highlighted ones, and only a highlighted one
 {const L=(d,h,o)=>Object.assign({directionToFollow:h?d:'NONE',directionsToFollow:h?[d]:[],otherDirections:h?[]:[d],isHighlighted:h,additionalLaneInfo:'NONE'},o),of=(lanes,i)=>decode({rows:[{lanes,recommendedCarPositionLaneIndex:i}]}).lanes.map(l=>!!l.best);
  const two=[L('STRAIGHT_ON',false),L('RIGHT',true),L('RIGHT',true)];
- assert.deepStrictEqual(of(two,1),[false,true,false]);assert.deepStrictEqual(of(two,2),[false,false,true]);
+ assert.deepStrictEqual(of(two,1),[false,true,false]);
+ // (1.7.82) the rightmost lane to take is what the car says whatever the phone prefers: not marked, all lit alike
+ assert.deepStrictEqual(of(two,2),[false,false,false]);
+ const naver=[L('LEFT',false),L('STRAIGHT_ON',true,{otherDirections:['LEFT']}),L('STRAIGHT_ON',true),L('STRAIGHT_ON',true),L('RIGHT',false)];
+ assert.deepStrictEqual(of(naver,3),[false,false,false,false,false],'the cafe photo');assert.deepStrictEqual(of(naver,1),[false,true,false,false,false]);
+ assert.deepStrictEqual(decode({rows:[{lanes:naver,recommendedCarPositionLaneIndex:3}]}).lanes.map(l=>l.highlighted),[false,true,true,true,false]);
  for(const i of [0,3,255,-1,null,undefined,'1',1.5])assert.deepStrictEqual(of(two,i),[false,false,false],'index '+i);
  assert.deepStrictEqual(of([L('STRAIGHT_ON',false),L('RIGHT',true)],1),[false,false],'one lane to take: as before');
  assert.deepStrictEqual(of([L('RIGHT',true),L('RIGHT',true),L('RIGHT',true,{additionalLaneInfo:'BLOCKED'})],2),[false,false,false],'a blocked lane is not preferred');

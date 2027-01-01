@@ -22,8 +22,13 @@ function decode(value){
  // when more than one is highlighted and the index names one of those (255 or none: not known). The car's own navigation
  // (nav-capture.log, 2026-12-24 and 26) leaves the index at 255 and highlights that one alone; the others that fit have
  // their directions to follow too: they are lit as CarPlay's are.
+ // (1.7.82, a CarPlay driver with Naver Map) the car's index for the phone is not the lane the phone prefers: it was the
+ // rightmost highlighted lane each time (the cafe's photos: three to take, the phone prefers the left one, the index said the
+ // right one; redline-nav-carplay-2026-11-09.txt: the right one of two too). That one is therefore not marked; an index that
+ // names another highlighted lane is no such default and still is.
  let best=row.recommendedCarPositionLaneIndex;
- if(lanes.every(Boolean)&&!(Number.isInteger(best)&&lanes[best])&&lanes.filter(l=>l.highlighted).length===1){
+ if(Number.isInteger(best)&&row.lanes[best]&&!row.lanes.some((l,i)=>i>best&&l&&l.isHighlighted===true))best=null;
+ else if(lanes.every(Boolean)&&!(Number.isInteger(best)&&lanes[best])&&lanes.filter(l=>l.highlighted).length===1){
   best=lanes.findIndex(l=>l.highlighted);
   if(list(row.lanes[best].directionsToFollow).length)lanes.forEach((l,i)=>{if(!l.blocked&&list(row.lanes[i].directionsToFollow).length)l.highlighted=true;});
  }
