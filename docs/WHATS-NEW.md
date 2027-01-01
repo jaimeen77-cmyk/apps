@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.59) on the phone. Update the lead-car helper to 0.15.71 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.59) on the phone. Update the lead-car helper to 0.15.72 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.83: lane value check (to collect a log)
+
+- A record to find out whether the lane a CarPlay navigation prefers can be shown on the HUD. Off by default; the HUD does not change.
+- Switch on **Lane value check** in QR log collection, drive with a CarPlay navigation guiding, then switch the QR on there and download **nav-capture.log**.
+- No road name, destination or place is recorded. Needs the lead-car helper 0.15.72. Tested on a PC, not yet in a car.
 
 ## 1.7.82: CarPlay's preferred lane tile was on the wrong lane
 
