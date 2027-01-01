@@ -44,7 +44,7 @@ if(stage){const js=path.join(stage,'source/javascript'),draw=require(path.join(j
  const a=draw.drawSized(draw.SAMPLE,200,220),b=draw.drawSized(Object.assign({},draw.SAMPLE,{gear:'D'}),300,330);assert(lit(a)>5000&&lit(b)>10000,'drawn');
  assert.notStrictEqual(draw.key(draw.SAMPLE),draw.key(Object.assign({},draw.SAMPLE,{rear:[F,F,F,F,F,F,F,F]})));
  // the right rear corner lit (byte 5: the right half's sector 1) is drawn right of the car, not in the middle
- const im=draw.drawSized(Object.assign({},draw.SAMPLE,{rear:[F,F,F,F,30,F,F,F],left:[F,E,E,E,E,F],right:[F,E,E,E,E,F],m:30}),300,330);let xs=0,n=0;
- for(let y=0;y<300;y++)for(let x=0;x<300;x++){const i=(y*300+x)*4;if(im.d[i]>200&&im.d[i+1]<80&&im.d[i+2]<80&&im.d[i+3]>200&&y>200&&y<290){xs+=x;n++;}}
+ const im=draw.drawSized(Object.assign({},draw.SAMPLE,{rear:[F,F,F,F,30,F,F,F],left:[F,E,E,E,E,F],right:[F,E,E,E,E,F],m:30}),300,330),off=draw.drawSized(Object.assign({},draw.SAMPLE,{rear:[F,F,F,F,F,F,F,F],left:[F,E,E,E,E,F],right:[F,E,E,E,E,F],m:null}),300,330);let xs=0,n=0;   // (off: 1.7.81, the car's own red lamps)
+ for(let y=0;y<300;y++)for(let x=0;x<300;x++){const i=(y*300+x)*4;if(im.d[i]>200&&im.d[i+1]<80&&im.d[i+2]<80&&im.d[i+3]>200&&im.d[i+1]!==off.d[i+1]&&y>200&&y<290){xs+=x;n++;}}
  assert(n>20&&xs/n>185,'right corner: x '+(n?Math.round(xs/n):'-'));}
 console.log('pdc radar ok');

@@ -6,29 +6,28 @@ const stage = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/c
 const { draw, difference, W, H, layout: L } = require(path.join(stage, 'source/javascript/draw'));
 const { settings } = require('../../apps/cluster_redline/policy');
 const { Canvas } = require(path.join(stage, 'source/javascript/kit/canvas'));
-const text = Canvas.prototype.text, labels = [], seams = [];
-const line = Canvas.prototype.line;
+const text = Canvas.prototype.text, labels = [];
 Canvas.prototype.text = function(value, x, y, size) { labels.push({ value: String(value), x, y, size }); return text.apply(this, arguments); };
-Canvas.prototype.line = function(x, y, x2, y2) { if (y === L.top && y2 === L.bottom) seams.push(x); return line.apply(this, arguments); };
 const normal = { rpm: 3400, gear: 'D4', shift: false, torqueNm: 380, powerPS: 227, torquePeak: 400, powerPeak: 250, config: settings({clusterAlertStyle:'bar'}) };
 const face = draw(normal);
-Canvas.prototype.text = text; Canvas.prototype.line = line;
-assert.strictEqual(seams.length, 13, '7000 RPM uses exactly 14 cells (two per 1000)');
-assert(labels.some((l) => l.value === 'D4' && l.size === 74));
+Canvas.prototype.text = text;
+// (1.7.81) the bar in pieces of 500 rpm, a dark gap between two
+{ let gaps = 0, dark = false; const y = 132, x1 = L.right - 10, full = draw(Object.assign({}, normal, { rpm: 0, config: settings({ clusterAlertStyle: 'bar' }) })); for (let x = L.left + 12; x < x1; x++) { const a = full.d[(y * W + x) * 4 + 3] < 120; if (a && !dark) gaps++; dark = a; } assert.strictEqual(gaps, 13, '7000 RPM uses exactly 14 cells (two per 1000)'); }
+assert(labels.some((l) => l.value === '4' && l.size >= 90) && labels.some((l) => l.value === 'D' && l.size === 30), 'the gear, its letter small beside it');
 assert(labels.some((l) => l.value === 'RPM' && l.y > L.bottom));
 assert(labels.some((l) => l.value === 'Boost'));
 assert(labels.some((l) => l.value === 'Torque'));
-assert.deepStrictEqual(labels.filter((l) => l.y === 187).map((l) => l.value), ['0', '1', '2', '3', '4', '5', '6', '7']);
+assert.deepStrictEqual([...new Set(labels.filter((l) => l.y === 189).map((l) => l.value))], ['0', '1', '2', '3', '4', '5', '6', '7']);
 assert(!labels.some((l) => /REDLINE|SHIFT|SPORT|변속|레드라인/.test(l.value)));
 function px(cv, x, y) { return Array.from(cv.d.slice((y * W + x) * 4, (y * W + x) * 4 + 4)); }
 for (const point of [[0, 0], [50, 240], [1030, 240], [W - 1, H - 1], [544, 300]]) assert.strictEqual(px(face, point[0], point[1])[3], 0, 'empty widget space must preserve stock cluster');
 let visible = 0;
 for (let i = 3; i < face.d.length; i += 4) if (face.d[i]) visible++;
 assert(visible < W * H * 0.25, 'must not reintroduce an opaque rectangular background');
-assert.deepStrictEqual(px(face, 250, (L.alertTop + L.alertBottom) / 2), [0, 0, 0, 255], 'unlit LED cells are solid black, without a faint glow');
+{ const p = px(face, 250, 70); assert(p[3] > 200 && Math.max(p[0], p[1], p[2]) < 60, 'the unlit alert line is dark: ' + p); }
 const partial = draw(Object.assign({}, normal, { rpm: 5000, gear: 'S4' }));
-assert(px(partial, 250, (L.alertTop + L.alertBottom) / 2)[1] > 100);
-assert.deepStrictEqual(px(partial, 840, (L.alertTop + L.alertBottom) / 2), [0, 0, 0, 255]);
+assert(px(partial, 250, 70)[1] > 100);
+assert(Math.max(...px(partial, 840, 70).slice(0, 3)) < 60);
 function redDigits(cv) {
     let n = 0;
     for (let y = 205; y < 285; y++) for (let x = 300; x < 800; x++) {
@@ -59,4 +58,4 @@ const atlas = JSON.parse(fs.readFileSync(path.join(stage, 'source/javascript/kit
 const src = ['app.js', 'draw.js', 'policy.js', 'kit/app-spec.json', 'kit/locale.json'].map((f) => fs.readFileSync(path.join(stage, 'source/javascript', f), 'utf8')).join('\n');
 for (const ch of src) if (/[가-힣]/.test(ch)) assert(atlas[ch.charCodeAt(0)], 'Missing Korean glyph: ' + ch);
 }
-console.log('PASS: transparent stock-preserving face, compact layout, 14 RPM cells, black unlit LEDs, shift digits, D4/S4, exact alpha-aware frame deltas and Korean glyphs');
+console.log('PASS: transparent stock-preserving face, compact layout, 14 RPM cells, a dark unlit alert line, shift digits, D4/S4, exact alpha-aware frame deltas and Korean glyphs');

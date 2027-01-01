@@ -36,7 +36,7 @@
  */
 const { Canvas, withAlpha } = require('./kit/canvas');
 const fonts = require('./kit/fonts');
-const M = require('./rl-hud-m'), X = require('./rl-hud-x');
+const M = require('./rl-hud-m'), X = require('./rl-hud-x'), FINE = require('./rl-hud-fine');
 
 const IW = 400, IH = 130;
 const STD_RPM = { x: 108, y: 106, size: 40 };   // (1.6.1) Standard's rpm number: under the bar, left of the readouts
@@ -306,6 +306,7 @@ function drawLayer(cv0, f, layer) {
     const o = f.opts, d = f.d, P = palette(o.style === 'vfd' ? 'vfd' : o.palette), cue = f.cue;
     // f.only: one element ('gear', 'mode', 'alert', 'rpm', 'gauge', 'read' or 'readA'..'readD'), else all
     const want = (part) => !f.only || f.only === part;
+    if (FINE.mine(f)) { FINE.draw(cv, f, layer, { P: P, gearText: gearText, gearFont: gearFont, scaled: scaled }); return; }   // (1.7.81) the HUD's look of seven
     if (X.STYLES.includes(o.style)) { X.drawX(cv, f, layer, { P: P, gearText: gearText, gearFont: gearFont, scaled: scaled }); return; }
     if (o.style === 'arc' || o.style === 'ramp' || o.style === 'dial') {
         M.drawM(cv, f, layer, { P: P, gearText: gearText, drawDown: drawDown, lightCol: lightCol, RACE_BLUE: RACE_BLUE, gearFont: gearFont, seg7: seg7, seg7text: seg7text, tube: nixieOn(f), ink: NIXIE_INK });

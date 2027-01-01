@@ -5,7 +5,9 @@
 // <= 150 cm green, then orange, then red (LIMITS: front 100 / 60, rear 80 / 60, sides 80 / 50; 1.5.24); 253 / 254 dark. The nearest distance under the car in its colour; the gear
 // (R / D / N) at the top left. Dark is see-through on the HUD glass. (The canvas is loaded when drawing.)
 const DW = 300, DH = 330, CAR_W = 150, CAR_H = 189, TOP = 40;
-const COL = { near: [255, 52, 44], mid: [255, 176, 32], far: [61, 220, 106] }, DIM = [90, 100, 112];
+// (1.7.81, the Figma drawings) a lit band has a light edge and a soft glow; the others of its sector a little of its colour
+const COL = { near: [255, 68, 56], mid: [255, 176, 32], far: [55, 224, 122] }, DIM = [29, 39, 50], EDGE = { near: [255, 176, 168], mid: [255, 226, 160], far: [176, 255, 208] };
+const tint = (c) => c.map((n, i) => Math.round(DIM[i] * 0.55 + n * 0.28)), LIGHT = [[6, 26], [3, 46]], NEAREST = [[10, 40], [6, 70], [3, 110]];
 const BANDS = { near: [3, 12], mid: [15, 24], far: [27, 36] }, ORDER = ['far', 'mid', 'near'];
 const hex = (c) => '#' + c.map((n) => n.toString(16).padStart(2, '0')).join('');
 // (1.5.23, the user's car: the front sensors' alarm already red where the radar showed orange) the front sectors change
@@ -16,9 +18,9 @@ function bandOf(cm, where) { const L = LIMITS[where === true ? 'front' : where] 
 // middle: points [x, y, nx, ny] (the outward normal)
 function halfPath(cx, cy, hw, R, L1, s, v) {
     const pts = [];
-    for (let d = L1; d > 0; d -= 1) pts.push([cx + s * hw, cy - v * (R + d), s, 0]);
-    for (let a = 0; a <= 90; a += 5) { const r = a * Math.PI / 180, nx = s * Math.cos(r), ny = v * Math.sin(r); pts.push([cx + s * (hw - R) + nx * R, cy - v * R + ny * R, nx, ny]); }
-    for (let x = hw - R; x >= 0; x -= 1) pts.push([cx + s * x, cy, 0, v]);
+    for (let d = L1; d > 0; d -= 0.5) pts.push([cx + s * hw, cy - v * (R + d), s, 0]);
+    for (let a = 0; a <= 90; a += 1.5) { const r = a * Math.PI / 180, nx = s * Math.cos(r), ny = v * Math.sin(r); pts.push([cx + s * (hw - R) + nx * R, cy - v * R + ny * R, nx, ny]); }
+    for (let x = hw - R; x >= 0; x -= 0.5) pts.push([cx + s * x, cy, 0, v]);
     return pts;
 }
 // near (1.5.25, the user): the nearest distance when its sector glows (Nearest glow on), its band widened in its colour
@@ -26,23 +28,15 @@ function bumper(cv, cx, cy, hw, R, L1, s, v, dist, near) {
     const p = halfPath(cx, cy, hw, R, L1, s, v), L = [0];
     for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
     const T = L[L.length - 1], gap = 2;
+    // one band of a sector as one shape (no seams): r0..r1 out from the bumper, a..b along it
+    const strip = (a, b, r0, r1, c) => { const q = p.filter((n, k) => L[k] >= a && L[k] <= b); if (q.length > 1) cv.fill(q.map((n) => [n[0] + n[2] * r1, n[1] + n[3] * r1]).concat(q.slice().reverse().map((n) => [n[0] + n[2] * r0, n[1] + n[3] * r0])), c); };
     dist.forEach((dcm, i) => {
         const b = bandOf(dcm, v < 0 ? 'front' : 'rear'), t0 = T * i / 4 + gap / 2, t1 = T * (i + 1) / 4 - gap / 2;
-        if (b && near !== null && near !== undefined && dcm === near) [[10, 40], [6, 70], [3, 110]].forEach(([g, a]) => {
-            const [r0, r1] = BANDS[b];
-            for (let k = 0; k < p.length - 1; k++) {
-                if (L[k + 1] < t0 - g || L[k] > t1 + g) continue;
-                const q = p[k], e = p[k + 1];
-                cv.convex([[q[0] + q[2] * (r0 - g), q[1] + q[3] * (r0 - g)], [q[0] + q[2] * (r1 + g), q[1] + q[3] * (r1 + g)], [e[0] + e[2] * (r1 + g), e[1] + e[3] * (r1 + g)], [e[0] + e[2] * (r0 - g), e[1] + e[3] * (r0 - g)]], COL[b].concat([a]));
-            }
-        });
+        if (b) (near !== null && near !== undefined && dcm === near ? NEAREST : LIGHT).forEach(([g, a]) => strip(t0 - g, t1 + g, BANDS[b][0] - g, BANDS[b][1] + g, COL[b].concat([a])));
         ORDER.forEach((name) => {
-            const [r0, r1] = BANDS[name], c = b === name ? COL[name].concat([255]) : DIM.concat([b && ORDER.indexOf(name) < ORDER.indexOf(b) ? 110 : 40]);
-            for (let k = 0; k < p.length - 1; k++) {
-                if (L[k + 1] < t0 || L[k] > t1) continue;
-                const a = p[k], e = p[k + 1];
-                cv.convex([[a[0] + a[2] * r0, a[1] + a[3] * r0], [a[0] + a[2] * r1, a[1] + a[3] * r1], [e[0] + e[2] * r1, e[1] + e[3] * r1], [e[0] + e[2] * r0, e[1] + e[3] * r0]], c);
-            }
+            const [r0, r1] = BANDS[name], on = b === name;
+            strip(t0, t1, r0, r1, (on ? COL[name] : b && ORDER.indexOf(name) < ORDER.indexOf(b) ? tint(COL[b]) : DIM).concat([255]));
+            if (on) strip(t0, t1, r1 - 2.6, r1, EDGE[name].concat([255]));
         });
     });
 }
@@ -50,13 +44,16 @@ function side(cv, x, top, h, dir, dist, near) {
     const step = h / dist.length, bw = 9, gap = 3;
     dist.forEach((d, i) => {
         const b = bandOf(d, 'side'), y = top + i * step + 1.5, hh = step - 3;
-        if (b && near !== null && near !== undefined && d === near) { const k = ['near', 'mid', 'far'].indexOf(b), xx = dir < 0 ? x - 3 - (k + 1) * bw - k * gap : x + 3 + k * (bw + gap); [[7, 40], [4.5, 70], [2.5, 110]].forEach(([g, a]) => cv.roundRect(xx - g, y - g, bw + 2 * g, hh + 2 * g, 2.5 + g, COL[b].concat([a]))); }
+        if (b) { const k = ['near', 'mid', 'far'].indexOf(b), xx = dir < 0 ? x - 3 - (k + 1) * bw - k * gap : x + 3 + k * (bw + gap); (near !== null && near !== undefined && d === near ? [[7, 40], [4.5, 70], [2.5, 110]] : [[4.5, 26], [2.5, 46]]).forEach(([g, a]) => cv.roundRect(xx - g, y - g, bw + 2 * g, hh + 2 * g, 2.5 + g, COL[b].concat([a]))); }
         ['near', 'mid', 'far'].forEach((name, k) => {
             const xx = dir < 0 ? x - 3 - (k + 1) * bw - k * gap : x + 3 + k * (bw + gap);
-            cv.roundRect(xx, y, bw, hh, 2.5, b === name ? COL[name].concat([255]) : DIM.concat([b && k > ['near', 'mid', 'far'].indexOf(b) ? 110 : 40]));
+            cv.roundRect(xx, y, bw, hh, 2.5, (b === name ? COL[name] : b && k > ['near', 'mid', 'far'].indexOf(b) ? tint(COL[b]) : DIM).concat([255]));
+            if (b === name) cv.roundRect(dir < 0 ? xx + 0.8 : xx + bw - 3.2, y + 1, 2.4, hh - 2, 1.2, EDGE[name].concat([255]));
         });
     });
 }
+/** The scaled canvas as lit.js wants it. */
+const at = (cv, k) => ({ text: (...a) => cv.text(...a), textWidth: (...a) => cv.textWidth(...a), raw: (fn) => fn(cv.canvas, k, k, 0, 0) });
 const carCache = {};
 function car(w, h) { const k = w + 'x' + h; if (!carCache[k]) { Object.keys(carCache).forEach((n) => delete carCache[n]); carCache[k] = require('./door-alert').drawSized([], w, h); } return carCache[k]; }
 /** v: {front: [8], rear: [8], left: [6], right: [6], m: nearest cm | null, gear: 'R' | 'D' | 'N' | ''} */
@@ -77,8 +74,11 @@ function drawSized(v, w, h, hold) {
     side(cv, cx - hw, sideTop, sideH, -1, v.left, near); side(cv, cx + hw, sideTop, sideH, 1, v.right, near);
     // the nearest in the colour of the side it is on (a front one with the front's limits)
     const has = (a) => typeof v.m === 'number' && (a || []).indexOf(v.m) >= 0, b = bandOf(v.m, has(v.front) ? 'front' : has(v.rear) ? 'rear' : 'side');
-    if (b) cv.text(v.m + ' cm', cx, DH - 8, 30, hex(COL[b]), { align: 'center', font: 'bold', literal: true });
-    if (v.gear) cv.text(v.gear, 14, 26, 22, '#e6edf5', { font: 'bold', literal: true });
+    if (b) {
+        const o = { font: 'bold', literal: true }, n = String(v.m), w1 = cv.textWidth(n, 32, o), x = cx - (w1 + 5 + cv.textWidth('cm', 20, o)) / 2, y = DH - 8, LIT = require('./lit');
+        if (b === 'near') LIT.text(at(cv, k), n, x, y, 32, 'red', o); else cv.text(n, x, y, 32, hex(COL[b]), o); cv.text('cm', x + w1 + 5, y, 20, hex(COL[b].map((c) => Math.round(c * 0.85 + 30))), o);
+    }
+    if (v.gear) { cv.roundRect(6, 5, 32, 32, 8, '#5b6c7e'); cv.roundRect(7.3, 6.3, 29.4, 29.4, 6.8, '#1a242f'); cv.text(v.gear, 22, 29.5, 23, '#e6edf5', { align: 'center', font: 'bold', literal: true }); }
     out.blit(cv.canvas, Math.round((w - cv.canvas.w) / 2), Math.round((h - cv.canvas.h) / 2));
     return out;
 }

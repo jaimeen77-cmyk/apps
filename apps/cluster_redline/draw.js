@@ -1,22 +1,17 @@
 'use strict';
 const { Canvas } = require('./kit/canvas');
 const { drawMark } = require('./m-mark');
-const rpmColors = require('./rpm-colors');
+const FINE = require('./fine-face');   // (1.7.81) how the default design is painted, as on the HUD
 const {part}=require('./component-canvas');
 const {drawAux}=require('./aux-draw');
 const {alertState}=require('./hud-draw'),evLook=require('./electric-power').lookOf;
-const fonts=require('./kit/fonts'),RL=require('./redline-hud');
+const BT=require('./bold-text'),RL=require('./redline-hud');
 const W = 1088, H = 480;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-const C = { track: '#1b212b', text: '#f4f7fb', red: '#ff2a2a' };
 const L = { left: 220, right: 868, slant: 14, top: 112, bottom: 153,
     alertTop: 59, alertBottom: 77, miniHeight: 26, markTop: 17, markBottom: 436 };
-// Depth for the cluster RPM bar: whole-length translucent overlays on the flat bands,
-// so the colour slices keep no seams (lit/gloss top and shaded bottom on the fill,
-// inner shadow on the track). The HUD keeps its flat bar (dark overlays dim a HUD).
-function shade(c,x0,x1,top,bottom,slant,t0,t1,col){if(x1<=x0)return;const h=bottom-top,a=slant*(1-t0),b=slant*(1-t1);c.quad([[x0+a,top+h*t0],[x1+a,top+h*t0],[x1+b,top+h*t1],[x0+b,top+h*t1]],col);}
-function lit(c,x0,x1,top,bottom,slant){shade(c,x0,x1,top,bottom,slant,0,0.45,'#ffffff3a');shade(c,x0,x1,top,bottom,slant,0.06,0.2,'#ffffff3c');shade(c,x0,x1,top,bottom,slant,0.68,1,'#00000066');}
-function recess(c,x0,x1,top,bottom,slant){shade(c,x0,x1,top,bottom,slant,0,0.32,'#00000070');shade(c,x0,x1,top,bottom,slant,0.85,1,'#ffffff14');}
+// the bar's places for fine-face.js; the round alert's ring, the gear inside it
+const BAR={left:L.left,right:L.right,slant:L.slant,barTop:L.top,barBottom:L.bottom,tickBaseline:189,alertTop:64,alertHalf:4},RING={cx:W/2,cy:364,r:62},bold=c=>BT.look(c,{grow:1});
 // A Redline app layout chosen for the cluster replaces the cluster face: each element painted at its
 // final size, placed by Whole layout (the RPM gauge part) and its own move, size and hide.
 function drawRedline(state,target){
@@ -46,39 +41,27 @@ function draw(state,target) {
     if(!target)cv.clear([0,0,0,0]);
     if(!cfg.clusterMarkTopHidden)part(cv,cfg,'cluster','MarkTop',{x:W/2-44,y:L.markTop,w:88,h:28},c=>drawMark(c,W/2,L.markTop));
     if(!cfg.clusterMarkBottomHidden)part(cv,cfg,'cluster','MarkBottom',{x:W/2-44,y:L.markBottom,w:88,h:28},c=>drawMark(c,W/2,L.markBottom));
-    const span=L.right-L.left-L.slant;
-    const gaugeBounds={x:204,y:L.top-5,w:680,h:90},band=(c,a,b,color)=>{if(b<=a)return;const xa=L.left+span*a/cfg.maxRpm,xb=L.left+span*b/cfg.maxRpm;c.quad([[xa+L.slant,L.top],[xb+L.slant,L.top],[xb,L.bottom],[xa,L.bottom]],color);};
-    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{band(c,0,cfg.maxRpm,C.track);if(!ev)band(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');recess(c,L.left,L.left+span,L.top,L.bottom,L.slant);},'track');
-    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{
-        const polygon=(a,b,color)=>{if(b<=a)return;const xa=L.left+span*a/cfg.maxRpm,xb=L.left+span*b/cfg.maxRpm;c.quad([[xa+L.slant,L.top],[xb+L.slant,L.top],[xb,L.bottom],[xa,L.bottom]],color);};
-        const top=clamp(rpm,0,cfg.maxRpm);
-        if(ev)polygon(0,top,ev.col);else for(let r=0;r<top;r+=50)polygon(r,Math.min(r+75,top),rpmColors.colorAt(r,cfg));
-        if(top>0)lit(c,L.left,L.left+span*top/cfg.maxRpm,L.top,L.bottom,L.slant);
-    },'fill');
-    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{
-        for(let r=500;r<cfg.maxRpm;r+=500){const x=L.left+span*r/cfg.maxRpm;c.line(x+L.slant,L.top,x,L.bottom,0.7,'#05060a');}
-        if(!ev)for(let r=0;r<=cfg.maxRpm;r+=500){const x=L.left+span*r/cfg.maxRpm,major=r%1000===0,color=r>=cfg.redlineRpm?C.red:'#b8c2d1';c.line(x,L.bottom+5,x,L.bottom+(major?13:9),1,color);if(major)c.text(String(r/1000),x,187,22,color,{align:'center',font:'num'});}
-    },'ticks');
-    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{const top=clamp(rpm,0,cfg.maxRpm);if(top>0){const x=L.left+span*top/cfg.maxRpm;c.line(x+L.slant,L.top-2,x,L.bottom+2,3,C.text);}},'cursor');
-    const gear=typeof state.gear==='string'&&/^(?:[DSM]?(?:[1-9]|10)|P|R|N|D|--)$/.test(state.gear)?state.gear:'--';
-    const gearWidth=cv.textWidth(gear,74,{font:'bold',literal:true}),font=fonts.get('bold',74,gear),glyphs=font?Array.from(gear,c=>font.glyphs[c.codePointAt(0)]).filter(Boolean):[];
-    const scale=font?74/font.size:1,top=glyphs.length?Math.min.apply(null,glyphs.map(g=>g[5]))*scale:-54,bottom=glyphs.length?Math.max.apply(null,glyphs.map(g=>g[5]+g[3]))*scale:0,diameter=(gear==='--'&&font&&font.glyphs[68]?font.glyphs[68][3]*scale:bottom-top)*0.7;
-    const circleX=W/2-gearWidth/2-12-diameter/2,circleY=400+(top+bottom)/2,alert=alertState(state);
-    part(cv,cfg,'cluster','Alert',cfg.clusterAlertStyle==='circle'?{x:circleX-diameter/2-3,y:circleY-diameter/2-3,w:diameter+6,h:diameter+6}:{x:L.left-2,y:L.alertTop-2,w:span+L.slant+4,h:24},c=>{
-        if(ev)return;
-        if(cfg.clusterAlertStyle==='circle'){
-            if(alert.visible&&!alert.dark)c.arc(circleX,circleY,0,diameter/2,0,360,alert.color);
-        }else for(let i=0;i<12;i++){
-            const a=L.left+span*i/12,b=L.left+span*(i+1)/12-0.5,color=alert.dark?'#711318':alert.color;
-            c.quad([[a+L.slant,L.alertTop],[b+L.slant,L.alertTop],[b,L.alertBottom],[a,L.alertBottom]],i<alert.lit?color:'#000000');
-        }
+    const span=L.right-L.left-L.slant,circle=cfg.clusterAlertStyle==='circle',top=clamp(rpm,0,cfg.maxRpm);
+    const gaugeBounds={x:204,y:L.top-12,w:680,h:100};
+    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>FINE.track(c,BAR,span,cfg,ev),'track');
+    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>FINE.fill(c,BAR,span,cfg,top,ev&&ev.col),'fill');
+    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{if(!ev)FINE.scale(bold(c),BAR,span,cfg,23);},'ticks');
+    const gear=typeof state.gear==='string'&&/^(?:[DSM]?(?:[1-9]|10)|P|R|N|D|--)$/.test(state.gear)?state.gear:'--',alert=alertState(state);
+    part(cv,cfg,'cluster','Alert',circle?{x:RING.cx-RING.r-8,y:RING.cy-RING.r-8,w:2*RING.r+16,h:2*RING.r+16}:{x:L.left-2,y:BAR.alertTop-2,w:span+L.slant+4,h:16},c=>{
+        // (in steps of 40 rpm, as it is drawn again: render-state.js)
+        if(circle)FINE.alertRing(c,RING,cfg,ev?top:clamp(Math.round(rpm/40)*40,0,cfg.maxRpm),ev?{}:alert,ev&&ev.col);else if(!ev)FINE.alertLine(c,BAR,span,alert);
     });
-    part(cv,cfg,'cluster','RpmValue',{x:380,y:190,w:330,h:94},c=>{
+    part(cv,cfg,'cluster','RpmValue',{x:380,y:190,w:330,h:94},c0=>{const c=bold(c0);
         if(ev){c.text(ev.word,W/2,270,72,ev.col,{align:'center',font:'bold',literal:true});return;}
-        const num=String(Math.round(rpm/10)*10),size=78,nw=c.textWidth(num,size,{font:'num'}),sw=c.textWidth('RPM',22,{font:'bold',literal:true}),nx=(W-nw-10-sw)/2,tint=state.shift?C.red:C.text;
-        c.text(num,nx,270,size,tint,{font:'num'});c.text('RPM',nx+nw+10,270,22,tint,{font:'bold',literal:true});
+        const num=String(Math.round(rpm/10)*10),size=78,nw=c.textWidth(num,size,{font:'num',literal:true}),sw=c.textWidth('RPM',22,{font:'bold',literal:true}),nx=(W-nw-10-sw)/2;
+        FINE.lit(c,num,nx,270,size,state.shift?'red':'white',{font:'num',literal:true});c.text('RPM',nx+nw+10,270,22,FINE.LABEL,{font:'bold',literal:true});
     });
-    part(cv,cfg,'cluster','Gear',{x:W/2-gearWidth/2-4,y:320,w:gearWidth+8,h:96},c=>c.text(gear,W/2,400,74,C.text,{align:'center',font:'bold'}));
+    // the gear: its figure large, the letter before it (D, S, M) small above it in the ring, beside it without one
+    part(cv,cfg,'cluster','Gear',circle?{x:RING.cx-44,y:RING.cy-46,w:88,h:92}:{x:W/2-90,y:318,w:180,h:96},c0=>{
+        const c=bold(c0),m=/^([DSM])(\d+)$/.exec(gear),v=m?m[2]:gear,o={font:'bold',literal:true},room=circle?70:120;let size=circle?70:96;while(size>24&&c.textWidth(v,size,o)>room)size-=2;
+        const w=c.textWidth(v,size,o),base=circle?RING.cy+size*0.36+(m?9:0):402;FINE.lit(c,v,W/2-w/2,base,size,'white',o);
+        if(m)c.text(m[1],circle?W/2:W/2+w/2+8,circle?RING.cy-25:base-size*0.72+21,circle?23:30,FINE.LETTER,Object.assign({align:circle?'center':'left'},o));
+    });
     drawAux(cv,state,'cluster');
     return cv;
 }

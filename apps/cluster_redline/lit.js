@@ -24,13 +24,20 @@ function tone(c) { if (TONES[c]) return TONES[c]; let t = own.get(c); if (!t) { 
 const FIGURES = { white: stops([[0, '#ffffff'], [0.5, '#f4f7fb'], [1, '#b9c4d2']]), gear: stops([[0, '#ffffff'], [0.45, '#f4f7fb'], [1, '#a3b0c1']]), yellow: stops([[0, '#fff3a8'], [0.5, '#ffd522'], [1, '#d99a00']]), red: stops([[0, '#ffb3a6'], [0.5, '#ff4a36'], [1, '#c2201a']]) };
 
 /* ---------- kept while drawn ---------- */
-const gauges = new Map(), stills = new Map(), words = new Map();
+const gauges = new Map(), stills = new Map(), words = new Map(), figs = new Map();
 const IDLE = 60000; let used = 0, timer = null;
-function release() { gauges.clear(); stills.clear(); words.clear(); if (timer) clearTimeout(timer); timer = null; }
+function release() { gauges.clear(); stills.clear(); words.clear(); figs.clear(); spare.length = 0; if (timer) clearTimeout(timer); timer = null; }
 function arm(ms) { timer = setTimeout(() => { timer = null; const left = used + IDLE - Date.now(); if (left > 0 && left <= IDLE) arm(left); else release(); }, ms); if (timer && timer.unref) timer.unref(); }
 function touch() { used = Date.now(); if (!timer) arm(IDLE); }
 /** Kept by key, the longest unused one let go first. */
-function kept(map, key, make, max) { let v = map.get(key); if (v) { map.delete(key); map.set(key, v); return v; } v = make(); if (map.size >= max) map.delete(map.keys().next().value); map.set(key, v); return v; }
+function kept(map, key, make, max) { let v = map.get(key); if (v) { map.delete(key); map.set(key, v); return v; } while (map.size >= max || map === gauges && map.size && bytes() > TABLES) { const k = map.keys().next().value, old = map.get(k); map.delete(k); if (old.mem) give(old.mem); } v = make(); map.set(key, v); return v; }
+// (1.7.81) the memory of what was let go is used again: a number that changes with the revs, a design switched or resized, on both
+// displays, would else take new memory each time (the app closed that way once, 1.5.11)
+const spare = [], SPARE = 3.5 * 1048576, TABLES = 3 * 1048576;   // (TABLES: the kept gauges' together; both displays' of one design are 2.2 at most)
+function give(m) { spare.push(m); let sum = 0; for (let i = spare.length - 1; i >= 0; i--) { sum += spare[i].length; if (i < spare.length - 1 && sum > SPARE || spare.length - i > 20) { spare.splice(0, i + 1); break; } } }
+/** n bytes at least: the smallest spare piece that holds them (up to three times as large), or a new one, in steps of a half (4, 6, 8, 12 ... KB), so a growing one fits again. */
+function memory(n) { let b = -1; for (let i = 0; i < spare.length; i++) if (spare[i].length >= n && spare[i].length <= n * 3 + 16384 && (b < 0 || spare[i].length < spare[b].length)) b = i; if (b >= 0) return spare.splice(b, 1)[0]; let r = 4096; while (r < n) r *= 2; return new Uint8Array(r * 3 / 4 >= n ? r * 3 / 4 : r); }
+const bytes = () => { let n = 0; for (const g of gauges.values()) n += g.mem.length; return n; };
 const size = () => gauges.size + stills.size + words.size;
 
 /** The canvas under cv and where the layout's units land on it: { c, kx, ky, ox, oy, k }; null while a part is only measured. */
@@ -70,13 +77,15 @@ function bandAt(s, x, y, cx, cy, r0, r1, a0, a1) {
 /* ---------- a gauge ---------- */
 /** fn(x, y): null or { e: how far along, cov, lit: [r, g, b], off: [r, g, b], a: the unlit one's cover (1) } */
 function pixels(s, key, b, fn) {
-    return kept(gauges, where(s) + '|' + key, () => {
+    // two sizes of one gauge are enough, the HUD's and the cluster's: while it is resized the last size goes first
+    const id = where(s) + '|' + key; if (!gauges.has(id)) { const same = [...gauges.keys()].filter((k) => k.endsWith('|' + key)); if (same.length > 1) { give(gauges.get(same[0]).mem); gauges.delete(same[0]); } }
+    return kept(gauges, id, () => {
         const a = area(s, b), out = [];
         for (let py = a[1]; py < a[3]; py++) for (let px = a[0]; px < a[2]; px++) { const v = fn((px + 0.5 - s.ox) / s.kx, (py + 0.5 - s.oy) / s.ky); if (v && v.cov > 0) out.push([px, py, v]); }
-        const n = out.length, G = { n, x: new Uint16Array(n), y: new Uint16Array(n), e: new Float32Array(n), cov: new Float32Array(n), a: new Float32Array(n), lit: new Uint8Array(n * 3), off: new Uint8Array(n * 3) };
-        out.forEach((p, i) => { const v = p[2]; G.x[i] = p[0]; G.y[i] = p[1]; G.e[i] = v.e; G.cov[i] = v.cov; G.a[i] = v.a === undefined ? 1 : v.a; for (let j = 0; j < 3; j++) { G.lit[i * 3 + j] = v.lit[j]; G.off[i * 3 + j] = v.off[j]; } });
+        const n = out.length, mem = memory(n * 16), m = mem.buffer, G = { n, mem, e: new Float32Array(m, 0, n), x: new Uint16Array(m, n * 4, n), y: new Uint16Array(m, n * 6, n), cov: mem.subarray(n * 8, n * 9), a: mem.subarray(n * 9, n * 10), lit: mem.subarray(n * 10, n * 13), off: mem.subarray(n * 13, n * 16) };
+        out.forEach((p, i) => { const v = p[2]; G.x[i] = p[0]; G.y[i] = p[1]; G.e[i] = v.e; G.cov[i] = Math.round(v.cov * 255); G.a[i] = v.a === undefined ? 255 : Math.round(v.a * 255); for (let j = 0; j < 3; j++) { G.lit[i * 3 + j] = v.lit[j]; G.off[i * 3 + j] = v.off[j]; } });
         return G;
-    }, 8);
+    }, 12);
 }
 /** Lit up to end (-Infinity: nothing). edge: how many e the edge between lit and unlit takes (0: whole pieces). grow: [from, e0], the lit part comes up from the unlit colour. */
 function fill(s, G, end, edge, grow) {
@@ -84,9 +93,9 @@ function fill(s, G, end, edge, grow) {
     for (let i = 0, n = G.n; i < n; i++) {
         const e = E[i], j = i * 3; let l = edge ? clamp((end - e) / edge + 0.5, 0, 1) : e < end ? 1 : 0;
         if (l > 0 && grow) l *= grow[0] + (1 - grow[0]) * Math.pow(clamp((e - grow[1]) / span, 0, 1), 1.2);
-        if (l >= 1) { blend(s, X[i], Y[i], L[j], L[j + 1], L[j + 2], C[i]); continue; }
-        const a = l + A[i] * (1 - l); if (!(a > 0)) continue; const k = l / a;
-        blend(s, X[i], Y[i], O[j] + (L[j] - O[j]) * k, O[j + 1] + (L[j + 1] - O[j + 1]) * k, O[j + 2] + (L[j + 2] - O[j + 2]) * k, a * C[i]);
+        if (l >= 1) { blend(s, X[i], Y[i], L[j], L[j + 1], L[j + 2], C[i] / 255); continue; }
+        const a = l + A[i] / 255 * (1 - l); if (!(a > 0)) continue; const k = l / a;
+        blend(s, X[i], Y[i], O[j] + (L[j] - O[j]) * k, O[j + 1] + (L[j + 1] - O[j + 1]) * k, O[j + 2] + (L[j + 2] - O[j + 2]) * k, a * C[i] / 255);
     }
 }
 
@@ -104,6 +113,12 @@ function still(s, key, scaled, fn) {
     }, 12);
     s.c.blit(p.cv, p.x, p.y);
 }
+/** A small drawing that comes again elsewhere or later (a 7-segment figure): fn(s2) paints it once, b its box; on quarter pixels. */
+function figure(s, key, b, fn) {
+    const q = (v) => Math.round(v * 4) / 4, X = q(s.ox + b[0] * s.kx), Y = q(s.oy + b[1] * s.ky), ix = Math.floor(X), iy = Math.floor(Y), fx = X - ix, fy = Y - iy, w = Math.ceil((b[2] - b[0]) * s.kx + fx) + 1, h = Math.ceil((b[3] - b[1]) * s.ky + fy) + 1;
+    const p = kept(figs, [key, s.kx, s.ky, fx, fy, w, h].join('|'), () => { const mem = memory(w * h * 4), c = canvas(mem, w, h); fn(Object.assign({}, s, { c, ox: fx - b[0] * s.kx, oy: fy - b[1] * s.ky })); return { cv: c, mem }; }, 32);
+    s.c.blit(p.cv, ix, iy);
+}
 /** A picture { w, h, z (zlib'd RGBA, base64) } into the box, each pixel the mean of those under it. */
 function picture(s, im, x, y, w, h) {
     const d = require('zlib').inflateSync(Buffer.from(im.z, 'base64')), fx = im.w / w, fy = im.h / h;
@@ -119,16 +134,18 @@ function picture(s, im, x, y, w, h) {
 }
 
 /* ---------- figures ---------- */
+/** An empty picture in that memory. */
+function canvas(mem, w, h) { const { Canvas } = require('./kit/canvas'), c = new Canvas(1, 1); c.w = w; c.h = h; c.d = new Uint8Array(mem.buffer, 0, w * h * 4); c.clear([0, 0, 0, 0]); return c; }
 /** Text with a light gradient from its top (look: FIGURES). paint(cv, v, x, y, size, colour, opt): how a text is drawn there. */
 function text(cv, v, x, y, sz, look, opt, paint) {
     const put = paint || ((c, a, b, d, e, f, g) => c.text(a, b, d, e, f, g)), s = surface(cv); if (!s) return put(cv, v, x, y, sz, '#f4f7fb', opt);
     const m = Math.min(s.kx, s.ky), px = sz * m, X = s.ox + x * s.kx, Y = s.oy + y * s.ky, st = FIGURES[look] || FIGURES.white, fx = Math.round((X - Math.floor(X)) * 4) / 4, fy = Math.round((Y - Math.floor(Y)) * 4) / 4;
     const o = opt || {}, p = kept(words, [v, px, look, o.align, o.font, o.spacing, fx, fy, paint ? 1 : 0].join('|'), () => {
-        const Canvas = require('./kit/canvas').Canvas, w = Math.ceil(s.c.textWidth(String(v), px, o) * 1.08) + 8, left = o.align === 'center' ? Math.ceil(w / 2) + 2 : o.align === 'right' ? w : 4, up = Math.ceil(px * 0.95) + 2;
-        const c = new Canvas(w + 8, up + Math.ceil(px * 0.3) + 2); c.clear([0, 0, 0, 0]); put(c, v, left + fx, up + fy, px, '#ffffff', o);
+        const w = Math.ceil(s.c.textWidth(String(v), px, o) * 1.08) + 8, left = o.align === 'center' ? Math.ceil(w / 2) + 2 : o.align === 'right' ? w : 4, up = Math.ceil(px * 0.95) + 2;
+        const cw = w + 8, ch = up + Math.ceil(px * 0.3) + 2, mem = memory(cw * ch * 4), c = canvas(mem, cw, ch); put(c, v, left + fx, up + fy, px, '#ffffff', o);
         const top = up - px * 0.72; for (let yy = 0, i = 0; yy < c.h; yy++) { const q = at(st, clamp((yy + 0.5 - top) / (px * 0.72), 0, 1)); for (let xx = 0; xx < c.w; xx++, i += 4) if (c.d[i + 3]) { c.d[i] = q[0]; c.d[i + 1] = q[1]; c.d[i + 2] = q[2]; } }
-        return { cv: c, left, up };
+        return { cv: c, left, up, mem };
     }, 24);
     s.c.blit(p.cv, Math.floor(X) - p.left, Math.floor(Y) - p.up);
 }
-module.exports = { surface, pixels, fill, still, picture, dab, glow, ball, boxIn, roundIn, bandAt, tone, at, hex, mix, stops, text, FIGURES, release, size, IDLE };
+module.exports = { surface, pixels, fill, still, figure, picture, dab, glow, ball, boxIn, roundIn, bandAt, tone, at, hex, mix, stops, text, FIGURES, release, size, bytes, IDLE };

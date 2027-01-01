@@ -14,7 +14,7 @@ const st = (avoid, x) => Object.assign({ renderRpm: true, rpm: 3520, gear: 'D3',
 const lit = (c, b) => { let k = 0; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) { const p = (y * c.w + x) * 4; if (c.d[p + 3] > 150) k++; } return k; };
 const before = HUD.draw(st(false)), after = HUD.draw(st(true));
 assert(lit(before, r) > 200 && lit(after, r) === 0, 'under the badge: ' + lit(before, r) + ' -> ' + lit(after, r));
-const rpmBox = { x: 255, y: 170, w: 95, h: 45 }; assert.strictEqual(lit(after, rpmBox), lit(before, rpmBox), 'the rpm number, not under it, stays');
+const rpmBox = { x: 225, y: 172, w: 105, h: 50 }; assert.strictEqual(lit(after, rpmBox), lit(before, rpmBox), 'the rpm number, not under it, stays');
 // the turn signals stay under it (drawn in the Redline HUD)
 const tc = Object.assign({}, cfg, { hudTurnSignals: 'on' }), tr = D.turnRect(tc, 'left');
 const turnAt = settings(Object.assign({}, tc, { hudTurnLeftOffsetX: r.x - tr.x, hudTurnLeftOffsetY: r.y - tr.y }));

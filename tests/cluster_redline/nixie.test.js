@@ -19,7 +19,7 @@ const light=b=>{let s=0;for(let i=0;i<b.length;i+=4)s+=(b[i]*.2126+b[i+1]*.7152+
 for(const d of all){const box=on=>{const c=state(d,on,0).config;return JSON.stringify(D.partsFor('hud',c).map(p=>d==='own'?p.key:RL.partAt(c,RL.rect(c,{x:0,y:0,w:600,h:180,tw:800,th:480},'hud'),'hud',{x:0,y:0,w:600,h:180,tw:800,th:480},p.key)));};assert.strictEqual(box(true),box(false),d);}
 // a warning's figure, a coloured or grey one, a readout and a word stay plain
 const red=(d,o)=>{const a=HUD.draw(state(d,false,0,o)),b=HUD.draw(state(d,true,0,o));return [a,b];};
-{const [a,b]=red('rl-standard',{rpm:7000,shift:true,flash:true});let n=0,same=0;for(let i=0;i<a.d.length;i+=4)if(a.d[i]>240&&a.d[i+1]<60&&a.d[i+3]===255){n++;if(b.d[i]===a.d[i]&&b.d[i+1]===a.d[i+1])same++;}assert(n>500);assert.strictEqual(same,n,'every red pixel as before');}
+{const [a,b]=red('rl-standard',{rpm:7000,shift:true,flash:true});let n=0,same=0;for(let i=0;i<a.d.length;i+=4)if(a.d[i]>240&&a.d[i+1]<90&&a.d[i+3]===255){n++;if(b.d[i]===a.d[i]&&b.d[i+1]===a.d[i+1])same++;}assert(n>500);assert.strictEqual(same,n,'every red pixel as before');}
 {const [a,b]=red('own',{rpm:6500,shift:true,flash:true,gear:'--'});assert(a.d.length===b.d.length);}
 assert(NX.mine('5200',40,'#ffffff','rpm')&&NX.mine('S4',84,'#f4f7fb','gear')&&NX.mine('23:26',60,'#ffffff','clock')&&NX.mine('----',40,'#ffffff','rpm'));
 assert(!NX.mine('5200',40,'#ff2a2a','rpm')&&!NX.mine('5200',40,'#ffd522','rpm')&&!NX.mine('5200',40,'#9aa6b6','rpm')&&!NX.mine('300',40,'#ffffff','readB')&&!NX.mine('62 km/h',40,'#ffffff','speed')&&!NX.mine('KNOCK',40,'#ffffff','alert'));

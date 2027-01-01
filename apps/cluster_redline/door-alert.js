@@ -8,7 +8,6 @@ const IFACE='de.bmw.body.DoorsWindowsRoofMirrors',FIELD='CentralLockingSystemAnd
 const DOORS={statusDoorSwitchDRD:'driverFront',statusDoorSwitchPSD:'passengerFront',statusDoorSwitchDRDR:'driverRear',statusDoorSwitchPSDR:'passengerRear'};
 // The picture: 120 x 150, the car seen from above (56 wide, 128 long), room on each side for a door swung open.
 const W=120,H=150;
-const RED='#ff2b3a';
 // The hood and the tailgate (1.3.28): their switches are in the same status, but their names have not been seen on a
 // car yet, so they are found by name (English or German, as the door names and values are): an item naming the
 // hood / bonnet / Motorhaube or the tailgate / trunk / boot / Heckklappe, not its window, lock, button or light.
@@ -57,38 +56,10 @@ const GATE=mirror([[0,108.6],...bez([0,108.6],[12,108.6],[21,106.5],[24.4,101],4
 // the tail lights: one a side, apart in the middle of the tailgate as on a BMW, each an L round its corner
 const LAMP=[[9.5,116.4],[24.6,115.4],[25.6,108.6],[27.4,109.2],[26.8,119.8],[9.5,119.6]];
 const MIRROR=[[26.6,30],[33.4,32.4],[34,35.4],[26.6,37]];
-// The doors along each side: from the front hinge, its length along the car.
-const DOOR_AT={driverFront:{side:-1,y:40,len:30},passengerFront:{side:1,y:40,len:30},driverRear:{side:-1,y:71,len:25},passengerRear:{side:1,y:71,len:25}};
-const SILVER=[201,206,214,255],LIGHT=[236,239,243,255],EDGE=[128,134,143,255],GLASS=[52,57,64,255],PANO_GLASS=[222,226,231,255],TRIM=[62,67,75,255];
-function paint(cv,open){
- const has=d=>open.includes(d),at=pts=>pts.map(([x,y])=>[CX+x,TOP+y]),flip=pts=>pts.map(([x,y])=>[-x,y]);
- const inset=(pts,k,dy)=>pts.map(([x,y])=>[x*k,y+(dy||0)]);
- // the body: an edge, then the paint lighter towards the middle (a soft gradient)
- cv.fill(at(BODY),EDGE);cv.fill(at(inset(BODY,0.95)),SILVER);cv.fill(at(inset(HOOD,0.86)),LIGHT);cv.fill(at(inset(GATE,0.86)),LIGHT);
- cv.fill(at(MIRROR),SILVER);cv.fill(at(flip(MIRROR)),SILVER);
- cv.fill(at(SCREEN),GLASS);cv.fill(at(SIDE_GLASS),GLASS);cv.fill(at(flip(SIDE_GLASS)),GLASS);
- cv.fill(at(ROOF),SILVER);cv.fill(at(PANO),PANO_GLASS);cv.fill(at(REAR_GLASS),GLASS);cv.fill(at(LAMP),[150,34,44,255]);cv.fill(at(flip(LAMP)),[150,34,44,255]);
- cv.line(CX,TOP+76,CX,TOP+79,1.6,EDGE);                                       // the aerial fin
- // the hood open: lifted from its hinge at the windscreen, so it looks shorter from above, in red; the tailgate open:
- // lifted from the roof's end, the rear window and the tailgate in red
- if(has('hood')){cv.fill(at(inset(HOOD,1.02,-0.5)),RED);cv.fill(at(inset(HOOD,0.72,1.5).map(([x,y])=>[x,Math.min(y,23)])),[255,120,128,255]);}
- if(has('trunk')){cv.fill(at(REAR_GLASS),RED);cv.fill(at(GATE),RED);cv.fill(at([[-19,110],[19,110],[18.5,115],[-18.5,115]]),[255,120,128,255]);}
- // each open door: the opening in the side dark, the door swung out about 80 degrees from its front hinge
- Object.keys(DOOR_AT).forEach(d=>{
-  if(!has(d))return;const {side,y,len}=DOOR_AT[d],s=side,x0=HALF+0.2,L=len*0.9,T=len*0.52;
-  const P=pts=>at(pts.map(([x,yy])=>[s*x,yy]));
-  cv.fill(P([[x0-2.6,y+1],[x0,y+1],[x0,y+len-1],[x0-2.6,y+len-1]]),TRIM);
-  const panel=[[x0,y],[x0+L,y+3],[x0+L+1.5,y+T+2],[x0+L-1,y+T+4],[x0,y+T]];
-  cv.fill(P(panel),RED);cv.fill(P([[x0+0.8,y+4.6],[x0+L-1,y+7],[x0+L,y+T+1.4],[x0+L-1.6,y+T+2.6],[x0+0.8,y+T-1.2]]),TRIM);
-  cv.fill(P([[x0+1,y+1.6],[x0+L-1.5,y+4.2],[x0+L-1.5,y+5.4],[x0+1,y+3.4]]),[255,120,128,255]);   // the window frame, lit
-  cv.line(CX+s*(x0+4),TOP+y+9.5,CX+s*(x0+L-5),TOP+y+11,1.3,[120,126,136,255]);                 // the armrest
-  cv.fill(P([[x0+L-5,y+T-2],[x0+L-1,y+T-1.4],[x0+L-1.5,y+T+1],[x0+L-5.5,y+T+0.4]]),[150,156,166,255]); // the handle
- });
- return cv;
-}
-function draw(open){const {Canvas}=require('./kit/canvas');const cv=new Canvas(W,H);cv.clear([0,0,0,0]);return paint(cv,open||[]);}
-// At w x h (the Position / size scale), anti-aliased at that size rather than resampled.
-function drawSized(open,w,h){const {ScaledCanvas}=require('./kit/canvas');const cv=new ScaledCanvas(W,H,Math.min(w/W,h/H));cv.clear([0,0,0,0]);paint(cv,open||[]);return cv.canvas;}
+const SILVER=[201,206,214,255],LIGHT=[236,239,243,255],EDGE=[128,134,143,255],GLASS=[52,57,64,255],PANO_GLASS=[222,226,231,255];
+// (1.7.81) the HUD's picture of it: car-view.js, 128 long, its nose at TOP, as the shapes above
+function drawSized(open,w,h){const {Canvas}=require('./kit/canvas'),V=require('./car-view'),k=Math.min(w/W,h/H),cv=new Canvas(Math.round(W*k),Math.round(H*k));cv.clear([0,0,0,0]);V.paint(cv,CX*k,(TOP+64)*k,128/V.LENGTH*k,open||[]);return cv;}
+const draw=open=>drawSized(open,W,H);
 class DoorOverlay{
  constructor(client){this.client=client;this.layer=null;}
  // open: the open doors (none: hidden); cfg: settings for the place and size.
@@ -112,4 +83,4 @@ class DoorOverlay{
 const SAMPLE=Object.assign(['driverFront','passengerFront','driverRear','passengerRear','hood','trunk'],{preview:true});
 // the car's shapes (top view, x across, y from the front), also for the HUD lane lines (lane-lines.js, 1.3.79)
 const SHAPES={BODY,HOOD,SCREEN,SIDE_GLASS,ROOF,PANO,REAR_GLASS,GATE,LAMP,MIRROR,SILVER,LIGHT,EDGE,GLASS,PANO_GLASS,LENGTH:128};
-module.exports={IFACE,FIELD,DOORS,LIDS,lids,items,openDoors,DoorState,DoorOverlay,draw,drawSized,paint,SAMPLE,SHAPES,W,H};
+module.exports={IFACE,FIELD,DOORS,LIDS,lids,items,openDoors,DoorState,DoorOverlay,draw,drawSized,SAMPLE,SHAPES,W,H};

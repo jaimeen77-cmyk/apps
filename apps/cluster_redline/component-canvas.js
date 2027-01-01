@@ -25,10 +25,11 @@ function translated(cv,x,y){
  return {textWidth:(v,s,o)=>cv.textWidth(v,s,o),text:(v,a,b,s,c,o)=>cv.text(v,a+x,b+y,s,c,o),
   line:(a,b,c,d,w,t)=>cv.line(a+x,b+y,c+x,d+y,w,t),polyline:(p,w,c)=>cv.polyline(p.map(v=>[v[0]+x,v[1]+y]),w,c),
   quad:(p,c)=>cv.quad(p.map(v=>[v[0]+x,v[1]+y]),c),arc:(a,b,r0,r1,s,e,c)=>cv.arc(a+x,b+y,r0,r1,s,e,c),
-  fillRect:(a,b,w,h,c)=>cv.fillRect(a+x,b+y,w,h,c),roundRect:(a,b,w,h,r,c)=>cv.roundRect(a+x,b+y,w,h,r,c),blit:(im,a,b)=>cv.blit(im,a+x,b+y)};
+  fillRect:(a,b,w,h,c)=>cv.fillRect(a+x,b+y,w,h,c),roundRect:(a,b,w,h,r,c)=>cv.roundRect(a+x,b+y,w,h,r,c),blit:(im,a,b)=>cv.blit(im,a+x,b+y),
+  raw:fn=>fn(cv,1,1,x,y)};   // (1.7.81) the picture itself and where its units land, for lit.js
 }
 function part(cv,cfg,display,name,bounds,paint,sub){
- // (1.5.3) the part's own canvas and bounds passed on too (retained-scene.js gives them; band-cache.js uses them)
+ // (1.5.3) the part's own canvas and bounds passed on too (retained-scene.js gives them)
  const visiblePaint=(c,...more)=>{if(!cfg[display+name+'Hidden'])paint(c,...more);};
  if(typeof cv.part==='function'){cv.part(cfg,display,name,bounds,visiblePaint,sub);return;}
  if(cfg[display+name+'Hidden'])return;
