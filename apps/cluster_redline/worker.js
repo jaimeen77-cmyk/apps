@@ -445,8 +445,8 @@ function start(ctx) {
             const before=collection,modeNow=controller.policy.mode;
             // (1.6.113) an eDrive car: recognised by its high-voltage battery (hv-battery.js), or the vehicle type set to eDrive
             const eDrive=hvBattery.known||config.engineProfile==='hybrid';controller.policy.eDrive=eDrive;
-            if(!derived||derived.config!==config||derived.mode!==modeNow||derived.eDrive!==eDrive){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
-                derived={config,mode:modeNow,eDrive,sc,demand:demand(config,modeNow,eDrive),
+            if(!derived||derived.config!==config||derived.mode!==modeNow||derived.eDrive!==eDrive||derived.noMode!==controller.policy.modeMissing){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
+                derived={config,mode:modeNow,eDrive,noMode:controller.policy.modeMissing,sc,demand:demand(config,modeNow,eDrive,controller.policy.modeMissing),
                     // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
                     // to its own Animation screen over another common design had no car frames, so its picture never showed)
                     car:['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(sc[d]).includes(d)),
@@ -1089,7 +1089,7 @@ function start(ctx) {
                 lastStatus = at;
                 latest = ({
                     at: new Date().toISOString(), appVersion: ctx.spec && ctx.spec.version || 'unknown', requested: !!state.requested, layerState: state.layerState || 'hidden',
-                    reason: state.reason, mode: state.mode, rpm: state.rpm, shift: state.shift, engineStopped: !!state.engineStopped,
+                    reason: state.reason, mode: state.mode, modeRaw: state.modeRaw, modeGuess: !!state.modeGuess, rpm: state.rpm, shift: state.shift, engineStopped: !!state.engineStopped,
                     gear: state.gear, torqueNm: state.torqueNm, powerPS: state.powerPS, powerEstimated: true,
                     targetName: state.targetName, targetState: state.targetState, targetHolder: state.targetHolder, targetReason: state.targetReason,
                     guidanceRequested: !!state.guidanceRequested, guidanceDisabled: !!state.guidanceDisabled,

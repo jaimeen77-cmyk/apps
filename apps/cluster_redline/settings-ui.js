@@ -807,13 +807,19 @@ class SettingsPage{
   if(o.reason==='renderer_unavailable')return h+tr('Waiting for cluster renderer')+' (cluster-render)';
   // (1.6.122, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
   // guidance alone over the stock display told apart from the Redline screen: it goes by the Navigation display setting
-  const mode=o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
+  // (1.7.98) no drive mode the app knows, taken as Comfort: said, with the value the car sent
+  const mode=o.modeGuess?tr('drive mode not known')+(o.modeRaw?' ('+o.modeRaw+')':'')+' · ':o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
+  // (1.7.98) the guidance without the chosen layout: why
+  if(o.requested&&o.faceOff)return h+mode+tr(o.faceOff==='memory'?'only the guidance: no memory left for the layout (turn off features not used)':o.faceOff==='rpm_invalid'?'only the guidance: the engine rpm does not fit the vehicle type':'only the guidance: no engine rpm yet for the layout');
   // (1.7.13) no layout chosen: the car's own HUD with the features, in a mode set to Redline too
   if(o.reason==='stock'||o.requested&&o.renderRpm===false){const c=typeof this.config==='function'?this.config():{},none=n0(c,'hud');if(none&&D.modeEntry(c,'hud',o.mode).out==='redline')return h+mode+tr('no layout chosen, only the features');}
   if(o.requested&&o.renderRpm===false)return h+mode+tr('stock display, only the guidance is Redline (Navigation display)');
   if(o.requested)return h+mode+(o.targetState==='shown'?tr('Redline shown')+(s.pageFeatures?' · '+tr('Own features'):''):tr('Waiting for HUD area'));
   if(o.reason==='stock')return h+mode+tr('stock display in this drive mode (setting)');
-  return h+mode+tr('not shown')+' ('+o.reason+')';
+  // (1.7.98, a cafe photo: "not shown (mode_unknown)" in a parked car) said in words, the code after it
+  const why=o.reason==='mode_unknown'?o.modeRaw?tr('a drive mode this app does not know: {n}').replace('{n}',o.modeRaw):tr(o.rpm>=100?'the engine runs, but no drive mode from the car':'no drive mode from the car: start the engine'):
+   o.reason==='engine_stopped'?tr('start the engine'):o.reason==='rpm_unknown'?tr('no engine rpm from the car: start the engine'):'';
+  return h+mode+tr('not shown')+(why?': '+why:'')+' ('+o.reason+')';
  }
  clusterStatus(){
   const s=this.liveState,o=s&&s.outputs&&s.outputs.cluster;if(!o)return tr('Cluster now')+': '+tr('waiting for the background app');

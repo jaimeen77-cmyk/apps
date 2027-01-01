@@ -92,6 +92,12 @@ class Outputs {
         const local = bcNow ? cfg : screenSettings(cfg, name, mode);
         return (memo[name] = { cfg, mode, bcNow, local, rpm: (bcShow || rpmOutput(local, which, mode)) && D.faceVisible(local, name) });
     }
+    /** (1.7.98) Why the face cannot be drawn for want of the rpm ('rpm_unknown', 'engine_stopped', 'rpm_invalid'), until it has been there for 2 s; null: it can. */
+    rpmMissing(now, cfg) {
+        const why = this.policy.rpmWhy(now, cfg);
+        if (why) { this.rpmLostAt = now; this.rpmLost = why; return why; }
+        return this.rpmLostAt !== null && this.rpmLostAt !== undefined && now - this.rpmLostAt < 2000 ? this.rpmLost : null;
+    }
     tick(now, raw) {
         const cfg = settings(raw), prefix = cfg.displayMode === 'all' ? 'all' : 'sport';
         if (this.profile !== null && this.profile !== cfg.engineProfile) {
@@ -124,9 +130,12 @@ class Outputs {
             // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||!this.hudStock&&navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
-            const selected=rpm||nav?'redline':'stock';
-            out.renderRpm=rpm;out.aux=this.aux||{};out.ev=pv?null:this.ev||null;out.turn=this.turn||null;
-            out.requiresRpm=!pv&&rpm&&D.faceRpmNeeded(local,name);out.preview=pv;out.turnPreview=name==='hud'&&turnPreview;out.turnInLayer=name==='hud'&&turnInLayer;
+            const selected=rpm||nav?'redline':'stock',needs=!pv&&rpm&&D.faceRpmNeeded(local,name);
+            // (1.7.98, a cafe report: the phone's guidance came on the HUD only with the layout on No layout) no engine rpm to draw the
+            // face with (none from the car, the engine not started yet): the guidance shows without the face, as with No layout
+            const faceOff=name==='hud'&&needs&&nav?this.rpmMissing(now,cfg):null;if(name==='hud'&&!(needs&&nav))this.rpmLostAt=null;
+            out.faceOff=faceOff;out.renderRpm=rpm&&!faceOff;out.aux=this.aux||{};out.ev=pv?null:this.ev||null;out.turn=this.turn||null;
+            out.requiresRpm=needs&&!faceOff;out.preview=pv;out.turnPreview=name==='hud'&&turnPreview;out.turnInLayer=name==='hud'&&turnInLayer;
             out.profile = cfg.engineProfile; out.gear = this.gear; out.gearMode = this.gearMode;
             // the HUD's guidance, and the cluster's with Navigation focus (1.3.72), in the drive modes navigation shows in
             out.navigation = (name === 'hud' || local.clusterDesign === 'rl-navfocus') && navAllowed(local,this.policy.mode) ? navigation : null;

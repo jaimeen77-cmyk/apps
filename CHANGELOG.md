@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.98 (the guidance shows when the HUD layout cannot; phone app and helper unchanged)
+
+- A cafe report (iPhone, Naver Map; 1.7.72 to 1.7.90 by its settings screen, the number is not readable in the photo): with a layout chosen, the map, weather, lanes and camera badge show on the HUD, but neither the layout nor the turn. With **No layout** the turn came. Which of the two causes below that car has is not known. Both were found in the code and repeated on a PC.
+- The layout and the guidance are one picture. Without a usable engine rpm (none from the car yet, the engine not started, or over the vehicle type's range) the whole picture was held back, the guidance with it. Now the guidance shows alone and the layout joins it once the rpm has been there for 2 s (`rpmWhy`, `rpmMissing`).
+- Refused for the renderer's memory even as small as 1.7.77 makes it, the picture was asked for again at that same size every 30 s, never smaller, and stayed so after a change to No layout. Now the guidance is drawn alone; without a turn the layout is asked for again, and it comes back when there is room (`leanFor`).
+- **HUD now** says when only the guidance is drawn, and why.
+- The engine running and no drive mode the app knows (a cafe photo on 1.7.97, `mode_unknown`, a 2021 320i): neither the layout nor the guidance was drawn, while the weather, the lanes and the badges, which do not ask for the mode, were. After 5 s (up to 10 s where the engine speed has to be asked for first) the mode is now taken as Comfort until the car sends one (`guessMode`). With no engine speed, or the engine not started, nothing shows, as before. Why that car's mode does not reach the app is not known; the user's own car, the same model, sends it.
+- **HUD now** says *drive mode not known*, with the value the car sent if it sent one the app does not know, and says in words why nothing is drawn without a drive mode or engine rpm. The value is in the problem report too (`modeRaw`).
+- Tested on a PC, not yet in a car. Tests: `guidance-alone` (new).
+
 ## HUD Redline 1.7.97 (extra values on the cluster's Lane lines; phone app and helper unchanged)
 
 - The user: the cluster's Lane lines seemed the only design without size, place and extra values. Place and size were there (the whole, the picture, the speed, the gear); the extra values were not.
