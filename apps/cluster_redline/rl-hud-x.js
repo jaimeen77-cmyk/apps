@@ -506,7 +506,7 @@ function drawArNav(cv,f){
   const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,VS,o),uw=unitless?0:cv.textWidth(it.unit,US,o)+sp,x0=al==='left'?x:x-Math.max(vw+uw,cv.textWidth(it.label,LS,o));
   const col=it.tone==='hour'?HOUR:it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
   // (1.5.113, the user: the Korean darker) the label (the Korean words) brighter and drawn thicker; the figures as they were
-  const lw=LS*0.03;[-lw,0,lw].forEach(dx=>cv.text(it.label,x0+dx,LY,LS,'#e2e8f0',o));cv.text(it.value,x0,AR_VY,VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+sp,AR_VY,US,'#b4bfcc',o);});
+  const lw=LS*0.03;[0,-lw,lw].forEach(dx=>cv.text(it.label,x0+dx,LY,LS,'#e2e8f0',dx?Object.assign({pair:2},o):o));cv.text(it.value,x0,AR_VY,VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+sp,AR_VY,US,'#b4bfcc',o);});
 }
 // (1.6.44) Route & standstill, the cluster's (guide-face.js)
 function drawGuide(cv,f,h){require('./guide-face').draw(cv,f,h,{turnPicture:require('./nav-draw').turnPicture});}

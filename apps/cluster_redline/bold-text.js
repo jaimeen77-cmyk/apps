@@ -1,10 +1,10 @@
 'use strict';
 // Bolder text (1.4.14, the user: the letters too thin on some cluster layouts and on every HUD layout; the HUD's 5 %
 // larger): each text drawn twice, a little apart, in the bold face unless another face is asked for (the figures' own
-// face stays). On a surface: look(cv, {grow}) gives the same surface with its text so drawn; text(...) draws one.
+// face stays). A Korean one is drawn once, in the black face (1.7.102, crisp-text.js). On a surface: look(cv, {grow}) gives the same surface with its text so drawn; text(...) draws one.
 function text(c,v,x,y,size,col,o,grow){
- const s=grow&&grow!==1?Math.round(size*grow*2)/2:size,dx=Math.max(0.5,s*0.022),opt=Object.assign({},o||{});if(!opt.font)opt.font='bold';
- c.text(v,x-dx/2,y,s,col,opt);c.text(v,x+dx/2,y,s,col,opt);
+ const s=grow&&grow!==1?Math.round(size*grow*2)/2:size,dx=Math.max(0.5,s*0.022),opt=Object.assign({},o||{});if(!opt.font)opt.font='bold';if(!opt.pair)opt.pair=1;
+ c.text(v,x-dx/2,y,s,col,opt);c.text(v,x+dx/2,y,s,col,Object.assign({},opt,{pair:2}));
 }
 function look(cv,o){
  const grow=o&&o.grow||1;
