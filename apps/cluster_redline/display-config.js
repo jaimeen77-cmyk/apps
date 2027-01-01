@@ -514,7 +514,7 @@ function navRect(cfg,key){
  if(key==='Then'){const d=navRect(cfg,'Direction'),kx=d.w/240,ky=d.h/112;return onHud({x:Math.round(d.x+107*kx),y:Math.round(d.y+74*ky),w:Math.max(1,Math.round(133*kx)),h:Math.max(1,Math.round(46*ky))},true);}
  const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
-function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&(cfg.clusterDesign==='rl-guide'||cfg.clusterDesign==='rl-lanes')||cfg[display+'Design']==='rl-none'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
+function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&cfg.clusterDesign==='rl-guide'||cfg[display+'Design']==='rl-none'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']&&!(a.mode==='values'&&a.items.length>2&&cfg[display+'RlRead'+'ABCD'[s.index-1]+'Hidden'])).map(s=>s.id);}
 // (1.5.63) AR navigation's arrow is its own part: the layout shows without any other

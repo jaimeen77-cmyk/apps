@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.97: extra values on the cluster's Lane lines
+
+- The cluster design **Lane lines** has **Extra values** too: two as gauges or up to four as text, each moved, sized and switched off by itself.
+- A screen already set to it shows the extra values kept with it at once; choose **No extra values** to leave them out.
+
 ## 1.7.95: the turn zoom map's defaults, and 1000 m
 
 - New defaults for Atlan, KakaoNavi and TMAP over Android Auto, set in a car. What you set yourself stays.

@@ -1,4 +1,4 @@
-# HUD Redline 1.7.95 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.97 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.77**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.95** at the top right means it is done.
+4. Open the app: **v1.7.97** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1211,7 +1211,7 @@ The cluster screens you had set show in each mode as before.
 
 The cluster has **22 designs** (pictures: [12. All designs](#cluster-20)): Jam top alert bar, Jam circle alert and 20 Redline app layouts (Standard, 80s digital dash, Arc (F80 M3/M4), Ramp (G80 M3/M4), Dial (E60 M5), M shift lights, Data logger, Analog needle, G-force + RPM rings, Mode ribbon, Hexagon, Sport dial, Classic dial, Tyres & trip, Calm clock, Compass, Readouts only, **Route & standstill**, **Lane lines**, **Animation**). 1.5.26 took out VFD glow, Vector arcade and Luxury arc (HUD and cluster), and Retro VU meters, Navigation focus and G-G trail (cluster); one in use goes back to the app's own design (Jam). Animation is always last.
 
-**Lane lines** (1.7.66, cluster only): the HUD's lane picture filling the centre of the cluster, with the lanes beside yours, the cars around, the car ahead and its distance, and your speed and gear at the top left. **Choose the lane look** under the layouts: **Basic**, **Basic+** or **8-bit**; **Side lanes** are switched at the bottom of that screen (since 1.7.88, common + own): with **Applies to: all modes common** every mode and BC page that follows changes too; pressed once, **Applies to: this screen only** keeps them for that drive mode or BC page. It need not be the look of the HUD. The road is always straight here. The HUD's lane lines can stay off. It needs the lead-car helper; until the camera's lanes come, the car's own display stays.
+**Lane lines** (1.7.66, cluster only): the HUD's lane picture filling the centre of the cluster, with the lanes beside yours, the cars around, the car ahead and its distance, and your speed and gear at the top left. **Choose the lane look** under the layouts: **Basic**, **Basic+** or **8-bit**; **Side lanes** are switched at the bottom of that screen (since 1.7.88, common + own): with **Applies to: all modes common** every mode and BC page that follows changes too; pressed once, **Applies to: this screen only** keeps them for that drive mode or BC page. It need not be the look of the HUD. The road is always straight here. The HUD's lane lines can stay off. It needs the lead-car helper; until the camera's lanes come, the car's own display stays. As with the other designs, **Place · size** moves, sizes and switches off the whole, the lane picture, the speed and the gear apart, and the **Extra values** (1.7.97), two as gauges or up to four as text, show under the speed and under the distance, each a part of its own too.
 
 ![Lane lines on the cluster](../screenshots/cluster_redline/manual/cluster-lanes-en.png)
 
