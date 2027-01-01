@@ -163,11 +163,10 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 // down to the danger alerts' place (y 100 to 238) instead: 14 px lower at the bottom than the others.
 // (1.4.14) the readouts drawn larger in the layouts themselves: the HUD's own enlargement of them smaller
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
- shift:{y:17,scale:86,read:140},logger:{y:24,scale:95},needle:{y:24,scale:98},rings:{y:25,scale:97},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
-  gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
+ shift:{y:17,scale:86,read:140},logger:{y:24,scale:95},needle:{y:24,scale:98},rings:{y:25,scale:97},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86},
  luxury:{y:18,scale:86},sporthud:{y:25,scale:96},classic:{y:18,scale:86},tyres:{y:24,scale:95},calm:{y:18,scale:85},gg:{y:25,scale:97},compass:{y:18,scale:86},aux:{y:18,scale:92},car:{y:18,scale:86},eco:{y:25,scale:98},fuel:{y:25,scale:98},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
-const CLUSTER_BASE={lanes:{scale:136},guide:{scale:125},tyres:{scale:130}};
+const CLUSTER_BASE={lanes:{scale:136},guide:{scale:125},tyres:{scale:130},hexagon:{scale:115},classic:{scale:118},compass:{scale:114}};   // (1.7.84) the last three: as tall as they were
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
 function baseScale(cfg,d,key){const b=hudBase(cfg,d);return (/^RlRead/.test(key)?b.read:key==='RlRpm'?b.rpm:b.size&&b.size[key])||100;}
 // (1.7.15, the user: "the same shape, yet not the same size") the Pedal gauge goes where the Fuel economy gauge does, as large,
@@ -270,10 +269,11 @@ const MARK_AT={standard:{x:2,y:106},wings:{x:2,y:0,w:44,h:14},digital:{x:2,y:108
  arc:{x:2,y:2},ramp:{x:2,y:2},dial:{x:2,y:108},shift:{x:322,y:122},needle:{x:172,y:2},guide:{x:336,y:7,w:42,h:13},lanes:{x:336,y:7,w:42,h:13},
  sportdial:{x:338,y:-18},compass:{x:322,y:70},arnav:{x:172,y:14}};
 // on the HUD: inside what the windscreen shows (HUD_VIEW), which the layouts' top edge is at
-const MARK_AT_HUD={ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:310,y:138},needle:{x:328,y:68},rings:{x:205,y:142},ribbon:{x:342,y:52},hexagon:{x:360,y:86},sporthud:{x:262,y:75},
+const FINE_MARK=['standard','digital','dial','ribbon','hexagon','classic','compass'];   // (1.7.84) drawn by rl-hud-fine.js: the same place on the cluster
+const MARK_AT_HUD={standard:{x:2,y:128},digital:{x:2,y:128},dial:{x:2,y:130},compass:{x:172,y:140},ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:310,y:138},needle:{x:328,y:68},rings:{x:205,y:142},ribbon:{x:342,y:52},hexagon:{x:172,y:146},classic:{x:172,y:142},sporthud:{x:262,y:75},
  tyres:{x:236,y:145},calm:{x:338,y:10},aux:{x:338,y:16},gg:{x:310,y:143},eco:{x:2,y:28},fuel:{x:4,y:28},music:{x:382,y:26}};
 function bounds(state,id,d){
- if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{},d==='cluster'?{}:MARK_AT_HUD[style(state.config,d)]||{});
+ if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{},d==='cluster'&&!FINE_MARK.includes(style(state.config,d))?{}:MARK_AT_HUD[style(state.config,d)]||{});
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true,ev:null}),0,d);
  f.d=Object.assign({},f.d,{rpm:f.max,gear:8,stage:'D'});f.mode='M';f.blink=true;f.cue=Object.assign({},f.cue,{shift:true});
  f.readouts=(f.readouts||[]).map(r=>Object.assign({},r,{value:'88.88'},r.gauge?{frac:1,lo:888,hi:888}:{}));f.tyres={temp:{FL:-40,FR:-40,RL:-40,RR:-40},bar:{FL:9.9,FR:9.9,RL:9.9,RR:9.9}};f.drive='COMFORT';f.only=id;f.measure=true;   // the longest drive-mode name

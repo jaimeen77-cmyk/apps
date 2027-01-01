@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.84 (the designs redrawn on the HUD and the cluster; phone app 1.60, helper 0.15.73)
+
+- The user asked for prettier screens, chose from the mock-ups and had them put in, first on the HUD, then on the cluster too: the two default designs (Jam top alert bar, Jam circle alert), Standard, 80s digital dash, Dial, Mode ribbon, Hexagon, Classic dial and Compass, and, HUD only, the parking radar and the door-open warning. Readouts only and AR navigation stay as they were.
+- `rl-hud-fine.js` draws the seven layouts, `fine-face.js` is the default design's look, `grad-fill.js` fills shapes with gradients, `car-view.js` is the car from above (parking radar, door-open warning and, with it, the low tyre pressure warning).
+- Meanings kept: the alert line and lamps light in S and M as the change point comes near, yellow and red as before; its first stage is blue to violet instead of green. Jam circle alert is now a ring round the gear that fills with the revs, and is red all around and flashes at the change point.
+- Hexagon, as the user asked after seeing it: the hexagon larger, no outer frames, the two gauges upright against its sides, the words outside of them. It no longer needs its own enlargement of the readouts.
+- Letters are larger than in the mock-ups, to be read on the HUD, in the app's own font. Each layout keeps the height and middle of the others.
+- On the cluster the default design has its gear's letter small beside the figure, and Jam circle alert's ring around the gear (the round lamp beside it is gone). Hexagon, Classic dial and Compass are as tall there as before.
+- `lit.js`: what is kept (gauge pixels, figures) uses its memory again, for both displays together at most about 3 MB of gauges.
+- Phone app 1.60 and helper 0.15.73 carry the same drawing code.
+- Tested on a PC, not yet in a car. Tests: `lit-layouts`, `redline-layouts`, `hud`, `hud-speed`, `pdc-radar`, `door-alert`, `render`, `edit-reuse`.
 ## HUD Redline 1.7.83 (lane value check; helper 0.15.72)
 
 - The user: a version that collects a log, to find the lane CarPlay prefers (1.7.82: the index the car gives is only the rightmost one).
@@ -14,7 +25,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - A CarPlay driver of the cafe (Naver Map): with three lanes straight on, the tile (1.7.17) was on the rightmost one, always, while the phone preferred the left one.
 - `recommendedCarPositionLaneIndex` was the rightmost highlighted lane in the photos and in every row of the CarPlay log it was built on (`redline-nav-carplay-2026-11-09.txt`; only one of its rows has more than one such lane), so it does not tell the phone's preference. An index that names the rightmost highlighted lane is no longer marked: all lanes to take are lit alike. One that names another highlighted lane still is. No other field known to carry the preference.
 - The car's own navigation (index 255, one lane highlighted) is unchanged.
-- Tested on a PC, not yet in a car. Test: `lane-guidance`. 1.7.81 is PR 544. Phone app and helper unchanged.
+- Tested on a PC, not yet in a car. Test: `lane-guidance`. 1.7.84 is PR 544. Phone app and helper unchanged.
 
 ## HUD Redline 1.7.80 (every layout part on and off; the Calm clock without speed and rpm bar; phone app 1.59, helper 0.15.71)
 

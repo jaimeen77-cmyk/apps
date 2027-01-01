@@ -17,9 +17,17 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.59) on the phone. Update the lead-car helper to 0.15.72 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.60) on the phone. Update the lead-car helper to 0.15.73 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.84: the designs redrawn on the HUD and the cluster
+
+- **A new look** on the HUD and the cluster for Jam top alert bar, Jam circle alert, Standard, 80s digital dash, Dial, Mode ribbon, Hexagon, Classic dial and Compass, and on the HUD for the parking radar and the door-open warning. Readouts only and AR navigation stay as they were.
+- **Jam circle alert**: a ring round the gear fills with the revs; at the change point all of it is red and flashes.
+- **Hexagon**: the hexagon is larger, the gauges stand upright against its sides, and the outer frames are gone.
+- The low tyre pressure warning shows the same new car.
+- Update the lead-car helper to 0.15.73 and the phone app to 1.60 as well. Tested on a PC, not yet in a car.
 
 ## 1.7.83: lane value check (to collect a log)
 
