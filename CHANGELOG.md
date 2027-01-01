@@ -9,9 +9,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: a BC page of the HUD can follow the common screen, as a drive mode does (`kind: 'common'`): put again as the common screen changes; anything changed on the page makes it its own. What was made on it is kept beside (Its own screen). Take the common features is gone from the page's menu and from Features on / off. Saved and untouched pages are as they were.
 - The user: what the orange dots of a screen's menu mean is said under the buttons; the BC pages have the dots too.
 - The user: QR log collection is the last row of Basic settings, out of Car settings → App and driver; what the marks mean stands lower, below the seven rows.
+- The user: the cluster's side lanes are common + own, out of Car settings, at the bottom of the lane look's screen (`sideLanes`). `clusterLaneSides` is the common one as before; a drive mode's or BC page's own is kept with its screen (`sides`; `clusterLaneSidesOwn` while it shows; `D.sidesOn`).
 - The user: the 0-100 screen and Give way to ACC stay where they are, at the bottom of the first screen, and common + own: the row says that it changes all modes common, and that a screen of its own is switched in its Features on / off. ACC now shows there too with the part selected. The screen `accHud` goes to Car settings for the area.
 - The user: the stock ACC area's place and size are the car's. They change in Car settings alone; from a screen's Features the part is Give way to ACC, on / off only (`accLocked`). Takes back 1.7.71's moving it from a mode or a BC page.
-- Tested on a PC, not yet in a car. Tests: `screen-names`, `acc-place` (new), `car-settings`, `acc-raw`, `launch`, `traffic-light`, `draft-settings`, `hud-arrange`, `bc-features`, `bc-follow`, `korean-ui`.
+- Tested on a PC, not yet in a car. Tests: `screen-names`, `acc-place`, `cluster-sides` (new), `car-settings`, `acc-raw`, `launch`, `traffic-light`, `draft-settings`, `hud-arrange`, `bc-features`, `bc-follow`, `korean-ui`.
 
 ## HUD Redline 1.7.85 (the cluster's Sport dial redrawn)
 

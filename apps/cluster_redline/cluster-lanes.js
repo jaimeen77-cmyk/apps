@@ -26,7 +26,7 @@ function sample(wide) {
 }
 /** The picture of a frame: the lanes now (aux.lanes) or the sample, in the look and the colours set. */
 function of(state) {
-    const c = state.config || {}, look = LOOKS.includes(c.clusterLaneLook) ? c.clusterLaneLook : 'plus', own = look === '8bit', wide = c.clusterLaneSides !== 'off';
+    const c = state.config || {}, look = LOOKS.includes(c.clusterLaneLook) ? c.clusterLaneLook : 'plus', own = look === '8bit', wide = require('./display-config').sidesOn(c);
     const v0 = (state.aux || {}).lanes || sample(wide), v = Object.assign({}, v0, { look, surface: !own && c.hudLaneSurface === 'green' ? 'green' : 'dark', cars: !own && c.hudLaneCars === 'white' ? 'white' : 'grey', arrows: c.hudLaneArrows !== 'off' });
     if (c.hudLaneClosing === 'off' && v.lead) v.lead = Object.assign({}, v.lead, { closing: null });
     v.id = [v0.id, look, v.surface, v.cars, v.arrows, c.hudLaneClosing === 'off', wide].join('|'); return v;

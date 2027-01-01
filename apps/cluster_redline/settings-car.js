@@ -6,17 +6,17 @@
 const D=require('./display-config'),ZM=require('./zoom-map'),{tr}=require('./strings');
 const LIT={literal:true},RED='#ef4050',WHITE='#f3f5f7',SOFT='#c1cddd',DIM='#91a1b6',AMBER='#ffad45',GREEN='#5fcf86';
 const GROUPS={cgCar:['engineProfile','powerUnit','torqueUnit','shiftGoal','carGap','bcHmi','clockZone'],cgApp:['appEnabled','driverProfiles','evening'],
- cgSound:['alertSounds','carPhone','musicUsbMore','carLyrics'],cgHud:['hudHideWaze','carAcc','bcStart','carRuns','clusterLaneSides','clusterMusicNone'],cgNav:['hudCarCams','carNavs','carCal','zoomMapRate']};
+ cgSound:['alertSounds','carPhone','musicUsbMore','carLyrics'],cgHud:['hudHideWaze','carAcc','bcStart','carRuns','clusterMusicNone'],cgNav:['hudCarCams','carNavs','carCal','zoomMapRate']};
 const SUBMENUS=Object.assign({carAll:Object.keys(GROUPS)},GROUPS),PARENT={};Object.keys(GROUPS).forEach(g=>{PARENT[g]='carAll';});
 // only for the cluster's own screens: hidden with its menu (Hidden settings)
-const CLUSTER_ONLY=['clusterLaneSides','clusterMusicNone'];
+const CLUSTER_ONLY=['clusterMusicNone'];
 const act=(key,label)=>({key,label,type:'action'}),pick=(key,label,options)=>({key,label,type:'choice',options:options.map(o=>[o[0],tr(o[1])])}),ONOFF=[['on','On'],['off','Off']];
 const ITEMS={carAll:act('carAll','Car settings'),cgCar:act('cgCar','Car and units'),cgApp:act('cgApp','App and driver'),cgSound:act('cgSound','Sounds, phone, music'),cgHud:act('cgHud','HUD and cluster'),cgNav:act('cgNav','Cameras and turn zoom map'),
  carGap:act('carGap','Lead-car distance: correction and unit'),carPhone:act('carPhone','Phone link: on / off, weather, battery'),carLyrics:act('carLyrics','Lyrics timing and fetching'),carAcc:act('carAcc','Stock ACC area'),carRuns:act('carRuns','0-100 runs'),
  carNavs:act('carNavs','Turn zoom map: navigation app'),carCal:act('carCal','Turn zoom map: calibration')};
 // the choices, their words in the language now
 const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8','iDrive 8']]),clockZone:()=>pick('clockZone','Clock time',[['utc9','UTC+9 (Korea)'],['auto','Head unit time']]),musicUsbMore:()=>pick('musicUsbMore','Centre-box USB music',ONOFF),
- bcStart:()=>pick('bcStart','BC page at the app start',[['last','The last page'],['first','Page 1']]),clusterLaneSides:()=>pick('clusterLaneSides','Side lanes on the cluster',ONOFF),
+ bcStart:()=>pick('bcStart','BC page at the app start',[['last','The last page'],['first','Page 1']]),
  clusterMusicNone:()=>pick('clusterMusicNone','Cluster music: a song without lyrics',[['fill','Whole cover'],['cover','Cover with the title'],['name','Title only']]),
  zoomMapRate:()=>pick('zoomMapRate','Turn zoom map: movement',[[15,'Light (15)'],[30,'Smooth (30)']])};
 const NOTES={bcHmi:['The BC pages and their order follow it.'],clockZone:['For the clock on the HUD and the cluster, and the 0-100 runs.'],musicUsbMore:['Turn it on if the music from the USB inside the centre box does not show.','The helper reads 3 more USB places, then keeps the one with the song (about 7-20 MB).'],

@@ -30,6 +30,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - What the **orange dots** on the buttons mean (different from all modes common) is said under them, and the BC pages have them too.
 - The **0-100 screen** and **Give way to ACC** at the bottom of the first screen now say, beside **Common + own**, that they change all modes common. A screen of its own is switched in its **Features on / off · place · size**.
 - **QR log collection** is now the last row of **Basic settings** (it was under Car settings → App and driver).
+- The cluster's **Side lanes** (Lane lines) move from Car settings to the bottom of the screen that chooses the lane look. They follow all modes common, or with **Applies to: this screen only** a drive mode or BC page keeps its own. What you had set is the common one.
 - The **stock ACC area** is moved and sized in **Basic settings → Car settings → HUD and cluster** only: every screen shares it, so setting up one mode no longer changes it for all.
 - Tested on a PC, not yet in a car.
 

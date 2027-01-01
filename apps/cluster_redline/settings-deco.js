@@ -47,7 +47,7 @@ const M={
   const feats=own=>{if(own&&d==='hud')Object.assign(v,BF.unpack(own,this.featKeys(),of),{arrangeWas:own.was||'{}'});};
   if(t.kind==='mode'){const e=D.modeSetup(this.config(),d)[t.group];if(e.screen){Object.assign(v,D.screenValues(e.screen,d));feats(e.screen.features);}else if(e.over)v=this.modeOwn().lay(v,e.over);}
   if(t.kind==='bc'){const s=this.decoPage(t);if(s.kind==='redline'){const was=v;v=Object.assign({},was,s.design?this.designSwitch(s.design,d,k=>was[k]):null);if(s.aux)v[d+'AuxConfig']=s.aux;if(s.alert)v[d+'AlertStyle']=s.alert;
-   if((s.design==='rl-music'||s.design==='rl-lanes')&&s.look)v[D.lookKey(d,s.design)]=s.look;Object.keys(s.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&D.layoutKey(k))v[k]=s.layout[k];});feats(s.features);}}
+   if((s.design==='rl-music'||s.design==='rl-lanes')&&s.look)v[D.lookKey(d,s.design)]=s.look;if(d==='cluster')v.clusterLaneSidesOwn=D.lookOf(s).sides||'';Object.keys(s.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&D.layoutKey(k))v[k]=s.layout[k];});feats(s.features);}}
   return v;},
  // as the background app reads them
  decoCfg(v){const raw={};Object.keys(o.defaults).forEach(k=>{raw[k]=k in v?v[k]:this.settings.get(k);});return o.effective(raw);},
@@ -74,7 +74,7 @@ const M={
   const back={bcCommon:JSON.stringify(all),bcEditBefore:''};this.bcEdit=null;this.modeEditKeys(d).forEach(k=>{const x=e.snap[k];if(x!==undefined&&!BC.isAt(this.settings,k,x))back[k]=x;});this.setValues(back);
   if(f&&f.nowOn(d)&&(!e.bc||f.current()!==e.step))f.show(d);else if(f)f.follow();},
  screenFrom(d,get){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=get(k);if(v!==undefined)layout[k]=v;});D.SWITCHES[d].forEach(k=>{layout[k]=get(k)!==false;});
-  const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.lookKey(d,design))}));},
+  const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.lookKey(d,design)),sides:get('clusterLaneSidesOwn')}));},
  // ---- the first screen: its entries, in the order the controller goes through them
  decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),BC.bcOf(k=>this.config()[k],d)?['bc-sync']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudYieldAcc']:[]);},
  homeAct(key){const d=this.display(),m=/^(mode|page)-(.*)$/.exec(key),cfg=this.config();
@@ -139,7 +139,7 @@ const M={
  // ---- one screen's menu
  decoText(t){const f=t.kind==='common'?[...this.decoKeys('hud'),...o.acc].map(k=>{const x=this.commonRaw('hud')(k);return x===undefined?null:x;}):this.settings.get(t.kind==='bc'?BC.PAGES_KEY[t.d]:t.d+'ModeSetup')||'';return t.kind==='common'?JSON.stringify(f):f;},
  decoOpen(t){this.deco=t;this.open='deco';this.choice=0;this.draft=null;this.modeNote=null;this.decoArmed=null;this.arrangeUndo=null;this.screenArmed=null;
-  t.text=this.decoText(t);if(t.kind==='common'){t.before={};const com=this.commonRaw('hud');this.decoKeys('hud').concat(o.acc).forEach(k=>{t.before[k]=valueOf(com,k,q=>o.defaultOf(this.settings.schema,q));});t.was=this.screenWas();}
+  t.text=this.decoText(t);t.sides=t.d==='cluster'?this.config().clusterLaneSides:null;if(t.kind==='common'){t.before={};const com=this.commonRaw('hud');this.decoKeys('hud').concat(o.acc).forEach(k=>{t.before[k]=valueOf(com,k,q=>o.defaultOf(this.settings.schema,q));});t.was=this.screenWas();}
   this.changed();},
  decoShown(){const t=this.deco,home=!t;this.open=home?null:'deco';this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.draft=null;this.choice=home?0:t.choice||0;this.changed();},
  decoLeave(){const t=this.deco;this.deco=null;this.arrangeUndo=null;this.open=null;this.choice=0;if(t){const k=t.kind==='bc'?'page-'+t.page:t.kind==='common'?'mode-common':'mode-'+t.group;this.focus=Math.max(0,this.keys().indexOf(k));}this.changed();},
@@ -150,7 +150,7 @@ const M={
  // pressed twice within 4 s
  arm(what){if(this.armed(what)){this.decoArmed=null;return true;}this.decoArmed={what,at:Date.now()};this.changed();return false;},
  // Back: what was changed since this menu opened is taken back, pressed twice; with nothing changed it just leaves
- decoBack(){const t=this.deco;if(!t){this.decoLeave();return;}if(this.decoText(t)===t.text){this.decoLeave();return;}if(!this.arm('back'))return;
+ decoBack(){const t=this.deco;if(!t){this.decoLeave();return;}const sides=t.sides&&this.config().clusterLaneSides!==t.sides;if(this.decoText(t)===t.text&&!sides){this.decoLeave();return;}if(!this.arm('back'))return;if(sides)this.settings.set('clusterLaneSides',t.sides);   // (1.7.86) the common side lanes too
   if(t.kind==='common'){this.setValues(this.changesTo(t.before));this.screenKeep(t.was);}else this.settings.set(t.kind==='bc'?BC.PAGES_KEY[t.d]:t.d+'ModeSetup',t.text);
   if(this.bcFollow)try{this.bcFollow.show(t.kind==='mode'?undefined:t.d);}catch(e){}this.decoLeave();},
  decoStep(open){const t=this.deco;t.choice=this.choice;this.decoArmed=null;this.arrangeUndo=null;this.decoBegin();this.draft=null;
