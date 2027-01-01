@@ -11,7 +11,7 @@ Canvas.prototype.text = function(value, x, y, size) { labels.push({ value: Strin
 const normal = { rpm: 3400, gear: 'D4', shift: false, torqueNm: 380, powerPS: 227, torquePeak: 400, powerPeak: 250, config: settings({clusterAlertStyle:'bar'}) };
 const face = draw(normal);
 Canvas.prototype.text = text;
-// (1.7.81) the bar in pieces of 500 rpm, a dark gap between two
+// (1.7.84) the bar in pieces of 500 rpm, a dark gap between two
 { let gaps = 0, dark = false; const y = 132, x1 = L.right - 10, full = draw(Object.assign({}, normal, { rpm: 0, config: settings({ clusterAlertStyle: 'bar' }) })); for (let x = L.left + 12; x < x1; x++) { const a = full.d[(y * W + x) * 4 + 3] < 120; if (a && !dark) gaps++; dark = a; } assert.strictEqual(gaps, 13, '7000 RPM uses exactly 14 cells (two per 1000)'); }
 assert(labels.some((l) => l.value === '4' && l.size >= 90) && labels.some((l) => l.value === 'D' && l.size === 30), 'the gear, its letter small beside it');
 assert(labels.some((l) => l.value === 'RPM' && l.y > L.bottom));

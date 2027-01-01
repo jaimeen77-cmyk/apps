@@ -5,7 +5,7 @@
 // <= 150 cm green, then orange, then red (LIMITS: front 100 / 60, rear 80 / 60, sides 80 / 50; 1.5.24); 253 / 254 dark. The nearest distance under the car in its colour; the gear
 // (R / D / N) at the top left. Dark is see-through on the HUD glass. (The canvas is loaded when drawing.)
 const DW = 300, DH = 330, CAR_W = 150, CAR_H = 189, TOP = 40;
-// (1.7.81, the Figma drawings) a lit band has a light edge and a soft glow; the others of its sector a little of its colour
+// (1.7.84, the Figma drawings) a lit band has a light edge and a soft glow; the others of its sector a little of its colour
 const COL = { near: [255, 68, 56], mid: [255, 176, 32], far: [55, 224, 122] }, DIM = [29, 39, 50], EDGE = { near: [255, 176, 168], mid: [255, 226, 160], far: [176, 255, 208] };
 const tint = (c) => c.map((n, i) => Math.round(DIM[i] * 0.55 + n * 0.28)), LIGHT = [[6, 26], [3, 46]], NEAREST = [[10, 40], [6, 70], [3, 110]];
 const BANDS = { near: [3, 12], mid: [15, 24], far: [27, 36] }, ORDER = ['far', 'mid', 'near'];

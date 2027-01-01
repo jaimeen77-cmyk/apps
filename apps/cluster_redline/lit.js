@@ -31,7 +31,7 @@ function arm(ms) { timer = setTimeout(() => { timer = null; const left = used + 
 function touch() { used = Date.now(); if (!timer) arm(IDLE); }
 /** Kept by key, the longest unused one let go first. */
 function kept(map, key, make, max) { let v = map.get(key); if (v) { map.delete(key); map.set(key, v); return v; } while (map.size >= max || map === gauges && map.size && bytes() > TABLES) { const k = map.keys().next().value, old = map.get(k); map.delete(k); if (old.mem) give(old.mem); } v = make(); map.set(key, v); return v; }
-// (1.7.81) the memory of what was let go is used again: a number that changes with the revs, a design switched or resized, on both
+// (1.7.84) the memory of what was let go is used again: a number that changes with the revs, a design switched or resized, on both
 // displays, would else take new memory each time (the app closed that way once, 1.5.11)
 const spare = [], SPARE = 3.5 * 1048576, TABLES = 3 * 1048576;   // (TABLES: the kept gauges' together; both displays' of one design are 2.2 at most)
 function give(m) { spare.push(m); let sum = 0; for (let i = spare.length - 1; i >= 0; i--) { sum += spare[i].length; if (i < spare.length - 1 && sum > SPARE || spare.length - i > 20) { spare.splice(0, i + 1); break; } } }

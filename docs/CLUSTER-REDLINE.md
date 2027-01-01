@@ -1,4 +1,4 @@
-# HUD Redline 1.7.81 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.84 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.72**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.81** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.73**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.84** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1385,7 +1385,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 - **Red near the turn** (1.6.51, the button under Arrow style, on by default): from 100 m before the turn the whole arrow goes little by little from its own colour over yellow and orange to red at 30 m. The distance steps on the left light in turn in the chosen colour, yellow, orange and red (from 600 m). On the HUD and the cluster; the colour changes each time the navigation sends a distance.
 - **Arrow colour** (turn arrows, recommended lanes) and **Text colour** (distance, road name), each from orange, green, blue, white and **Neon**; blue arrows and white text by default.
-- **Preferred lane** (1.7.17): when several lanes fit the route and the navigation names the better one, that lane has a tile in the arrow colour behind it, in every arrow style and direction. With the car's own navigation the other lanes that fit are now lit too. CarPlay and the car's own navigation only; Android Auto sends no lanes. Not tried in a car yet.
+- **Preferred lane** (1.7.17): when several lanes fit the route and the navigation names the better one, that lane has a tile in the arrow colour behind it, in every arrow style and direction. With the car's own navigation the other lanes that fit are now lit too. CarPlay and the car's own navigation only; Android Auto sends no lanes. With CarPlay the car has only ever named the rightmost lane that fits, whatever the phone prefers: then there is no tile and all lanes that fit are lit alike (1.7.82).
 - **Arrow style**: **3D** (default, a thick arrow lying on the road) / **Drawn arrows** (a bevelled arrow without the road; at a fork the road not taken is grey) / **Glow** (a glowing white arrow on the road). Every turn, fork, roundabout and motorway exit / entry is drawn in the same manner, the destination as a red pin (1.7.55). It applies to the lane guidance too. The lane guidance has the same arrow shapes in all three styles; a lane with several directions is one stem that branches, the way to take in the arrow colour and the rest grey (1.7.54).
 - **Neon** has the same shapes as the other colours, in neon lime (1.7.55), and lights the lanes to take.
 

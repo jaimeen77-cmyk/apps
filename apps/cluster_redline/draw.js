@@ -1,7 +1,7 @@
 'use strict';
 const { Canvas } = require('./kit/canvas');
 const { drawMark } = require('./m-mark');
-const FINE = require('./fine-face');   // (1.7.81) how the default design is painted, as on the HUD
+const FINE = require('./fine-face');   // (1.7.84) how the default design is painted, as on the HUD
 const {part}=require('./component-canvas');
 const {drawAux}=require('./aux-draw');
 const {alertState}=require('./hud-draw'),evLook=require('./electric-power').lookOf;

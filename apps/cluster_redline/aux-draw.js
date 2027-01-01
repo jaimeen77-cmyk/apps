@@ -105,13 +105,13 @@ function drawAux(cv,state,display,geometry){
   // (1.6.84, the user) three or four text readouts: each a part of its own, placed on its side's place
   const B={x:x-10,y:top,w:w+20,h:bottom-top};
   const parts=reads.length?group.map(s=>{const y=valueY(h,cfg,s,shift),up=s.rows===2?25:h?46:55,key=reads[s.index-1],b={x:B.x,y:y-up-labelSize-20,w:B.w,h:up+labelSize+32};return {key,b,list:[s],at:readPlace(cfg,display,key,b,B)};}):[{key:side?'AuxRight':'AuxLeft',b:B,list:group,at:cfg}];
-  // (1.4.14) on the HUD: the letters bolder and 5 % larger; (1.7.81) bolder on the cluster too
+  // (1.4.14) on the HUD: the letters bolder and 5 % larger; (1.7.84) bolder on the cluster too
   parts.forEach(({key,b,list,at})=>part(cv,at,display,key,b,c0=>{const BT=require('./bold-text'),c=BT.look(c0,{grow:h?BT.HUD_GROW:1});
    if(selected.mode==='off')return;
    list.forEach(s=>{
     const item=metric(state,s.id),text=textOf(item);
     const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true},F=require('./fine-face'),NAME=F.LABEL,UNIT=F.UNIT,tint=side?F.RIGHT:F.LEFT;
-    // (1.7.81) the figures with a light gradient
+    // (1.7.84) the figures with a light gradient
     const fig=(v,px,py,size,col,o)=>{if(col===WHITE)F.lit(c,v,px,py,size,'white',o);else c.text(v,px,py,size,col,o);};
     if(selected.mode==='values'){
      const y=valueY(h,cfg,s,shift),size0=s.rows===2&&h?16.5:labelSize;c.text(item.label,x,y-(s.rows===2?25:h?46:55),fit(c,item.label,size0,12,w,bold),NAME,bold);

@@ -16,7 +16,7 @@ const fast=Canvas.prototype.convex,kit=Canvas.prototype._kitConvex;assert(Canvas
   if(rnd()<0.3){const x=rnd()*w,z=x+rnd()*20,sl=rnd()*25-12,top=rnd()*h*0.5,bot=top+rnd()*h;pts.length=0;pts.push([x+sl,top],[z+sl,top],[z,bot],[x,bot]);}
   const col=[Math.floor(rnd()*256),Math.floor(rnd()*256),Math.floor(rnd()*256),rnd()<0.6?255:Math.floor(rnd()*256)];
   kit.call(a,pts,col);fast.call(b,pts,col);assert.strictEqual(Buffer.compare(Buffer.from(a.d),Buffer.from(b.d)),0,'case '+t);}}
-// 2. (1.7.81) the HUD frames with the kept gauge pixels (lit.js) against each frame drawn afresh, rpm at random
+// 2. (1.7.84) the HUD frames with the kept gauge pixels (lit.js) against each frame drawn afresh, rpm at random
 {const {settings}=require(root+'/policy'),HUD=require(root+'/hud-compose'),LIT=require(root+'/lit');
  const run=(cached,over)=>{let seed=11;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
   const st={config:settings(Object.assign({appEnabled:true,allHudOutput:'redline'},over)),mode:'SPORT',rpm:800,gear:'D3',renderRpm:true,aux:{oil:92,boost:0.6,outside:6,torque:240},renderCache:HUD.createCache()},h=[];

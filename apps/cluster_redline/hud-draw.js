@@ -2,7 +2,7 @@
 const { Canvas } = require('./kit/canvas');
 const NIXIE = require('./nixie');
 const { drawMark } = require('./m-mark');
-const FINE = require('./fine-face');   // (1.7.81) how everything here is painted
+const FINE = require('./fine-face');   // (1.7.84) how everything here is painted
 const BT=require('./bold-text'),{part:part0}=require('./component-canvas');
 // (1.4.14, the user) every letter on the HUD bolder and 5 % larger: each part draws on a surface that does so
 const part=(cv,cfg,d,n,b,paint,sub)=>part0(cv,cfg,d,n,b,(c,...more)=>paint(BT.look(c,{grow:BT.HUD_GROW}),...more),sub);
@@ -36,7 +36,7 @@ function metric(cv,value,unit,left,right,baseline,size,tint,n) {
     figure(cv,value,x,baseline,size,tint,'num',n);
     cv.text(unit,x+nw+8,baseline,unitSize,FINE.LABEL,{font:'bold',literal:true});
 }
-// (1.7.81) the round alert's ring, the gear inside it; without it the gear beside the middle of the bar (mid)
+// (1.7.84) the round alert's ring, the gear inside it; without it the gear beside the middle of the bar (mid)
 const RING={cx:712,cy:72,r:56};
 // the gear: its figure large, the letter before it (D, S, M) small beside or above it
 function paintGear(c,gear,ring,mid,n) {

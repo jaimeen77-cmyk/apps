@@ -26,7 +26,7 @@ function partKey(s,d,name,sub){
  if(name==='RpmGauge')value=[c.maxRpm,c.redlineRpm,sub==='track'||sub==='ticks'?null:s.rpm].concat(!s.ev?[]:sub==='track'||sub==='ticks'?['ev']:['ev',s.ev.f,!!s.ev.regen]);
  else if(name==='RpmValue')value=s.ev?['ev',!!s.ev.regen]:[Math.round(s.rpm/10)*10,!!s.shift,NX];
  else if(name==='Alert')value=[c[d+'AlertHidden']?null:d==='cluster'&&style==='circle'?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):s.ev?null:alertKey(s)];
- else if(name==='Gear')value=[s.gear,d==='hud'&&style==='circle'&&!c.hudAlertHidden?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):null,NX];   // (1.7.81: the ring around it shows the revs)
+ else if(name==='Gear')value=[s.gear,d==='hud'&&style==='circle'&&!c.hudAlertHidden?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):null,NX];   // (1.7.84: the ring around it shows the revs)
  else if(name==='AuxLeft'||name==='AuxRight')value=[auxiliary(s,d,name==='AuxLeft'?0:1),d==='hud'?c.hudAuxTextOffsetY:0];
  else if(/^RlRead[A-D]$/.test(name))value=[auxiliary(s,d,0,'ABCD'.indexOf(name[6])+1),d==='hud'?c.hudAuxTextOffsetY:0];   // (1.6.84) the default design's text readouts
  else value=[!!c[d+name+'Hidden']];

@@ -1,5 +1,5 @@
 'use strict';
-// The look of seven layouts on the HUD and the cluster (1.7.81, the user, from the Figma drawings "새 디자인 시안"): Standard, 80s digital dash, Dial,
+// The look of seven layouts on the HUD and the cluster (1.7.84, the user, from the Figma drawings "새 디자인 시안"): Standard, 80s digital dash, Dial,
 // Mode ribbon, Hexagon, Classic dial and Compass; fine-face.js has the two of the default design. Bands with a light edge and a
 // soft glow as far as they are lit, a white end, figures with a light gradient. The drawings' letters were too small for the HUD: a readout's name is 45 and its value 79 where the
 // room allows it, as in rl-hud-new.js, and nothing is under 36.

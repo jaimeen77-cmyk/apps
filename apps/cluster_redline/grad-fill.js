@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.81) A polygon filled with a colour that changes across it, and a soft light around one: for the pictures of the HUD
+// (1.7.84) A polygon filled with a colour that changes across it, and a soft light around one: for the pictures of the HUD
 // that are drawn once and kept (the car from above, its open doors) or small (the AR arrow). As the kit's fillPolys
 // (four lines a pixel row, even-odd, exact across), the colour taken per pixel.
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n)), hex = (c) => (Array.isArray(c) ? c : [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16)));

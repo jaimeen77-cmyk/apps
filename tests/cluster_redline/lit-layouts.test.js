@@ -9,7 +9,7 @@ const pass=ms=>{const end=now+ms;for(;;){const t=timers.filter(x=>x.at<=end).sor
 const stage=process.argv[2];if(!stage){console.log('lit-layouts: needs a built stage');process.exit(0);}
 const js=n=>require(path.join(path.resolve(stage),'source/javascript',n));
 const {Canvas}=js('kit/canvas'),DRAW=js('rl-hud-draw'),LIT=js('lit'),RL=js('redline-hud'),{settings}=js('policy'),{placement}=js('layout'),face=js('hud-draw');
-const NEW=['logger','needle','rings','sporthud','tyres','gg','eco','fuel'],ALL=NEW.concat('arc'),FINE=['standard','digital','dial','ribbon','hexagon','classic','compass'];   // (1.7.81) FINE: rl-hud-fine.js, the HUD's only
+const NEW=['logger','needle','rings','sporthud','tyres','gg','eco','fuel'],ALL=NEW.concat('arc'),FINE=['standard','digital','dial','ribbon','hexagon','classic','compass'];   // (1.7.84) FINE: rl-hud-fine.js, the HUD's only
 const AUX={mode:'values',items:['oil','torque','boost','outside']},cfgOf=(s,o)=>settings(Object.assign({hudDesign:'rl-'+s,clusterDesign:'rl-'+s,redlineRpm:6000,maxRpm:7000,hudAuxConfig:AUX,clusterAuxConfig:AUX},o));
 const stateOf=(cfg,o)=>Object.assign({config:cfg,rpm:4650,gear:'S4',mode:'SPORT',shift:false,flash:false,torqueNm:380,powerPS:250,now,aux:{oil:96,outside:-12,boost:0.82,gLat:0.5,gLong:-0.4,gforce:0.64,speedNow:87,tyreTemp:{FL:8,FR:41,RL:83},tyrePressure:{FL:2.3,FR:2.4,RL:2.4},eco:{pedal:42,kml:13.8,avg:11.6}}},o);
 // the letters on the HUD, in its pixels: M shift lights' name and value there, and the eight's at least 0.95 of them

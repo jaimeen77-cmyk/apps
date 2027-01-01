@@ -57,7 +57,7 @@ const GATE=mirror([[0,108.6],...bez([0,108.6],[12,108.6],[21,106.5],[24.4,101],4
 const LAMP=[[9.5,116.4],[24.6,115.4],[25.6,108.6],[27.4,109.2],[26.8,119.8],[9.5,119.6]];
 const MIRROR=[[26.6,30],[33.4,32.4],[34,35.4],[26.6,37]];
 const SILVER=[201,206,214,255],LIGHT=[236,239,243,255],EDGE=[128,134,143,255],GLASS=[52,57,64,255],PANO_GLASS=[222,226,231,255];
-// (1.7.81) the HUD's picture of it: car-view.js, 128 long, its nose at TOP, as the shapes above
+// (1.7.84) the HUD's picture of it: car-view.js, 128 long, its nose at TOP, as the shapes above
 function drawSized(open,w,h){const {Canvas}=require('./kit/canvas'),V=require('./car-view'),k=Math.min(w/W,h/H),cv=new Canvas(Math.round(W*k),Math.round(H*k));cv.clear([0,0,0,0]);V.paint(cv,CX*k,(TOP+64)*k,128/V.LENGTH*k,open||[]);return cv;}
 const draw=open=>drawSized(open,W,H);
 class DoorOverlay{

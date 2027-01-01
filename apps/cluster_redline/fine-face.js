@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.81) The default design on the HUD and the cluster (Jam top alert line, Jam round alert) in the look of the Figma drawings "새 디자인 시안",
+// (1.7.84) The default design on the HUD and the cluster (Jam top alert line, Jam round alert) in the look of the Figma drawings "새 디자인 시안",
 // with the brushes of rl-hud-fine.js: the rev bar in slanted pieces lit from above with a white line at its end, the alert as
 // a thin glowing line or a ring around the gear, the gear's figure with its letter small beside it, readouts with a glowing bar.
 // hud-draw.js says where everything goes (its 800 x 240 picture), aux-draw.js which values; draw.js

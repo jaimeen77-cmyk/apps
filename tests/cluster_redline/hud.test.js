@@ -31,7 +31,7 @@ for(const rpm of [500,1500,2500,3500,4500,5500]) {
  const sample=(p)=>Math.round(p.left+(p.right-p.left-p.slant)*(rpm+200)/base.config.maxRpm+p.slant/2);
  const ac=px(a,sample(cluster.layout),132),bc=px(b,sample(hud.layout),Math.round((hud.layoutFor(base.config).barTop+hud.layoutFor(base.config).barBottom)/2));
  // Different bar widths sample slightly different positions in the continuous ramp.
- assert(ac.slice(0,3).every((v,i)=>Math.abs(v-bc[i])<=34),'HUD/cluster share the RPM-locked palette (1.7.81: the HUD\'s lit from above): '+ac+' / '+bc);
+ assert(ac.slice(0,3).every((v,i)=>Math.abs(v-bc[i])<=34),'HUD/cluster share the RPM-locked palette (1.7.84: the HUD\'s lit from above): '+ac+' / '+bc);
 }
 const barBase=Object.assign({},base,{config:settings({hudAlertStyle:'bar'})});
 const zero=hud.draw(Object.assign({},barBase,{rpm:0}));assert.ok(Math.max(...px(zero,100,hud.layout.alertTop+6).slice(0,3))<60,'the alert line unlit');
@@ -52,7 +52,7 @@ const first=3900;   // (1.6.43) from the acceleration goal's green start
 assert(!hud.alertState(Object.assign({},ringBase,{rpm:4500,shift:false,gear:'D4'})).visible,'only in S and M');
 assert(!hud.alertState(Object.assign({},ringBase,{rpm:first-0.01,shift:false})).visible);
 assert(hud.alertState(Object.assign({},ringBase,{rpm:first+0.01,shift:false})).visible);
-// (1.7.81) the alert is a ring around the gear: how far the revs are; all of it red at the change point, its inside tinted
+// (1.7.84) the alert is a ring around the gear: how far the revs are; all of it red at the change point, its inside tinted
 const at=a=>[Math.round(g.cx+(g.r-3)*Math.sin(a*Math.PI/180)),Math.round(g.cy-(g.r-3)*Math.cos(a*Math.PI/180))],lit=c=>c[3]>200&&Math.max(c[0],c[1],c[2])>120;
 const idle=hud.draw(Object.assign({},ringBase,{rpm:700})),half=hud.draw(Object.assign({},ringBase,{rpm:3500}));
 assert(lit(px(idle,...at(-135)))&&!lit(px(idle,...at(-60)))&&lit(px(half,...at(-60)))&&!lit(px(half,...at(120))),'filled as far as the revs are');

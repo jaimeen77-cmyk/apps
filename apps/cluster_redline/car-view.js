@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.81, the user, from the Figma drawings "새 디자인 시안") The car from above for the HUD's parking radar (pdc-draw.js) and
+// (1.7.84, the user, from the Figma drawings "새 디자인 시안") The car from above for the HUD's parking radar (pdc-draw.js) and
 // door alert (door-alert.js): a white car with its glass, roof window and lamps, open doors, hood and tailgate in glowing red.
 // Units: the drawing's; the car's middle at 0, 0, its nose at y -246, 246 its tail, 108 its half width (the mirrors 138).
 // Painted once for a size (the callers keep the picture).
