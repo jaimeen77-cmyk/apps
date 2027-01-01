@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.82 (CarPlay: no preferred lane tile on the wrong lane)
+
+- A CarPlay driver of the cafe (Naver Map): with three lanes straight on, the tile (1.7.17) was on the rightmost one, always, while the phone preferred the left one.
+- `recommendedCarPositionLaneIndex` was the rightmost highlighted lane in the photos and in every row of the CarPlay log it was built on (`redline-nav-carplay-2026-11-09.txt`; only one of its rows has more than one such lane), so it does not tell the phone's preference. An index that names the rightmost highlighted lane is no longer marked: all lanes to take are lit alike. One that names another highlighted lane still is. No other field known to carry the preference.
+- The car's own navigation (index 255, one lane highlighted) is unchanged.
+- Tested on a PC, not yet in a car. Test: `lane-guidance`. 1.7.81 is PR 544. Phone app and helper unchanged.
+
 ## HUD Redline 1.7.80 (every layout part on and off; the Calm clock without speed and rpm bar; phone app 1.59, helper 0.15.71)
 
 - The user: the Calm clock showed rpm and speed and they could not be switched off; make the layouts' parts all on / off, in the app too. This takes back 1.6.84's rule that a layout's part has no switch.

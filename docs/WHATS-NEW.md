@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.82: CarPlay's preferred lane tile was on the wrong lane
+
+- With CarPlay (reported with Naver Map) and several lanes to take, the tile was always on the rightmost one, not on the one the navigation prefers.
+- The number the car gives the app was that of the rightmost lane, not the phone's preferred one. There is no tile then: every lane to take is lit alike.
+- The tile with the car's own navigation is unchanged. Tested on a PC, not yet in a car.
+
 ## 1.7.80: every part of a layout on and off, the Calm clock without speed and rpm
 
 - **Every layout's parts** (gear, gauge, rpm figure, clock, speed, each readout) are switched on and off one by one: in **Features on / off · place · size** select one and press **Turn feature on / off**. A part that is off has a dim name. The same on the cluster, and for each drive mode and BC page by itself.
