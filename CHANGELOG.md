@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.101 (FineVu's speed camera data renewed; phone app and helper unchanged)
+
+- The user uploaded a newer `speedcam.bin` (39,702 speed cameras, 39,653 before): `fine-cams-data.js` made anew by `tools/speed-cams/fill.js`, 17,080 cameras kept. 11,670 added to the public list (11,599 before), the way of 2,748 filled in (2,756 before); 42,660 cameras in all (42,589 before).
+- The file has no date in it, so the day it was received (2027-01-01) is given instead (`received`; `fill.js` takes it as a second argument and stops without one).
+- Source: FineVu (파인뷰), on the same terms as before. Tested on a PC, not yet in a car. Tests: `my-cams`, `speed-cams`.
+
 ## HUD Redline 1.7.99 (the car's drive mode and engine speed asked for anew when they do not come; phone app and helper unchanged)
 
 - The same cafe report (320i 2021, 1.7.97, engine running, `mode_unknown`): no HUD design helped until the cluster was set to Redline and back to stock; then the HUD came. With the cluster on Redline the app also asks for the torque, a field of the same source as the drive mode, so that source's subscription is opened anew. A subscription that failed or never became available at the start was kept as it was until then.

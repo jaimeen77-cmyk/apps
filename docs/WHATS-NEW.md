@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.101: newer speed camera data
+
+- **FineVu's data (source: FineVu, 파인뷰)** is renewed from a file received on 2027-01-01. The list has 42,660 cameras in all (42,589 before).
+- Just update; no file to upload. Helper and phone app unchanged.
+
 ## 1.7.99: connects to the car's values again by itself
 
 - When the link for the car's drive mode or engine speed failed as the app started, no value came until a setting changed or the app started again. Setting the cluster to Redline and back to stock made the HUD come, most likely for this reason.
