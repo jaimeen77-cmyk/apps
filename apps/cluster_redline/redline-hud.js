@@ -212,7 +212,7 @@ const ELEMENTS={
  fuel:['gauge','gear','readA','readB','readC','readD'],   // (1.5.46 Fuel economy gauge: the live km/L bar, the trip average Ø and the live number; the gear its own element)   // (Pedal gauge: the accelerator bar and the recuperation segment; the gear its own element)
  music:['gauge'],   // (1.6.84, the user) no gear on the layouts that have nothing to do with it (calm, aux, music; compass and classic never had one)
  none:[],   // (1.7.13, the user: "some want no layout, only the features") nothing of its own: the car's HUD, and the features on it
- lanes:['pic','speed','gear'],   // the cluster's lane picture (cluster-lanes.js)
+ lanes:['pic','speed','gear','readA','readB','readC','readD'],   // the cluster's lane picture (cluster-lanes.js); (1.7.97) its extra values
  guide:['pic','big','ahead','bottom'],   // (1.6.44, guide-face.js) four places, whatever the page
  arnav:['readA','readB','readC','readD'],   // (1.5.112) its text readouts (only in text mode: readoutCount)
    // (1.5.62, the user: no speed, no gear; 1.5.60: no rpm bar, the stock navigation as it is) the arrow is ar-nav.js   // (1.5.53 Music: the cover, the title, the artist and the source)
@@ -349,7 +349,7 @@ const musicKey=f=>f.opts.style==='music'?f.music:null;
 // (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
 const tyreKey=f=>f.opts.style!=='tyres'?[]:['FL','FR','RL','RR'].map(w=>{const t=(f.tyres.temp||{})[w],b=(f.tyres.bar||{})[w];return [isNum(t)?Math.round(t):null,isNum(b)?Math.round(b*14.5038):null];});
 const MODE_COLOUR=['calm','music','aux','compass'];
-const lanesKey=(f,id)=>{const all=id==='lanes',on=k=>all||id===k;return JSON.stringify([id,on('pic')?f.lanes.id:0,on('speed')?[f.speed,!!f.lanes.sample]:0,on('gear')?[f.d.gear,f.d.stage,f.mode]:0,language()]);};   // what one place, or all, repaints for
+const lanesKey=(f,id)=>{const all=id==='lanes',on=k=>all||id===k;return JSON.stringify([id,on('pic')?f.lanes.id:0,on('speed')?[f.speed,!!f.lanes.sample]:0,on('gear')?[f.d.gear,f.d.stage,f.mode]:0,all?f.readouts:/^read/.test(id)?f.readouts['ABCD'.indexOf(id[4])]||null:0,language()]);};   // what one place, or all, repaints for
 function key(state,d){const f=frame(state,0,d);if(f.lanes)return lanesKey(f,'lanes');if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.old,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),f.ev,MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie,tyreKey(f)]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the

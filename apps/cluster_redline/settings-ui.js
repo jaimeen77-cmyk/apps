@@ -123,10 +123,11 @@ function picture(cv,key,im,x,y){
    for(let n=r;n<z;n++)g.fill(0,n*W+q,n*W+e);c.fillRect(px+q,py+r,e-q,z-r,[v>>16,v>>8&255,v&255,255]);}});
 }
 // the cluster's Lane lines layout as a picture, for its card and its screen's menu
-const laneKey=cfg=>[cfg.clusterLaneLook,D.sidesOn(cfg),cfg.hudLaneSurface,cfg.hudLaneCars,cfg.hudLaneClosing].join('|'),FACE_PICS=new Map();
+const laneKey=cfg=>[cfg.clusterAuxConfig,require('./strings').language(),cfg.clusterLaneLook,D.sidesOn(cfg),cfg.hudLaneSurface,cfg.hudLaneCars,cfg.hudLaneClosing].join('|'),FACE_PICS=new Map();
+const CLUSTER_SAMPLE={boost:0.8,oil:96,coolant:92,gearbox:81,outside:18,clock:'10:08',batteryCharge:78,hvCharge:72,phoneCharge:62,dpfSoot:18.4,dpfKm:312,batteryVoltage:14.2,economy:11.2,avgSpeed:62,gLat:0.3,gLong:-0.25,gforce:0.39};
 function clusterLanePic(cfg,w,h){
  const key=[laneKey(cfg),w,h].join('|');if(!FACE_PICS.has(key)){if(FACE_PICS.size>=8)FACE_PICS.clear();let im;
-  try{im=new (require('./kit/canvas').Canvas)(w,h);im.clear([0,0,0,255]);RL.paint(im,{config:Object.assign({},cfg,{clusterDesign:'rl-lanes'}),gear:'D4',aux:{}},w/RL.IW,0,0,0,'cluster');}catch(e){im={d:new Uint8ClampedArray(4),w:1,h:1};}
+  try{im=new (require('./kit/canvas').Canvas)(w,h);im.clear([0,0,0,255]);RL.paint(im,{config:Object.assign({},cfg,{clusterDesign:'rl-lanes'}),gear:'D4',rpm:4300,torqueNm:250,powerPS:160,aux:CLUSTER_SAMPLE},w/RL.IW,0,0,0,'cluster');}catch(e){im={d:new Uint8ClampedArray(4),w:1,h:1};}
   FACE_PICS.set(key,{d:Uint8ClampedArray.from(im.d),w:im.w,h:im.h});}
  return FACE_PICS.get(key);
 }

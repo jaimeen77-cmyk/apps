@@ -20,7 +20,16 @@ assert.strictEqual(D.lookKey('cluster','rl-lanes'),'clusterLaneLook');assert.str
  assert.strictEqual(C.of(state(now())).bend,0);}
 // the gear with its letter, the speed; the places
 {const h={gearText:d=>d.gear};assert.strictEqual(C.gear({mode:'M',d:{gear:'3'}},h),'M3');assert.strictEqual(C.gear({mode:null,d:{gear:'P'}},h),'P');
- assert.deepStrictEqual(RL.ELEMENTS.lanes,['pic','speed','gear']);}
+ assert.deepStrictEqual(RL.ELEMENTS.lanes,['pic','speed','gear','readA','readB','readC','readD']);}
+// (1.7.97) the extra values: as many as chosen, each a part to place, size and switch off; read from the car; only their own place repaints
+{const A=(mode,...items)=>cfg({clusterAuxConfig:JSON.stringify({mode,items})}),four=A('values','boost','torque','oil','coolant'),ids=c=>RL.elements(c,'cluster').map(e=>e.id).filter(i=>/^read/.test(i));
+ assert.deepStrictEqual(ids(four),['readA','readB','readC','readD']);assert.deepStrictEqual(ids(A('gauges','boost','oil')),['readA','readB']);assert.deepStrictEqual(ids(A('off')),[]);
+ assert.deepStrictEqual(D.visibleMetrics(four,'cluster'),['boost','torque','oil','coolant']);assert(demand(four,'SPORT').fields.size>demand(A('off'),'SPORT').fields.size,'the values are read');
+ const px=(c,o)=>Buffer.from(DRAW.draw(state(now(),{aux:Object.assign({speedNow:72,lanes:now(),boost:0.8,oil:92,coolant:88},o)},c)).d),has=(a,b)=>!a.equals(b),off=px(A('off'));
+ assert(has(px(four),off));assert(has(px(four),px(four,{boost:1.1})),'live');assert(has(px(A('gauges','boost','oil')),px(A('values','boost','oil'))),'the bars');
+ const move=o=>settings(Object.assign({},four,o));['A','B','C','D'].forEach(k=>{assert(has(px(four),px(move({['clusterRlRead'+k+'Hidden']:true}))),'hidden '+k);assert(has(px(four),px(move({['clusterRlRead'+k+'WidthScale']:60,['clusterRlRead'+k+'HeightScale']:60}))),'size '+k);assert(has(px(four),px(move({['clusterRlRead'+k+'OffsetY']:-40}))),'place '+k);});
+ const K1=RL.keys(state(now(),{aux:{boost:0.8,lanes:now()}},four),'cluster'),K2=RL.keys(state(now(),{aux:{boost:0.9,lanes:now()}},four),'cluster');assert.notStrictEqual(K1('readA'),K2('readA'));['pic','speed','gear','readB'].forEach(k=>assert.strictEqual(K1(k),K2(k),k));
+ assert.notStrictEqual(RL.key(state(now(),{aux:{boost:0.8,lanes:now()}},four),'cluster'),RL.key(state(now(),{aux:{boost:0.9,lanes:now()}},four),'cluster'));}
 // repaints: the revs nothing; the speed and the gear only their own place
 {const k=(o)=>K.key(state(now(),o),'cluster');assert.strictEqual(k({rpm:900}),k({rpm:6000}));
  const e=(l,o)=>RL.keys(state(l,o),'cluster'),A=e(now()),B=e(now(),{aux:{speedNow:73,lanes:now()}}),G=e(now(),{gear:'D5'}),P=e(now({id:'b'}));
@@ -51,7 +60,7 @@ assert.strictEqual(D.lookKey('cluster','rl-lanes'),'clusterLaneLook');assert.str
   page.selectTab(2);if(bc){const p=BC.PAGES.ID7[0][0];page.pageSet({d:'cluster',kind:'bc',hmi:'ID7',page:p},()=>({kind:'redline',design}));draw();page.homeAct('page-'+p);}
   else{values.clusterModeSetup=JSON.stringify({comfort:{out:'redline',screen:{design}}});draw();page.homeAct('mode-comfort');}
   const c=draw();assert.strictEqual(page.open,'deco');const at=k=>page.layoutActions.find(x=>x.key===k||x.id===k||x.name===k);assert(at('deco-design')&&at('done'),'the menu of '+design);return {page,at,draw,c};};
- [false,true].forEach(car=>[false,true].forEach(bc=>{const m=open('rl-lanes',car,bc);assert(m.at('deco-lanelook'),'the lane look');if(car)assert(m.c.layersUsed&&m.c.layersUsed.size,'its picture is a layer');
+ [false,true].forEach(car=>[false,true].forEach(bc=>{const m=open('rl-lanes',car,bc);assert(m.at('deco-lanelook'),'the lane look');assert(m.at('deco-aux')&&m.at('deco-place'),'(1.7.97) the extra values, place and size');if(car)assert(m.c.layersUsed&&m.c.layersUsed.size,'its picture is a layer');
   m.at('deco-lanelook').act();m.draw();assert.strictEqual(m.page.open,'laneLook');m.page.back();m.draw();assert.strictEqual(m.page.open,'deco');}));
  RL.stylesFor('cluster',cfg()).forEach(s=>open('rl-'+s,true,false));}
 // the worker: HUD lane lines off, the cluster's on: the camera is read, the HUD picture stays off
