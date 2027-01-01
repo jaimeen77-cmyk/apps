@@ -1,4 +1,4 @@
-# HUD Redline 1.7.90 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.91 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.74**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.90** at the top right means it is done.
+4. Open the app: **v1.7.91** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -194,7 +194,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Tab | What it does |
 |---|---|
 | **Basic settings** | first setup helper, Android app download, **Car settings** (all that is the same on every screen), HUD lamps (lane lines, weather, parking radar, turn signals), alerts (danger alerts, door open), HUD position and size |
-| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone; the 0-100 screen and giving way to ACC are switched there too); at the bottom the 0-100 screen and giving way to ACC for all modes common, HUD now |
+| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone; the 0-100 screen and giving way to ACC are in each screen's **Feature settings**), HUD now |
 | **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way to Map on cluster guidance, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, turn zoom map, traffic light, the vehicle alerts' check line |
 | **Favorites** | save the HUD's look and settings in 5 slots and load it |
@@ -995,7 +995,10 @@ With **BC mode** chosen for a drive mode, the Redline screen follows the stock B
 - Choose **iDrive 7 / iDrive 8** in **Basic settings → Car settings → Car and units → iDrive version**, then press the page to decorate under **BC pages** on the first screen of HUD display setting.
 - **On the HUD**: **Follow the common screen** (1.7.88: the common screen shows, also as it changes later) / **Its own screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
-- **Feature settings** (1.7.72, on a drive mode's screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car; the turn zoom map and On the hour are set in their own menus.
+- **Feature settings** (1.7.72, on a drive mode's and the common screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car. Since 1.7.91 **Turn zoom map, On the hour, Give way to ACC and the 0-100 screen** are here too, set for each screen. The turn zoom map and On the hour follow the common screen until changed here.
+
+  ![Feature settings](../screenshots/cluster_redline/manual/t1-hud-detail-en.jpg)
+
 - A BC page that follows the common screen says **Same as common** in green on the first screen. Change anything on it and that page alone is its own: it follows the common screen no more. **Follow the common screen** takes it back, and what was made stays under **Its own screen**. **Take the common features**, which copied them once until 1.7.80, is gone. The stock ACC area is always common; since 1.7.88 it is moved in Car settings only.
 - A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
@@ -1124,7 +1127,7 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 
 ![0-100 screen](../screenshots/cluster_redline/manual/t1-launch-en.jpg)
 
-**0-100 screen** at the bottom of **HUD display setting**'s first screen (off by default) sets all modes common. A drive mode or BC page of its own is set in its **Features on / off · place · size**, with the part selected and **Turn feature on / off**. It shows the speed (large), the acceleration in g with its bar, and the 0-100 km/h time.
+Switched in **HUD display setting → a screen → Feature settings → 0-100 screen** (off by default). In All modes common it is for every screen that follows it; a drive mode or BC page of its own is set there by itself (1.7.91; at the bottom of the first screen before). It shows the speed (large), the acceleration in g with its bar, and the 0-100 km/h time.
 
 ![0-100](../screenshots/cluster_redline/manual/hud-launch-en.jpg)
 
@@ -1153,7 +1156,7 @@ Since 1.7.39, while a danger alert, a vehicle alert, an open door, the parking r
 
 | Row | Choices | What it does |
 |---|---|---|
-| Give way to ACC | Off / On (default) | **Give way to ACC** at the bottom of **HUD display setting**'s first screen sets all modes common. A drive mode or BC page of its own is set in its **Features on / off · place · size**, with the part selected and **Turn feature on / off**. While the car's cruise control (ACC) shows, every Redline HUD picture that touches the **stock ACC area** is hidden (since 1.7.71 the HUD layouts, the rev display, the guidance, the turn map and the turn signals too). Parts beside the area keep showing. **Alerts stay**: the speed / camera alert, danger alerts, parking radar, door-open warning and blind spot signs. Messages and calls whose place touches it come after the ACC has gone. |
+| Give way to ACC | Off / On (default) | Set in **HUD display setting → a screen → Feature settings → Give way to ACC** (1.7.91; at the bottom of the first screen before). In All modes common it is for every screen that follows it; a drive mode or BC page of its own is set there by itself. While the car's cruise control (ACC) shows, every Redline HUD picture that touches the **stock ACC area** is hidden (since 1.7.71 the HUD layouts, the rev display, the guidance, the turn map and the turn signals too). Parts beside the area keep showing. **Alerts stay**: the speed / camera alert, danger alerts, parking radar, door-open warning and blind spot signs. Messages and calls whose place touches it come after the ACC has gone. |
 | Stock ACC area | place / size | **Basic settings → Car settings → HUD and cluster → Stock ACC area**. Move and size that box to where your car draws its ACC; 228, 198 · 112 × 130 by default (since 1.7.79, less at the top; the bottom of an area placed by hand stays). A dashed box (ACC) shows on the HUD while placing it. All screens share one place; since 1.7.88 it is changed here only. |
 
 - They come back 2 s after the ACC goes.
@@ -1514,7 +1517,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
 | Blind spot | Turn signals screen | off | a mirror lamp lit (engine running; eDrive on electricity too) |
 | Door open | Alerts → Door-open warning | on | a door, the bonnet or the boot open |
-| 0-100 screen | HUD display setting, at the bottom | off | always while on |
+| 0-100 screen | HUD display setting → a screen → Feature settings | off | always while on |
 | Driver greeting | Settings per driver | on | 5 s at engine start and switch-off |
 
 When they overlap:
@@ -1625,8 +1628,8 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | No weather | "When it changes" (nothing on a clear day)? the Camera line on the Weather screen; with "nothing received yet" send services.txt and probe.txt (some cameras do not send the weather) |
 | No parking radar | switched on? in R? the Sensors line on its screen; helper 0.11.8 |
 | No HUD turn signals | switched on? the Turn signal input line; on another body send it with services.txt |
-| HUD pictures stay with the ACC on | HUD display setting → Give way to ACC → ACC now. "ACC not read": giving way is off in the drive mode (BC page) now; "No ACC signal": switch the Probe log on and send probe.txt |
-| HUD pictures go with the ACC off | send a photo of HUD display setting → Give way to ACC → ACC now (the bytes read) |
+| HUD pictures stay with the ACC on | HUD display setting → a screen → Feature settings → Give way to ACC → ACC now. "ACC not read": giving way is off in the drive mode (BC page) now; "No ACC signal": switch the Probe log on and send probe.txt |
+| HUD pictures go with the ACC off | send a photo of HUD display setting → a screen → Feature settings → Give way to ACC → ACC now (the bytes read) |
 | No alert sound | that row On, that warning's feature on; Listen only standing still |
 | The QR page does not open | the phone on the car's hotspot, QR On, 18889 in the address |
 | Install fails | [install failure diagnosis (Korean)](REDLINE-INSTALL-FAILED.ko.md), [log collection (Korean)](COLLECT-CLUSTER-REDLINE.ko.md) |

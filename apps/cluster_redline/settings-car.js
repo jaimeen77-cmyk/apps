@@ -24,7 +24,7 @@ const NOTES={bcHmi:['The BC pages and their order follow it.'],clockZone:['For t
 
 // ---- the mark: [name, colour, filled]. (1.7.88, the user) the common one filled dark green, so that the two greens are told apart
 const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#1b7a42',true]};
-const BOTH=['hudLamps','hudAlerts','hudPlace','hudDanger','hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn','hudCarAlerts','hudDoorAlert','hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf','navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight','hudLaunch','hudYieldAcc'];
+const BOTH=['hudLamps','hudAlerts','hudPlace','hudDanger','hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn','hudCarAlerts','hudDoorAlert','hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf','navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight'];
 const IN_CAR=new Set([].concat(Object.keys(SUBMENUS),...Object.values(SUBMENUS)));
 /** Of a row: 'all', 'both' or null (nothing to say: the setup helper, the app's download). */
 const scope=key=>IN_CAR.has(key)||key==='qrLogs'?'all':BOTH.includes(key)?'both':null;
@@ -113,9 +113,8 @@ const M={
  // ---- the marks
  scopeOpen(){const k=this.open;return k?ALL_OPEN.includes(k)||TIGHT.includes(k)||IN_CAR.has(k)||k==='launch'&&!!this.sub?'all':null:null;},
  // a screen of these: the mark at the right of its title's line, with what it means where there is room
- scopeNote(cv){if(this.bcEdit&&this.open!=='lyricsMore')return;const plain={launch:'0-100 screen',accHud:'HUD · give way to ACC',hourAlert:'On the hour'}[this.open];
-  // (0-100 with Car settings' own title: its runs)
-  if(plain&&!this.sub||this.open==='hourAlert'){mark(cv,'both',100+cv.textWidth(tr(plain),32,LIT)+20,122);return;}
+ scopeNote(cv){if(this.bcEdit&&this.open!=='lyricsMore')return;
+  if(this.open==='hourAlert'){mark(cv,'both',100+cv.textWidth(tr('On the hour'),32,LIT)+20,122);return;}
   if(this.scopeOpen()!=='all')return;const words=!TIGHT.includes(this.open),s=tr('The same in every drive mode and BC page'),w=words?cv.textWidth(s,18,LIT)+12:0;
   if(this.open==='launch'){mark(cv,'all',100+cv.textWidth(tr(ITEMS.carRuns.label),32,LIT)+20,122);return;}
   if(!words){if(this.open==='carCams')mark(cv,'all',100+cv.textWidth(tr('Speed cameras'),32,LIT)+20,122);else if(this.open==='lyricsMore')mark(cv,'all',1536-markWidth(cv,'all'),124);return;}

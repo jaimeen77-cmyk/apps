@@ -58,8 +58,8 @@ if(process.argv[2]){
  const {SettingsPage}=require(path.join(dir,'settings-ui')),spec=require(path.join(dir,'kit/app-spec.json'));const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
  const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'test');p.selectTab(0);
  p.open='light';const cv=new Canvas(1600,520);p.draw(cv,'',{});const tg=cv.targets.find(t=>t.id==='lightgo-off');(tg.run||tg.act)();assert.strictEqual(v.hudLightGo,'off');
- // (1.4.8) HUD display setting: the last row; (1.7.88) the stock ACC's area in Car settings, a button goes there
- p.open=null;p.selectTab(1);assert.strictEqual(p.keys()[p.keys().length-1],'hudYieldAcc','the last row');p.focus=p.keys().indexOf('hudYieldAcc');p.activate();assert.strictEqual(p.open,'accHud');{const press=id=>{const cv2=new Canvas(1600,520);p.draw(cv2,'',{});const t=cv2.targets.find(t=>t.id===id);assert(t,id);(t.run||t.act)();};press('accHud-off');assert.strictEqual(v.hudYieldAcc,'off');press('go-carAcc');assert.strictEqual(p.keys()[p.focus],'carAcc');}
+ // (1.7.88) the stock ACC's area in Car settings, a button goes there
+ p.open=null;p.selectTab(1);assert(!p.keys().includes('hudYieldAcc'),'(1.7.91) in Feature settings');p.open='accHud';{const press=id=>{const cv2=new Canvas(1600,520);p.draw(cv2,'',{});const t=cv2.targets.find(t=>t.id===id);assert(t,id);(t.run||t.act)();};press('accHud-off');assert.strictEqual(v.hudYieldAcc,'off');press('go-carAcc');assert.strictEqual(p.keys()[p.focus],'carAcc');}
  p.open=null;p.carGo('cgHud','carAcc');p.activate();assert.strictEqual(p.open,'layout');assert(/^hud:Acc@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudAccOffsetY,D.defaults.hudAccOffsetY+10);p.back();assert.strictEqual(p.open,null);
  p.open=null;p.selectTab(0);
  p.open=null;p.openLayout('features','Light');assert(/^hud:Light@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudLightOffsetY,10);
