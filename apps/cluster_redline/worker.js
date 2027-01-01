@@ -213,11 +213,11 @@ function start(ctx) {
                 const raw = v && v.actualValueRPMEngineCrankshaft;
                 controller.policy.rpmSample(typeof raw === 'number' && raw >= 0 && raw < 65535 ? raw * 0.25 : null, mono());
             },
-        }, log, { pollMs: 1000 }).then((s) => { keep(s); if (s.error) reportError(CDS, s.error); }).catch((e) => reportError(CDS, e));
+        }, log, { pollMs: 1000, revive: ['statusEngineSpeed2'] }).then((s) => { keep(s); if (s.error) reportError(CDS, s.error); }).catch((e) => reportError(CDS, e));
         const handlers = {};
         handlers[MODE_FIELD] = (v) => controller.policy.modeSample(v && v.actualValueModeDrivingExperience, mono());
         handlers.statusActualValueTorque2 = (v) => controller.telemetry.sample(v && v.actualValueTorqueCrankshaft, mono());
-        signals.watch(FES, '1', handlers, log, { pollMs: 1000 }).then((s) => { fesSub = s; keep(s); if (s.error) reportError(FES, s.error); }).catch((e) => reportError(FES, e));
+        signals.watch(FES, '1', handlers, log, { pollMs: 1000, revive: [MODE_FIELD] }).then((s) => { fesSub = s; keep(s); if (s.error) reportError(FES, s.error); }).catch((e) => reportError(FES, e));
         signals.watch(VEHICLE_INFO, '1', {
             statusGearboxDrive: (v) => gearbox.sample('gearbox', v),
             DataPowerTrain2: (v) => gearbox.sample('selection', v),

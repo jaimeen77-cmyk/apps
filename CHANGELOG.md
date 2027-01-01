@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.99 (the car's drive mode and engine speed asked for anew when they do not come; phone app and helper unchanged)
+
+- The same cafe report (320i 2021, 1.7.97, engine running, `mode_unknown`): no HUD design helped until the cluster was set to Redline and back to stock; then the HUD came. With the cluster on Redline the app also asks for the torque, a field of the same source as the drive mode, so that source's subscription is opened anew. A subscription that failed or never became available at the start was kept as it was until then.
+- The drive mode (`FES`) and the engine speed (`CDS`) are now opened anew by themselves after 15 s without a value, then after 30, 60, 120 and every 240 s (the car off); a value coming puts it back to 15 s. A source that brings its value is left alone (`demand-signals.js` `revive`). The count is in the status (`revived`).
+- This is the likeliest reading of the report, not seen in the car itself. Tested on a PC. Tests: `demand-signals`.
+
 ## HUD Redline 1.7.98 (the guidance shows when the HUD layout cannot; phone app and helper unchanged)
 
 - A cafe report (iPhone, Naver Map; 1.7.72 to 1.7.90 by its settings screen, the number is not readable in the photo): with a layout chosen, the map, weather, lanes and camera badge show on the HUD, but neither the layout nor the turn. With **No layout** the turn came. Which of the two causes below that car has is not known. Both were found in the code and repeated on a PC.
