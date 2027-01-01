@@ -28,6 +28,14 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - Update the lead-car helper to 0.15.75 as well. The phone app is unchanged.
 - Checked on a PC, not yet in a car.
 
+## 1.7.91: four features that were missing from Feature settings
+
+- **Feature settings**, which each screen has, now holds the **Turn zoom map, On the hour, Give way to ACC** and the **0-100 screen** too. On the hour could not be set for one screen in the car before.
+- The turn zoom map and On the hour follow all modes common until changed there. What you had set stays.
+- **All modes common** has a **Feature settings** button too.
+- The **0-100 screen** and **Give way to ACC** at the bottom of **HUD display setting**'s first screen are gone. The common ones are in **All modes common → Feature settings**.
+- The phone app and the lead-car helper are unchanged. Tested on a PC, not yet in a car.
+
 ## 1.7.90: the designs' earlier drawings to choose again
 
 - The design list has an **Earlier look: Off / On** button at the bottom. On, the designs drawn anew since 1.7.57 (19 on the HUD, 16 on the cluster) show as they were before, in the list as well, with their letter sizes and places of then.

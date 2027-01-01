@@ -13,8 +13,8 @@ page.carGo('cgApp','appEnabled');cv=page.draw(canvas());
 for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);
 cv.targets.find(r=>r.id==='operation-true').act();assert.strictEqual(saved.get('appEnabled'),true);assert.strictEqual(saved.get('autoStart'),true,'Start: auto start too (1.3.48)');
 cv.targets.find(r=>r.id==='operation-false').act();assert.strictEqual(saved.get('appEnabled'),false);assert.strictEqual(saved.get('autoStart'),false,'Stop: no auto start');
-page.selectTab(1);page.activate(page.keys().indexOf('hudLaunch'));cv=page.draw(canvas());assert(cv.labels.includes('Done')&&!cv.labels.includes('Cancel'),'(1.6.22) Done');
-const back=cv.targets.find(r=>r.x===1210&&r.y===448);assert(back);back.act();assert.strictEqual(page.open,null);
+page.selectTab(0);page.activate(page.keys().indexOf('hudLamps'));page.activate(page.keys().indexOf('hudWeather'));cv=page.draw(canvas());assert(cv.labels.includes('Done')&&!cv.labels.includes('Cancel'),'(1.6.22) Done');
+const back=cv.targets.find(r=>r.x===1210&&r.y===448);assert(back);back.act();assert.strictEqual(page.open,null);page.back();
 assert.strictEqual(spec.settings.find(s=>s.key==='displayMode').options.length,2);
 async function lifecycle(autoStart){
  const s=store({autoStart,appEnabled:!autoStart}),calls=[],events=new (require('events').EventEmitter)();let entry;

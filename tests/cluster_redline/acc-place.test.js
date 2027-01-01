@@ -1,6 +1,6 @@
 'use strict';
 // (1.7.88, the user) the stock ACC's place and size are the car's: moved from Car settings alone. Give way to ACC and the 0-100
-// screen are switched for the common screen, a drive mode or a BC page, in its Features on / off; the common one on the first screen too, which says so.
+// screen are switched for the common screen, a drive mode or a BC page, in its Features on / off or (1.7.91) its Feature settings; no row on the first screen.
 const assert=require('assert'),path=require('path'),root=process.argv[2],J=path.join(root,'source/javascript/'),R=(f)=>require(J+f);
 const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),D=R('display-config'),S=R('strings'),spec=R('kit/app-spec.json'),M=require('./screens-menu'),schema=spec.settings;
 function car(){const v={},L=[];schema.forEach((s)=>{v[s.key]=s.default;});Object.assign(v,{decoSeen:'on',hudDesign:'rl-standard',bcHmi:'ID7',hudModeSetup:JSON.stringify({sport:{out:'redline'},comfort:{out:'redline'},eco:{out:'bc'},other:{out:'comfort'}})});
@@ -9,10 +9,9 @@ function car(){const v={},L=[];schema.forEach((s)=>{v[s.key]=s.default;});Object
  c.tap=(id)=>{const t=c.draw().targets.find((q)=>q.id===id);assert(t,id);(t.act||t.run)();};c.chip=(name)=>{const t=c.draw().targets.find((q)=>/^part/.test(q.id)&&q.label===S.tr(name));return t&&t.id;};return c;}
 const PLACE=['hudAccOffsetX','hudAccOffsetY','hudAccScale','hudAccScaleX','hudAccScaleY'],at=(v)=>JSON.stringify(PLACE.map((k)=>v[k]===undefined?D.defaults[k]:v[k]));
 {const c=car();M.step(c.p,'place','hud','mode-sport');c.tap(c.chip('0-100 screen'));c.tap('toggle-Hidden');c.p.bcSave();const was=at(c.v),sport=c.v.hudModeSetup;
- // the first screen's row: the common ones, whatever a mode of its own has; the area only through Car settings
- const first=(key)=>{c.p.open=null;c.p.selectTab(1);c.p.activate(c.p.keys().indexOf(key));};
- c.p.selectTab(1);c.draw();assert(c.said.includes(S.tr('0-100 screen')+': '+S.tr('Off')));assert(c.said.includes(S.tr('Common + own')));assert(c.said.includes(S.tr('Here for all modes common; a screen of its own, in its Features on / off')));
- first('hudLaunch');c.tap('launch-on');first('hudYieldAcc');c.tap('accHud-off');assert.strictEqual(c.v.hudLaunch,'on');assert.strictEqual(c.v.hudYieldAcc,'off');assert.strictEqual(c.v.hudModeSetup,sport);
+ // (1.7.91) the common screen's Feature settings: the common ones, whatever a mode of its own has; the area only through Car settings
+ M.open(c.p,'hud','mode-common');c.tap('deco-detail');c.draw();assert(c.said.includes(S.tr('Kept in the common screen')));assert(!c.said.includes(S.tr('Kept for this screen only')));
+ c.tap('feat-launch');c.tap('launch-on');c.p.back();c.tap('feat-accHud');c.tap('accHud-off');c.draw();assert(c.said.includes(S.tr('Kept in the common screen')));c.p.back();c.p.back();assert.strictEqual(c.v.hudLaunch,'on');assert.strictEqual(c.v.hudYieldAcc,'off');assert.strictEqual(c.v.hudModeSetup,sport);
  assert(!c.draw().targets.some((t)=>t.id==='accHud-place'));assert.strictEqual(at(c.v),was);}
 for(const w of ['mode-common','mode-sport','page-efficiency']){const c=car(),was=at(c.v);M.step(c.p,'place','hud',w);
  assert(!c.chip('Stock ACC area'),w);c.tap(c.chip('Give way to ACC'));for(const id of ['up','left','right','down'])c.tap(id);c.tap('first-place');c.tap('first-place');
