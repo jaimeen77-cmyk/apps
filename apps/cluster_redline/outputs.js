@@ -92,7 +92,7 @@ class Outputs {
         const local = bcNow ? cfg : screenSettings(cfg, name, mode);
         return (memo[name] = { cfg, mode, bcNow, local, rpm: (bcShow || rpmOutput(local, which, mode)) && D.faceVisible(local, name) });
     }
-    /** (1.7.96) Why the face cannot be drawn for want of the rpm ('rpm_unknown', 'engine_stopped', 'rpm_invalid'), until it has been there for 2 s; null: it can. */
+    /** (1.7.98) Why the face cannot be drawn for want of the rpm ('rpm_unknown', 'engine_stopped', 'rpm_invalid'), until it has been there for 2 s; null: it can. */
     rpmMissing(now, cfg) {
         const why = this.policy.rpmWhy(now, cfg);
         if (why) { this.rpmLostAt = now; this.rpmLost = why; return why; }
@@ -131,7 +131,7 @@ class Outputs {
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||!this.hudStock&&navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
             const selected=rpm||nav?'redline':'stock',needs=!pv&&rpm&&D.faceRpmNeeded(local,name);
-            // (1.7.96, a cafe report: the phone's guidance came on the HUD only with the layout on No layout) no engine rpm to draw the
+            // (1.7.98, a cafe report: the phone's guidance came on the HUD only with the layout on No layout) no engine rpm to draw the
             // face with (none from the car, the engine not started yet): the guidance shows without the face, as with No layout
             const faceOff=name==='hud'&&needs&&nav?this.rpmMissing(now,cfg):null;if(name==='hud'&&!(needs&&nav))this.rpmLostAt=null;
             out.faceOff=faceOff;out.renderRpm=rpm&&!faceOff;out.aux=this.aux||{};out.ev=pv?null:this.ev||null;out.turn=this.turn||null;

@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.96 (a cafe report: iPhone, Naver Map, the turn came on the HUD only once the design was on No layout): the guidance shows
+// 1.7.98 (a cafe report: iPhone, Naver Map, the turn came on the HUD only once the design was on No layout): the guidance shows
 // without the HUD face when the face cannot be drawn: no engine rpm, or no memory at the renderer for the picture with both.
 const assert=require('assert'),path=require('path'),{EventEmitter}=require('events');
 const stage=process.argv[2];if(!stage){console.log('guidance alone: needs a build');process.exit(0);}

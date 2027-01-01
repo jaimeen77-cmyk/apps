@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.96 (the guidance shows when the HUD layout cannot; phone app and helper unchanged)
+## HUD Redline 1.7.98 (the guidance shows when the HUD layout cannot; phone app and helper unchanged)
 
 - A cafe report (iPhone, Naver Map; 1.7.72 to 1.7.90 by its settings screen, the number is not readable in the photo): with a layout chosen, the map, weather, lanes and camera badge show on the HUD, but neither the layout nor the turn. With **No layout** the turn came. Which of the two causes below that car has is not known. Both were found in the code and repeated on a PC.
 - The layout and the guidance are one picture. Without a usable engine rpm (none from the car yet, the engine not started, or over the vehicle type's range) the whole picture was held back, the guidance with it. Now the guidance shows alone and the layout joins it once the rpm has been there for 2 s (`rpmWhy`, `rpmMissing`).

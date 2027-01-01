@@ -41,7 +41,7 @@ class Controller {
         this.flips = {};
         this.targetName = null; this.targetStates = {}; this.paintKey = null;
         this.renderCache = null;
-        this.lean = ''; this.alone = false; this.faced = false;   // (1.7.96) leanFor()
+        this.lean = ''; this.alone = false; this.faced = false;   // (1.7.98) leanFor()
         this.tight = false; this.box = null;   // (1.7.77) hud-box.js: the HUD's picture only as large as what is drawn, once the whole one was refused
         this.now = 0; this.failure = null; this.healthySince = null; this.layerReason = '';
         client.on('disconnected', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.telemetry.clear(); this.gear = '--'; this.gearMode = null; });
@@ -97,13 +97,13 @@ class Controller {
             attempts: attempts, exhausted: retryable && attempts >= RETRY_MS.length,
             nextAt: retryable ? this.now + (attempts < RETRY_MS.length ? RETRY_MS[attempts] : AGAIN_MS) : null };
         if (retryable && BOX.MEMORY.indexOf(reason) >= 0 && this.targetName === 'hud') {
-            // (1.7.96) what is drawn with the face was refused too: the guidance alone from now on (leanFor)
+            // (1.7.98) what is drawn with the face was refused too: the guidance alone from now on (leanFor)
             if (this.tight && this.faced) this.lean = this.leanKey || 'any';
             this.tight = true; this.box = null;   // small again, it grows with what is drawn: it stayed as large as it was refused
         }
         this.hide(); this.refused = true;
     }
-    /** (1.7.96, a cafe report: the phone's guidance came on the HUD only with the layout on No layout) whether the guidance is drawn
+    /** (1.7.98, a cafe report: the phone's guidance came on the HUD only with the layout on No layout) whether the guidance is drawn
      *  without the HUD face: the picture with both was refused for the renderer's memory even as small as it gets. Without a turn
      *  the face is asked for again, as often as before; another layout is a new try. */
     leanFor(cfg, guided) {

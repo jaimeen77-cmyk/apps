@@ -189,7 +189,7 @@ class Policy {
         if (this.rpm === null) this.runningSeen = false;
         else if (this.rpm >= 100) this.runningSeen = true;
     }
-    /** Why the rpm cannot be drawn now, or null (1.7.96: of its own, outputs.js asks it too). */
+    /** Why the rpm cannot be drawn now, or null (1.7.98: of its own, outputs.js asks it too). */
     rpmWhy(now, cfg) {
         if (!(this.rpmAt !== null && now >= this.rpmAt && now - this.rpmAt <= 1800)) return 'rpm_unknown';
         // Fresh zero RPM after a running sample is a live stopped engine, not

@@ -21,7 +21,7 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.96: the guidance shows when the HUD layout cannot
+## 1.7.98: the guidance shows when the HUD layout cannot
 
 - With a HUD layout chosen the turn arrow could stay away, and came only with **No layout**. This is fixed.
 - The layout and the guidance are one picture: with no engine rpm from the car, or no picture memory left for the layout, the guidance went with it. Now the guidance shows alone, and the layout comes back when it can be drawn.
