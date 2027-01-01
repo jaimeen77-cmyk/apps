@@ -22,6 +22,7 @@ const LIST = [
     ['Text', '', 'S', 'During route guidance'],
     ['Dest', '', 'S', 'During route guidance'],
     ['Lanes', '', 'S', 'When the guidance tells the lanes'],
+    ['ZoomMap', 'hudZoomMapAt=1000', 'S', 'From 1000 m before a turn of the phone\'s guidance'],
     ['ZoomMap', 'hudZoomMapAt=500', 'S', 'From 500 m before a turn of the phone\'s guidance'],
     ['ZoomMap', '', 'S', 'From 300 m before a turn of the phone\'s guidance'],
     ['Pdc', '', 'S', 'From R until you have parked'],

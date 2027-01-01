@@ -15,13 +15,13 @@ const NEAR_TO = 100, NEAR_MORE = 0.2, NEAR_STEP = 0.05;   // 20 % more by 100 m,
 const KEEP_M = 40, GAP_MS = 2500, COPY_MS = 125, COPY_AGAIN_MS = 4000;
 const ZOOM = { lo: 60, hi: 300, step: 5 }, SHIFT = { x: 540, y: 320, step: 5 }, MARK = { lo: 20, hi: 90, step: 5 };
 // The first values, for each connection (A: Android Auto, C: CarPlay), navigation app and box size. (1.7.48) Atlan, KakaoNavi and
-// TMAP over Android Auto: found by the user in the car (photos, 2026-12-30): the smaller the box, the larger the map. Naver over Android Auto: the box as the others' (the user;
+// TMAP over Android Auto: found by the user in the car (photos, 2026-12-30; anew for 1.7.95 on 2027-01-01): the smaller the box, the larger the map. Naver over Android Auto: the box as the others' (the user;
 // it was a flat band, the picture whole), the middle of its picture as far out as it goes, as its cluster shows an arrow and no map.
 // Where nothing is written: a guess, the car at CAR.
 const CAR = { x: 544, y: 320 }, same = (v) => ({ mini: v, small: v, big: v });
 const FIRST = { A: {
-    atlan: { mini: { zoom: 150, y: 30 }, small: { zoom: 130, y: 60 }, big: { zoom: 100, y: 85 } },
-    kakao: { mini: { zoom: 150 }, small: { zoom: 120 }, big: { zoom: 100 } },
+    atlan: { mini: { zoom: 130 }, small: { zoom: 120 }, big: { zoom: 110 } },
+    kakao: { mini: { zoom: 150 }, small: { zoom: 120 }, big: { zoom: 95 } },
     tmap: { mini: { zoom: 130 }, small: { zoom: 120 }, big: { zoom: 100, y: 20 } },
     naver: same({ zoom: 60, y: 80 })
 }, C: {   // (1.7.50) CarPlay: found by the user in the car too (2026-12-30)

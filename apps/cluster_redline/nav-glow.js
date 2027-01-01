@@ -29,7 +29,7 @@ const rgb = (hex) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) re
 /** "300 m", "1.2 km" (or "300m") as metres and its number / unit for the figures; null when it has no number. */
 function metres(text) {
     const m = /^\s*([\d.,]+)\s*([a-zA-Z]*)/.exec(String(text || '')); if (!m) return null;
-    const n = parseFloat(m[1].replace(',', '.')), u = m[2] || 'm';
+    const u = m[2] || 'm', k = /^(m|ft|yd)$/i.test(u) && /^\d{1,3}([.,]\d{3})+$/.test(m[1]), n = parseFloat(k ? m[1].replace(/[.,]/g, '') : m[1].replace(',', '.'));   // (1.7.95) 1,200 m is not 1.2 m
     return { m: /^km$/i.test(u) ? n * 1000 : /^mi$/i.test(u) ? n * 1609 : /^ft$/i.test(u) ? n * 0.3048 : /^yd$/i.test(u) ? n * 0.9144 : n, num: m[1], unit: u };
 }
 const FAR = 600;   // the steps start to light inside 600 m
