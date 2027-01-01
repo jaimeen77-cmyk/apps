@@ -93,83 +93,13 @@ function drawHexagon(cv,f,h){
  box.forEach((b,i)=>{if(!want(f,'read'+'ABCD'[i])||!f.readouts[i])return;const [x,y,s]=b;cv.polyline([[x,y],[x+190*s,y],[x+220*s,y+30],[x+220*s,y+112],[x+30*s,y+112],[x,y+82],[x,y]],3,'#2a2f37');
   readout(cv,f.readouts[i],x+18*s,y+40,30,60,s>0?'left':'right');});
 }
-// Sport dial: a big round tachometer with a glow in the drive mode's colour (Sport red, Comfort blue, Eco sky blue) in the middle (0 at bottom left round to the end at
-// the right, numbers from the redline in yellow, a yellow needle), the rpm in big digits inside it, the gear
-// in a box under it and the drive mode below; side panels hold up to four readouts in boxes, with a
-// segmented bar under each when the readouts are gauges.
-const SD={cx:544,cy:228,R:204,a0:-130,a1:112,yellow:'#ffd21f',glow:'#ff2a1a',panel:'#0d1014',box:'#15191f',edge:'#2b313a'};
-// The dial's colour follows the drive mode: Sport red, Comfort blue, Eco sky blue.
+// (1.7.85) Sport dial: sport-dial.js
+// The Animation layout's colour follows the drive mode: Sport red, Comfort blue, Eco sky blue.
 function sdTheme(drive){const m=String(drive||'');
  if(/ECO/.test(m))return {main:[64,200,255],trim:[110,214,255],deep:[2,12,18]};
  if(/SPORT/.test(m)||!m)return {main:[255,40,24],trim:[255,70,50],deep:[18,4,4]};
  return {main:[40,110,255],trim:[80,140,255],deep:[3,6,20]};}
 const rgbA=(c,a)=>[c[0],c[1],c[2],Math.round(a)];
-function sdBox(cv,it,x,y,w,hh,right,th){
- // no box background: a red accent on the outer side, then the label and value
- cv.fillRect(right?x+w-4:x,y+10,4,hh-20,rgbA((th||sdTheme('')).main,200));
- if(!it)return;
- const ko=language()==='ko',bar=it.gauge&&it.frac!==null;
- // (1.4.14, the user: much room) the label and the value much larger
- cv.text(it.label,x+24,y+44,36,C.soft,{font:'bold'});
- const unitless=/[°%:]/.test(it.value)||!it.unit,vy=bar?y+108:y+hh-28;
- cv.text(it.value,x+w-(unitless?24:84),vy,bar?66:84,it.tone==='hour'?HOUR:it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'right',font:'bold'});
- if(!unitless)cv.text(it.unit,x+w-24,vy,30,C.dim,{align:'right',font:'bold'});
- if(bar){const b0=x+24,bx=b0,bw=w-48,by=y+hh-46,n=16,seg=bw/n,lit=Math.round(it.frac*n);
-  if(isTemp(it))thermo(cv,b0,by+4,bw,14,it.frac,SD.yellow,{glass:C.soft});
-  else for(let i=0;i<n;i++)cv.fillRect(bx+i*seg+1,by,seg-3,12,i<lit?SD.yellow:fade(SD.yellow,0.22));
-  const fmt=v=>Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*10)/10);
-  const ly=by+(isTemp(it)?44:34);cv.text(fmt(it.lo)+(it.unit&&it.unit!=='%'?' '+it.unit:''),b0,ly,17,C.dim,{font:'bold'});cv.text(fmt(it.hi)+(it.unit&&it.unit!=='%'?' '+it.unit:''),bx+bw,ly,17,C.dim,{align:'right',font:'bold'});}
- void ko;
-}
-function drawSportDial(cv,f,h){
- const th=sdTheme(f.drive),d=f.d,max=f.max,{cx,cy,R}=SD,A=v=>SD.a0+(SD.a1-SD.a0)*clamp(v,0,max)/max,pt=(a,r)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
- const rpm=isNum(d.rpm)?clamp(d.rpm,0,max):0,q=cue(f),atShift=f.cue.shift,ko=language()==='ko';
- if(want(f,'gauge')&&f.sel!=='live'){
-  // red neon trims framing the side wings (the readouts stand on the black inside them)
-  [[1],[-1]].forEach(([sg])=>{const X=x=>sg>0?x:1088-x,trim=[[X(318),20],[X(52),20],[X(16),56],[X(16),424],[X(52),460],[X(318),460]];
-   [[12,rgbA(th.main,30)],[6,rgbA(th.main,70)],[2.2,rgbA(th.trim,255)]].forEach(([w,c])=>cv.polyline(trim,w,c));
-   [[X(300),20],[X(330),60]].forEach(()=>{});cv.line(X(318),20,X(338),46,2,rgbA(th.trim,200));cv.line(X(318),460,X(338),434,2,rgbA(th.trim,200));});
-  // the dial: a dark housing, a metal bezel lit from the top left, the red glow strongest at the rim
-  cv.circle(cx+5,cy+8,R+26,[0,0,0,150]);cv.circle(cx,cy,R+22,'#060708');
-  for(let a=0;a<360;a+=5){const L=0.5+0.5*Math.cos((a+2.5+45)*Math.PI/180);cv.arc(cx,cy,R+6,R+20,a,a+5.4,[0,1,2].map(k=>Math.round([38,40,46][k]+([214,220,228][k]-[38,40,46][k])*L)).concat([255]));}
-  cv.arc(cx,cy,R+2,R+6,0,360,rgbA(th.trim,255));
-  cv.circle(cx,cy,R+2,rgbA(th.deep,255));
-  for(let k=0;k<10;k++){const r=R-k*9,a=0.85*Math.pow(1-k/10,1.6);cv.arc(cx,cy,r-9.6,r,0,360,rgbA(th.main,a*255));}
-  for(let v=0;v<=max+1;v+=250){const major=v%1000===0,a=A(v),p=pt(a,R-6),q2=pt(a,major?R-30:R-16);cv.line(p[0]+1.5,p[1]+2,q2[0]+1.5,q2[1]+2,major?5:2.5,[0,0,0,140]);cv.line(p[0],p[1],q2[0],q2[1],major?5:2.5,v>=f.redline?SD.yellow:'#f6f7f9');}
-  for(let k=0;k*1000<=max;k++){const a=A(k*1000),l=pt(a,R-58),col=k*1000>=f.redline?SD.yellow:'#f6f7f9';cv.text(String(k),l[0]+2,l[1]+17,46,[0,0,0,170],{align:'center',font:'bold'});cv.text(String(k),l[0],l[1]+15,46,col,{align:'center',font:'bold'});}
-  // the inner disc: dark, a little lighter at the top, ringed in grey with a lit upper edge
-  const ri=R-92;cv.circle(cx,cy,ri+6,'#2b2e33');for(let a=0;a<360;a+=10){const L=0.5+0.5*Math.cos((a+5)*Math.PI/180);cv.arc(cx,cy,ri+2,ri+6,a,a+10.5,[0,1,2].map(k=>Math.round([30,32,36][k]+([180,186,194][k]-[30,32,36][k])*L)).concat([255]));}
-  cv.circle(cx,cy,ri+2,'#08090b');for(let k=0;k<4;k++)cv.arc(cx,cy,0,ri-k*ri/4,-70,70,[255,255,255,9]);
- }
- if(want(f,'gauge')&&f.sel!=='face'){
-  // the needle: glow, shadow, then a tapered yellow blade from the inner disc to the ticks
-  const a=A(rpm),u=[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)],n=[-u[1],u[0]],L0=R-90,L1=R-6;
-  const blade=(ox,oy,w,c)=>cv.quad([[cx+ox+u[0]*L0+n[0]*w,cy+oy+u[1]*L0+n[1]*w],[cx+ox+u[0]*L1+n[0]*w*0.35,cy+oy+u[1]*L1+n[1]*w*0.35],[cx+ox+u[0]*L1-n[0]*w*0.35,cy+oy+u[1]*L1-n[1]*w*0.35],[cx+ox+u[0]*L0-n[0]*w,cy+oy+u[1]*L0-n[1]*w]],c);
-  blade(0,0,11,[255,190,40,50]);blade(4,6,4,[0,0,0,120]);blade(0,0,4.5,atShift&&f.blink?'#ff3b24':SD.yellow);
-  cv.line(cx+u[0]*L0,cy+u[1]*L0,cx+u[0]*L1,cy+u[1]*L1,1.2,[255,248,210,220]);
- }
- if(want(f,'alert')&&rpm>50){
-  // the rpm alert: the dial's rim lit red up to the rpm, brighter towards the shift point, flashing at it
-  const col=q.flash?(q.on?'#ff2a1a':null):rgbA(th.main,255*(0.35+0.65*q.p));
-  if(col)cv.arc(cx,cy,R+4,R+14,SD.a0,A(rpm),col);
- }
- if(want(f,'rpm')){
-  cv.text(ko?'엔진 회전수':'ENGINE RPM',cx,cy-82,24,'#f2f4f7',{align:'center',font:'bold',literal:true});cv.text('×1,000 rpm',cx,cy-58,16,C.dim,{align:'center',font:'bold',literal:true});
-  if(!f.ev)cv.text('rpm',cx,cy+66,22,C.dim,{align:'center',font:'bold',literal:true});
-  cv.text(rpmText(d),cx,cy+40,104,atShift?(f.blink?'#ff3b24':C.text):evCol(f,C.text),{align:'center',font:'bold'});
- }
- if(want(f,'gear')){
-  const g=[[cx-66,cy+92],[cx+66,cy+92],[cx+86,cy+182],[cx-86,cy+182]];
-  cv.quad(g,'#0b0d10');cv.polyline(g.concat([g[0]]),2.5,SD.edge);cv.line(g[1][0],g[1][1],g[2][0],g[2][1],3,SD.yellow);cv.line(g[0][0],g[0][1],g[3][0],g[3][1],3,SD.yellow);
-  cv.text(ko?'기어':'GEAR',cx,cy+118,21,'#f2f4f7',{align:'center',font:'bold',literal:true});
-  cv.text(h.gearText(d),cx,cy+176,70,atShift&&f.blink?'#ff3b24':C.text,{align:'center',font:h.gearFont(f.opts)});
-  if(f.mode)cv.text(f.mode,cx+50,cy+140,24,SD.yellow,{font:'bold'});
- }
- if(want(f,'mode')){const m=String(f.drive||''),word=/SPORT/.test(m)?(/PLUS/.test(m)?(ko?'스포츠+':'SPORT+'):(ko?'스포츠':'SPORT')):/ECO/.test(m)?(ko?'에코 프로':'ECO PRO'):m?(ko?'컴포트':'COMFORT'):'';
-  if(word){cv.text(word,cx,cy+218,34,SD.yellow,{align:'center',font:'bold',literal:true});cv.text(ko?'주행 모드':'DRIVE MODE',cx,cy+240,16,C.dim,{align:'center',font:'bold',literal:true});}}
- // readouts: A top left, B top right, C bottom left, D bottom right
- [[26,60,0],[790,60,1],[26,256,0],[790,256,1]].forEach((p,i)=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])sdBox(cv,f.readouts[i],p[0],p[1],272,170,p[2],th);});
-}
 // Classic dial: a cream dial in a knurled chrome bezel on black (0 at lower left round to the end at
 // lower right, a red band from the redline, a bronze needle on a chrome hub), "x1000 rpm" under the top
 // numbers, a small temperature dial in a green window at the bottom (oil, C 50 - H 150 °C, red past 130),
@@ -582,7 +512,7 @@ function drawArNav(cv,f){
 function drawGuide(cv,f,h){require('./guide-face').draw(cv,f,h,{turnPicture:require('./nav-draw').turnPicture});}
 // the cluster's Lane lines (cluster-lanes.js)
 function drawLanes(cv,f,h){require('./cluster-lanes').draw(cv,f,h);}
-const DRAW={lanes:drawLanes,guide:drawGuide,arnav:drawArNav,music:drawMusic,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury};
+const DRAW={lanes:drawLanes,guide:drawGuide,arnav:drawArNav,music:drawMusic,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:null,classic:drawClassic,luxury:drawLuxury};
 // (1.7.60) these eight are drawn in rl-hud-new.js, in this order in the list as before
 Object.assign(DRAW,require('./rl-hud-new').DRAW);
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.

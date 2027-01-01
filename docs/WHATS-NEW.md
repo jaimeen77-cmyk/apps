@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.85: the cluster's Sport dial redrawn
+
+- **Sport dial** (cluster only): the face and its rim light up as far as the revs go, the revs and the gear are together in the middle, the drive mode is on a plate below, and the readouts are larger. At the change point the whole rim flashes.
+- The colour follows the drive mode as before: Sport red, Comfort blue, Eco sky blue.
+- Tested on a PC, not yet in a car. The lead-car helper and the phone app are those of 1.7.84.
+
 ## 1.7.84: the designs redrawn on the HUD and the cluster
 
 - **A new look** on the HUD and the cluster for Jam top alert bar, Jam circle alert, Standard, 80s digital dash, Dial, Mode ribbon, Hexagon, Classic dial and Compass, and on the HUD for the parking radar and the door-open warning. Readouts only and AR navigation stay as they were.

@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.85 (the cluster's Sport dial redrawn)
+
+- The user chose a mock-up of the Sport dial and had it put in: a steel bezel, the face and its rim lit as far as the revs go, the revs and the gear together in the hub, the drive mode on a plate across the bezel, larger readouts in the middle of the side panels (`sport-dial.js`).
+- Kept: the drive mode's colour (Sport red, Comfort blue, Eco sky blue), yellow from the redline, the flash at the change point, up to four readouts as text or gauges, each part moved and sized on its own.
+- The gear is no longer drawn again at every change of the revs.
+
 ## HUD Redline 1.7.84 (the designs redrawn on the HUD and the cluster; phone app 1.60, helper 0.15.73)
 
 - The user asked for prettier screens, chose from the mock-ups and had them put in, first on the HUD, then on the cluster too: the two default designs (Jam top alert bar, Jam circle alert), Standard, 80s digital dash, Dial, Mode ribbon, Hexagon, Classic dial and Compass, and, HUD only, the parking radar and the door-open warning. Readouts only and AR navigation stay as they were.
