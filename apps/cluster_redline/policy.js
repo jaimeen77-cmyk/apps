@@ -156,15 +156,33 @@ const RPM_EASE_MS = 70, RPM_SNAP = 3000;
 // 8.7 a second) 60 rpm steps (about 2 pixels of a gauge), and 20 frames a second only 60 rpm or more away
 // (1.7.40, the user: each 30 rpm, at 20 frames a second) 30 rpm steps, and the 20 frames from that same step away; the
 // other steps of Hidden settings likewise, never under 30 (the 10 rpm step would keep the idle rpm at 20 frames)
-const RPM_STEP = 30, RPM_MOVING_LEAST = 30;
+const RPM_STEP = 30, RPM_MOVING_LEAST = 30, MODE_WAIT = 5000;
 class Policy {
     constructor() { this.eDrive = false; this.reset(); }   // eDrive: the car recognised as one (hv-battery.js, 1.6.113)
-    reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
+    reset() { this.drawn = null; this.mode = null; this.modeRaw = null; this.modeGuess = false; this.modeGone = null; this.modeMissing = false; this.missAt = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
     modeSample(raw, now) {
+        // (1.7.98) a value the car sent that is no mode here: HUD now names it, apart from no value at all
+        this.modeRaw = modeOf(raw) || (typeof raw !== 'number' && typeof raw !== 'string') ? null : String(raw).slice(0, 24);
+        if (this.modeGuess && !modeOf(raw)) return;   // guessMode keeps it
+        this.modeGuess = false;
         const next = modeOf(raw), wasActive = AUTOMATIC_MODES.indexOf(this.mode) >= 0 && this.modeAt !== null && now >= this.modeAt && now - this.modeAt <= 3500;
         const isActive = AUTOMATIC_MODES.indexOf(next) >= 0;
         this.activeSince = isActive ? (wasActive && this.activeSince !== null ? this.activeSince : now) : null;
         this.mode = next; this.modeAt = next ? now : null;
+    }
+    /** (1.7.98, a cafe report: the engine running, yet HUD now: not shown (mode_unknown), neither the layout nor the turn) no
+     *  drive mode this app knows for MODE_WAIT while the engine runs: taken as Comfort until the car sends one. With no sign of
+     *  the engine (the car off) nothing is taken and nothing shows, as before. */
+    guessMode(now, cfg) {
+        const why = this.rpmWhy(now, cfg), runs = why !== 'rpm_unknown' && why !== 'engine_stopped';
+        if (this.modeGuess) { if (runs) this.modeAt = now; else { this.modeGuess = false; this.mode = null; this.modeAt = null; this.modeGone = null; } return; }
+        if (this.modeAt !== null && now >= this.modeAt && now - this.modeAt <= 3500) { this.modeGone = null; this.modeMissing = false; this.missAt = null; return; }
+        // missing that long, the engine speed is asked for whatever the layout (data-demand.js): it may have been left out
+        if (this.missAt === null || now < this.missAt) this.missAt = now;
+        if (now - this.missAt >= MODE_WAIT) this.modeMissing = true;
+        if (!runs) { this.modeGone = null; return; }
+        if (this.modeGone === null || now < this.modeGone) this.modeGone = now;
+        if (now - this.modeGone >= MODE_WAIT) { this.modeGuess = true; this.mode = 'COMFORT'; this.modeAt = now; this.activeSince = null; }
     }
     // (1.5.32, the user: the RPM gauges move in jerks) the rpm drawn eases towards the rpm the car sent (RPM_EASE_MS), so a
     // gauge moves at every frame instead of jumping at each value the car sends; the shift light, the engine stopped and
@@ -203,7 +221,7 @@ class Policy {
         return this.rpm > cfg.maxRpm + 1000 ? 'rpm_invalid' : null;
     }
     evaluate(now, ready, config, requireRpm) {
-        const cfg = settings(config); this.rpmStep = cfg.rpmStep;
+        const cfg = settings(config); this.rpmStep = cfg.rpmStep; this.guessMode(now, cfg);
         const fresh = (at, ttl) => at !== null && now >= at && now - at <= ttl;
         let reason = cfg.displayMode === 'all' ? 'all_modes' : 'sport';
         if (!cfg.appEnabled) reason = 'disabled';
@@ -214,7 +232,7 @@ class Policy {
         else if (requireRpm !== false && this.rpmWhy(now, cfg)) reason = this.rpmWhy(now, cfg);
         else if (cfg.displayMode === 'sport' && (this.activeSince === null || now - this.activeSince < 1000)) reason = 'stabilizing';
         const show = reason === 'sport' || reason === 'all_modes';
-        return { show: show, reason: reason, mode: this.mode, rpm: this.shownRpm(now), engineStopped: this.rpm !== null && this.rpm < 100,
+        return { show: show, reason: reason, mode: this.mode, modeRaw: this.modeRaw, modeGuess: this.modeGuess, rpm: this.shownRpm(now), engineStopped: this.rpm !== null && this.rpm < 100,
             shift: show && this.rpm >= shiftSpec(cfg).shift && cfg.shiftGoal !== 'off', config: cfg };
     }
 }

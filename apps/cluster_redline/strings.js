@@ -200,6 +200,9 @@ const KO={
  'stock display, only the guidance is Redline (Navigation display)':'순정 표시, 길안내만 레드라인 (설정: 길안내 표시)','Loaded into the common screen':'공통 화면에 불러옴 (지금 모드는 다른 화면)',"The HUD's look and the vehicle settings are loaded. Drive modes, BC mode and the cluster stay as set.":'HUD 모양과 차량 설정을 불러옵니다. 모드별 표시, BC 모드, 계기판은 그대로입니다.',
  'giving way to the door warning':'문 열림 경고에 양보 중','greeting':'인사 화면','another app holds the display (e.g. Map on cluster)':'다른 앱이 자리를 차지함(예: Map on cluster)',
  "the car's stock display took the place (car)":'차 순정 화면이 자리를 가져감(차량)','waiting for the display':'화면 자리 기다리는 중','not shown':'표시 안 함',
+ 'drive mode not known':'주행 모드 모름','a drive mode this app does not know: {n}':'앱이 모르는 주행 모드 값 {n}','the engine runs, but no drive mode from the car':'엔진은 도는데 차가 주행 모드를 안 보냄',
+ 'no drive mode from the car: start the engine':'차가 주행 모드를 안 보냄, 시동을 걸어 주세요','start the engine':'시동을 걸면 나옵니다',
+ 'no engine rpm from the car: start the engine':'차가 엔진 회전수를 안 보냄, 시동을 걸어 주세요',
  // (1.4.11)
  'Redline shown (not seen if the car turned to its Assist view)':'레드라인 표시 중(차가 어시스트 뷰로 바꾸면 안 보임)',
  'Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.':'양보 안 함: 레드라인은 자리를 지키지만, ACC가 켜질 때 차가 계기판 가운데를 어시스트 뷰로 바꾸면 그 화면이 나옵니다.',

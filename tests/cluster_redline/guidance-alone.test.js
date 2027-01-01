@@ -35,4 +35,25 @@ const MB=1048576;
  tick(900,nav);assert(!last.renderRpm,'not at the first rpm');tick(900,nav,3);assert(last.requested&&last.renderRpm&&!last.faceOff,'the face with it');
  tick(0,nav,5);assert(last.renderRpm,'auto start/stop: the face stays, as before');
  tick(null,nav,3);assert(last.requested&&!last.renderRpm,'the rpm lost: the turn stays');tick(null,null,3);assert(!last.requested);}
+{// not shown, why: in words (a cafe photo: mode_unknown)
+ const client=new Client(64*MB),o=new Outputs(client,HUD,HUD),{SettingsPage:P}=require(js+'/settings-ui');o.hudPainter=HUD;let at=1000;
+ const raw={appEnabled:true,allHudOutput:'redline',sportHudOutput:'redline',hudNavigationEnabled:true,navDisplayMode:'all',hudDesign:'rl-standard',engineProfile:'petrol'};
+ const say=(mode,rpm)=>{let s;for(let i=0;i<4;i++){at+=500;o.policy.modeSample(mode,at);o.policy.rpmSample(rpm,at);o.navigation=nav;s=o.tick(at,raw).outputs.hud;}return P.prototype.hudStatus.call({liveState:{outputs:{hud:JSON.parse(JSON.stringify(s))}}});};
+ const off=say(null,null),run=say(undefined,900),odd=say(99,900);
+ assert(/시동을 걸어|start the engine/.test(off)&&/\(mode_unknown\)$/.test(off),off);assert(/엔진은 도는데|the engine runs/.test(run),run);assert(/99 \(mode_unknown\)$/.test(odd),odd);
+ assert(!/mode_unknown/.test(say(4,900)),'a mode again');}
+{// the engine runs, no drive mode the app knows (none sent, or value 99): the layout and the turn all the same, as Comfort
+ [undefined,null,0,99,'INITIALISING'].forEach(mode=>['rl-standard','rl-none'].forEach(design=>{
+  const client=new Client(64*MB),o=new Outputs(client,HUD,HUD);o.hudPainter=HUD;let at=1000,s;
+  const raw={appEnabled:true,allHudOutput:'redline',sportHudOutput:'redline',hudNavigationEnabled:true,navDisplayMode:'all',hudDesign:design,engineProfile:'petrol'};
+  const tick=(m,rpm,n,sec)=>{for(let i=0;i<sec*2;i++){at+=500;o.policy.modeSample(m,at);o.policy.rpmSample(rpm,at);o.navigation=n;s=o.tick(at,raw).outputs.hud;}return s;};
+  const on=String(mode)+' '+design;
+  tick(mode,null,nav,20);assert(!s.requested,on+': no sign of the engine, nothing');tick(mode,0,nav,20);assert(!s.requested,on+': the engine not started, nothing');
+  tick(mode,900,nav,3);assert(!s.requested,on+': the mode waited for');tick(mode,900,nav,6);assert(s.requested&&s.modeGuess&&s.mode==='COMFORT',on+': shown');assert.strictEqual(s.renderRpm,design!=='rl-none',on);
+  for(let i=0;i<30;i++){tick(mode,900,nav,1);assert(s.requested,on+': it stays');}tick(mode,0,nav,5);assert(s.requested,on+': auto start/stop');
+  tick(1,900,nav,1);assert(s.mode==='SPORT'&&!s.modeGuess,on+': the car\'s mode as soon as it comes');
+  tick(mode,null,nav,10);assert(!s.requested,on+': the car off, nothing');}));}
+{// the engine speed is asked for while the mode is not known, whatever the layout
+ const demand=require(js+'/data-demand').demand,c=settings({appEnabled:true,hudDesign:'rl-none',hudNavigationEnabled:true,navDisplayMode:'all',hudTurnBlindSpot:'off',hudLaneLines:'off',hudDpf:'off',clusterModeSetup:JSON.stringify({sport:{out:'stock'},comfort:{out:'stock'},eco:{out:'stock'},other:{out:'stock'}})}),q=(m,x)=>demand(c,m,false,x).rpm;
+ assert(!q(null)&&q(null,true)&&q('COMFORT',true),'asked once it is missing for a while');}
 console.log('PASS: the guidance shows when the HUD face cannot');

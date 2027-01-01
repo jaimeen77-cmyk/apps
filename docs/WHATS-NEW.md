@@ -25,7 +25,8 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 - With a HUD layout chosen the turn arrow could stay away, and came only with **No layout**. This is fixed.
 - The layout and the guidance are one picture: with no engine rpm from the car, or no picture memory left for the layout, the guidance went with it. Now the guidance shows alone, and the layout comes back when it can be drawn.
-- The **HUD now** line under HUD display settings says why only the guidance shows.
+- With the engine running but no drive mode the app can read (**HUD now: not shown (mode_unknown)** up to 1.7.97) neither the layout nor the guidance showed. Now, after 5 to 10 seconds, the app takes it as Comfort and draws; the car's mode is used as soon as it comes.
+- The **HUD now** line under HUD display settings says why only the guidance shows. With no drive mode or engine rpm from the car it says so in words, before the code (`mode_unknown`).
 - Tested on a PC, not yet in a car. Helper and phone app unchanged.
 
 ## 1.7.97: extra values on the cluster's Lane lines
