@@ -169,7 +169,7 @@ Each press of the BC button on the indicator stalk can bring up another HUD scre
 
 ![Choosing BC mode](../screenshots/guide/setup/23-bc-choose-en.jpg)
 
-**2)** Back on the first screen, decorate each page. Page 1 starts as **No change**, which leaves what was on the HUD; choose **This screen** to decorate it. **Take the common features**, pressed twice, copies the features of the common screen.
+**2)** Back on the first screen, decorate each page. Page 1 starts as **No change**, which leaves what was on the HUD; choose **Follow the common screen** to have it like the common one, or **Its own screen** to decorate it. A page that follows becomes its own once anything on it is changed.
 
 ![Decorating a BC page](../screenshots/guide/setup/24-bc-page-en.jpg)
 

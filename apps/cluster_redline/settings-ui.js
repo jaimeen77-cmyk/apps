@@ -25,7 +25,7 @@ const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
 // (1.7.43, the user) the first setup helper first on Basic, then the phone app; Evening mode in HUD lamps
 // (1.7.74, the user) what is one for the car is in Car settings (settings-car.js)
-const GROUPS=[['setupHelper','phoneApp','carAll','hudLamps','hudAlerts','hudPlace'],['hudLaunch','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight']];
+const GROUPS=[['setupHelper','phoneApp','carAll','hudLamps','hudAlerts','hudPlace','qrLogs'],['hudLaunch','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight']];
 // (1.7.9, the user) the HUD and Cluster tabs: first which screen, then its own menu (settings-deco.js); these rows are for every screen
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
@@ -123,7 +123,7 @@ function picture(cv,key,im,x,y){
    for(let n=r;n<z;n++)g.fill(0,n*W+q,n*W+e);c.fillRect(px+q,py+r,e-q,z-r,[v>>16,v>>8&255,v&255,255]);}});
 }
 // the cluster's Lane lines layout as a picture, for its card and its screen's menu
-const laneKey=cfg=>[cfg.clusterLaneLook,cfg.clusterLaneSides,cfg.hudLaneSurface,cfg.hudLaneCars,cfg.hudLaneClosing].join('|'),FACE_PICS=new Map();
+const laneKey=cfg=>[cfg.clusterLaneLook,D.sidesOn(cfg),cfg.hudLaneSurface,cfg.hudLaneCars,cfg.hudLaneClosing].join('|'),FACE_PICS=new Map();
 function clusterLanePic(cfg,w,h){
  const key=[laneKey(cfg),w,h].join('|');if(!FACE_PICS.has(key)){if(FACE_PICS.size>=8)FACE_PICS.clear();let im;
   try{im=new (require('./kit/canvas').Canvas)(w,h);im.clear([0,0,0,255]);RL.paint(im,{config:Object.assign({},cfg,{clusterDesign:'rl-lanes'}),gear:'D4',aux:{}},w/RL.IW,0,0,0,'cluster');}catch(e){im={d:new Uint8ClampedArray(4),w:1,h:1};}
@@ -179,7 +179,7 @@ const NAV_STRETCH=['hudNav','hudText','hudLanes','hudDest'].reduce((a,p)=>a.conc
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','shiftAtEco','shiftAtAccel','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','clusterLaneLook','clusterLaneSides','navArrowStyle','navSteps','navNear','navReroute','navThen','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','clusterLaneLook','clusterLaneSides','clusterLaneSidesOwn','navArrowStyle','navSteps','navNear','navReroute','navThen','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // (1.6.110, the user) a phone's calls, KakaoTalk and texts on the HUD, each on / off, too. Always written down in a favourite,
 // on as well: one saved before has none of them and leaves them as they are set. (1.7.10, the user: "working like the other features")
@@ -221,6 +221,7 @@ const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Map)
 // (1.4.18) the ACC as the background app reads it, with the bytes read (00 00 00 off on the car it was tried on)
 // (1.7.62, the user) nothing received is not 'off': said apart, and whether the car offers it
+const ACC_PLACE='Its place and size are set in Car settings',ACC_WHERE='Basic settings → Car settings → HUD and cluster → Stock ACC area';
 function accText(a){return !a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):!a.on&&!a.raw?tr(a.offered===false?'No ACC signal: this car does not offer it':'No ACC signal: nothing received yet'):tr(a.on?'ACC on':'ACC off')+(a.raw?' ('+a.raw+')':'');}
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'}};
@@ -278,7 +279,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','clusterLaneLook','clusterLaneSides','shiftGoal','shiftAtEco','shiftAtAccel','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','camPageUntil','screenPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','soundHour','soundHourId','hourClock','navShare','navLog','electricCheck','laneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','navThen','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(ZOOM_KEYS,RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','clusterLaneLook','clusterLaneSides','clusterLaneSidesOwn','shiftGoal','shiftAtEco','shiftAtAccel','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','camPageUntil','screenPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','soundHour','soundHourId','hourClock','navShare','navLog','electricCheck','laneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','navThen','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(ZOOM_KEYS,RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -369,7 +370,7 @@ class SettingsPage{
   if(this.placeDisplay&&this.open==='layout'&&this.msgReturn){this.msgReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='msg';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'&&this.warmReturn){this.warmReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='warm';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'&&this.weatherReturn){this.weatherReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='weather';this.choice=0;this.setPreview(false);this.changed();return;}
-  if(this.placeDisplay&&this.open==='layout'&&this.accReturn){this.accReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open=this.sub?null:'accHud';this.choice=0;this.setPreview(false);this.changed();return;}
+  if(this.placeDisplay&&this.open==='layout'&&this.accReturn){this.accReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open=null;this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'){if(this.arranging())this.placeMode='off';this.open='place';this.layoutKind=null;this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.open==='place'){this.arrangeUndo=null;this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.changed();return;}
   if(this.open==='deco'){this.decoBack();return;}
@@ -559,10 +560,6 @@ class SettingsPage{
  featShow(own){if(own)this.setValues(Object.assign(BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)),{arrangeWas:own.was||'{}'}));}
  // what the setup keeps of them as it is saved
  featSave(e){return e.own?{features:this.featPack(k=>this.settings.get(k),true,e.left.filter(k=>this.settings.get(k)===e.snap[k]||this.settings.get(k)===undefined))}:null;}
- // the features as set in the menus, taken into the setup open now
- featDiffers(){const e=this.bcEdit;return !!e&&e.own&&e.kind!=='common'&&this.featKeys().some(k=>this.settings.get(k)!==undefined&&this.settings.get(k)!==e.snap[k]);}
- featTake(){const e=this.bcEdit;if(!e||!e.own)return;const v=this.previewRefresh();this.featKeys().concat('arrangeWas').forEach(k=>{if(e.snap[k]!==undefined)v[k]=e.snap[k];});e.left=BF.FOLLOW.slice();this.setValues(v);
-  this.layoutNote={at:Date.now(),text:'The features are as set in the menus now',good:true};this.changed();}
  // left: those the page leaves to the common ones (a screen of the phone without them)
  featPack(get,places,left){const v={arrangeWas:get('arrangeWas')};this.featKeys().forEach(k=>{v[k]=get(k);});return BF.pack(v,this.featKeys(),k=>defaultOf(this.settings.schema,k),places,left);}
  bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;return this.bcSave();}
@@ -570,9 +567,11 @@ class SettingsPage{
   this.editEnd(e,false);this.decoShown();return true;}
  // nothing changed since the setup began
  editSame(e){return !!e.start&&Object.keys(e.start).every(k=>this.isNow(k,e.start[k]));}
+ // (1.7.88) more than the stock ACC area, which is the car's: a screen from the phone is not as it came any more
+ editTouched(e){return !e.start||Object.keys(e.start).some(k=>!PS.ACC.includes(k)&&!this.isNow(k,e.start[k]));}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);if(e.kind==='common'){this.commonSave(e);this.decoShown();return true;}
   this.accKeep(e);if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
-  const was=all[e.hmi][e.page]||{};all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null);this.settings.set(pk,JSON.stringify(all));
+  const was=(q=>q&&q.kind!=='common'?q:{})(all[e.hmi][e.page]),mod=!!was.from&&(was.mod===true||this.editTouched(e));all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null,mod?{mod:true}:null);this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
   this.editEnd(e,!!(e.bc&&e.step===e.page&&f&&f.nowOn(d)&&f.current()===e.page));this.decoShown();return true;}
@@ -581,7 +580,7 @@ class SettingsPage{
  this.settings.set(d+'ModeSetup',D.modeSetupText(all));this.changed();}
  // a group's own screen: the common screen's settings kept aside, the group's (if any) put up to be edited with the BC
  // page's steps (design, auxiliary values, Position / size); done: kept for the group, the common screen put back
- modeEditKeys(d){return [d+'Design',d+'AuxConfig',d+'AlertStyle',d+'RlLayouts',D.LOOK_KEY[d]].concat(d==='cluster'?['clusterLaneLook']:[],this.bcLayoutKeys(d));}
+ modeEditKeys(d){return [d+'Design',d+'AuxConfig',d+'AlertStyle',d+'RlLayouts',D.LOOK_KEY[d]].concat(d==='cluster'?['clusterLaneLook','clusterLaneSidesOwn']:[],this.bcLayoutKeys(d));}
  // (1.7.9) shown to be edited: the common screen with what the mode keeps over it (settings-deco.js decoValues)
  modeEdit(d,g){const f=this.bcFollow,cur=D.modeSetup(this.config(),d)[g],v=this.decoValues({d,kind:'mode',group:g}),raw=this.rawNow(d),snap=this.bcSnap(d),own=d==='hud'&&cur.screen?BF.featuresOf(cur.screen):null;
   this.bcEdit=Object.assign({kind:'mode',display:d,group:g,snap,raw,start:v,bc:!!(f&&f.nowOn(d)),step:f?f.current():null},this.featBegin(d,own,snap));this.editKeep(d,snap);this.decoShow(d,v);}
@@ -591,7 +590,7 @@ class SettingsPage{
   if(save&&!this.editSame(e)){const cur=D.modeSetup(this.config(),d)[e.group];let same=false;
    if(d==='hud'&&!this.modeWhole(cur)){const prev=cur.over||(cur.screen?{d:1,v:{hudAuxConfig:cur.screen.aux}}:null),over=this.modeOwn().keep(get,this.commonRaw(d),prev,k=>e.start[k]);if(!over)same=true;}
    if(same)this.modeSave(d,all=>{all[e.group]={out:'redline'};});
-   else{const c=this.config(),screen=Object.assign(this.screenFrom(d,k=>k in c?c[k]:get(k)),d==='hud'?this.featSave(e):null);this.modeSave(d,all=>{delete all[e.group].over;Object.assign(all[e.group],{out:'redline',screen});});}}
+   else{const c=this.config(),screen=Object.assign(this.screenFrom(d,k=>k in c?c[k]:get(k)),d==='hud'?this.featSave(e):null);const mod=this.editTouched(e);this.modeSave(d,all=>{const g=all[e.group];delete g.over;Object.assign(g,{out:'redline',screen},g.from&&mod?{mod:true}:null);});}}
   // (1.4.10) a value the common screen never had goes back to its default too
   this.editEnd(e,false);this.setPreview(false);this.decoShown();return true;}
  // (1.6.80, the user) a favourite for a drive mode: a press goes round the slots with something in them
@@ -1111,9 +1110,19 @@ class SettingsPage{
   LANE_LOOKS.slice(1).forEach(([k,l],i)=>{const x=84+i*489,c=Object.assign({},cfg,{clusterLaneLook:k});
    this.button(cv,local,'',x,146,474,284,()=>look(k),cfg.clusterLaneLook===k,'lanelook-'+k);cv.fillRect(x+12,158,450,216,'#020305');
    picture(cv,'face|'+laneKey(c)+'|450',clusterLanePic(c,450,199),x+12,166);cv.text(tr(l),x+237,412,30,'#f3f5f7',{align:'center',font:'bold',literal:true});});
-  this.button(cv,local,tr('More settings'),84,448,351,64,()=>{this.open='laneMore';this.laneFace=true;this.choice=0;this.changed();},false,'lanelook-more');
-  require('./music-draw').wrap(cv,tr('Needs the lead-car helper. Until the camera sees the lanes, the car\'s own display stays.'),17,380,{literal:true},2).concat(tr('Side lanes')+': '+tr('in Car settings')).forEach((x,i)=>cv.text(x,455,462+i*24,17,'#91a1b6',{literal:true}));
+  this.fitText(cv,tr('Needs the lead-car helper. Until the camera sees the lanes, the car\'s own display stays.'),100+cv.textWidth(tr('Lane lines on the cluster: choose the look'),28,{literal:true})+30,126,17,'#91a1b6',1536-130-cv.textWidth(tr('Lane lines on the cluster: choose the look'),28,{literal:true}));
+  this.button(cv,local,tr('More settings'),84,448,240,64,()=>{this.open='laneMore';this.laneFace=true;this.choice=0;this.changed();},false,'lanelook-more',24);
+  this.sideLanes(cv,cfg,local);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.7.88, the user) the lanes beside ours on the cluster, out of Car settings: on / off, and whether this drive mode or BC page follows
+ // the common ones (every screen that does changes with it) or keeps its own
+ sideLanes(cv,cfg,local){
+  const own=!!this.bcEdit&&!!cfg.clusterLaneSidesOwn,on=this.bcEdit?D.sidesOn(cfg):cfg.clusterLaneSides!=='off',S='#f3f5f7',L={literal:true,font:'bold'},put=(k,v)=>{this.settings.set(k,v);this.changed();};
+  const two=(id,x,w,kind,text,act,red)=>{this.button(cv,local,'',x,448,w,64,act,red,id);local[local.length-1].label=text;const m=CAR.markWidth(cv,kind,17);let z=24;while(z>15&&cv.textWidth(text,z,L)+m+12>w-24)z--;
+   const x0=x+(w-cv.textWidth(text,z,L)-m-12)/2;cv.text(text,x0,488,z,S,L);CAR.mark(cv,kind,x0+cv.textWidth(text,z,L)+12,486,17);};
+  two('lanelook-sides',336,this.bcEdit?400:862,'both',tr('Side lanes')+': '+tr(on?'On':'Off'),()=>put(own?'clusterLaneSidesOwn':'clusterLaneSides',on?'off':'on'),false);
+  if(this.bcEdit)two('lanelook-scope',748,450,own?'own':'common',tr(own?'Applies to: this screen only':'Applies to: all modes common'),()=>put('clusterLaneSidesOwn',own?'':on?'on':'off'),false);
  }
  // (1.6.63) the lane picture's other settings, and what the helper receives
  drawLaneMore(cv,cfg,targets){
@@ -1145,7 +1154,6 @@ class SettingsPage{
    cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,502,15,'#91a1b6',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // (1.4.8) HUD · give way to ACC: on / off, what it does, and the stock ACC's area (Position / size)
  drawAccHud(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},r=D.accRect(cfg);
   cv.text(tr('HUD · give way to ACC'),100,126,32,'#ef4050',{literal:true});
@@ -1154,7 +1162,8 @@ class SettingsPage{
   cv.text(tr('Stock ACC area')+': '+r.x+', '+r.y+' · '+r.w+' × '+r.h,100,372,20,'#ffad45',{literal:true});
   // (1.4.18, a user: parts hidden with the ACC off) what the car says now, so a wrong 'on' shows here
   {const l=this.liveState;cv.text(tr('ACC now')+': '+(l?accText(l.acc):tr('waiting for the background app')),100,410,20,'#ffad45',{literal:true});}
-  this.button(cv,local,tr('Stock ACC area')+' · '+tr('Position / size'),84,448,700,64,()=>{this.accReturn=true;this.openLayout('features','Acc');},false,'accHud-place');
+  // (1.7.88, the user) the area is the car's: set in Car settings alone
+  this.carLink(cv,local,'Stock ACC area',84,448,700,64,'cgHud','carAcc');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.1) The traffic light: on / off, the green light alert on / off, and where it comes from
@@ -2365,7 +2374,7 @@ class SettingsPage{
   // (1.7.9) its name, and what was there before the first one taken over (settings-deco.js beforeTaken)
   const taken=(o,was)=>({from:screen.name||tr('Received screen'),was:o&&o.from&&o.was?o.was:was});
   const own=()=>Object.assign(PS.screenOf(v),{features:this.featPack(k=>v[k],same,this.featKeys().filter(k=>v[k]===undefined&&!(PS.isPlace(k)&&!same)))});
-  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{}),now=BC.pagesOf(this.settings.get('bcHudPages'),g.hmi,'hud')[g.page];all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},own(),taken(now,now));return {bcHudPages:JSON.stringify(all)};}
+  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{}),now=BC.pagesOf(this.settings.get('bcHudPages'),g.hmi,'hud')[g.page];all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},own(),taken(now.kind==='common'?null:now,now));return {bcHudPages:JSON.stringify(all)};}
   if(g.kind==='mode'){const all=D.modeSetupCopy(this.config(),'hud'),e=all[g.group];all[g.group]=Object.assign({out:'redline',screen:own()},taken(e,Object.assign({out:e.out},e.screen?{screen:e.screen}:null,e.over?{over:e.over}:null)));return {hudModeSetup:D.modeSetupText(all)};}
   // made on the other HUD: this HUD's own places of that layout, as with a layout chosen here
   const over=(at)=>same?v:Object.assign(this.designSwitch(v.hudDesign,'hud',at),v);
@@ -2392,6 +2401,8 @@ class SettingsPage{
  screenKeep(o){this._screenWas=o||null;if(!this.dataDir)return;try{if(o)ST.write(this.dataDir,SCREEN_UNDO,o);else ST.remove(this.dataDir,SCREEN_UNDO);}catch(e){}}
  screenWas(){if(this._screenWas===undefined){let o=null;try{o=this.dataDir?JSON.parse(ST.read(this.dataDir,SCREEN_UNDO)||'null'):null;}catch(e){}this._screenWas=o&&o.was&&o.got&&typeof o.was==='object'&&typeof o.got==='object'?o:null;}
   const o=this._screenWas;return o&&(o.driver||0)===this.screenDriver()?o:null;}
+ // (1.7.88) the common screen taken over: {name, mod: changed since}, or null. A setting it did not know then says nothing
+ commonFrom(){const o=this.screenWas();if(!o)return null;const now=this.screenNow();return {name:String(o.name||''),mod:Object.keys(o.got).some(k=>k in now&&!PS.ACC.includes(k)&&now[k]!==o.got[k])};}
  // before: screenNow() ahead of the change. A second screen over an untouched first one: still back to the driver's own one
  screenTaken(before,name){const old=this.screenWas(),got=this.screenNow(),keys=Object.keys(got),was=old&&keys.every(k=>before[k]===old.got[k])?old.was:before;
   this.screenKeep(keys.some(k=>was[k]!==got[k])?{was,got,name,at:Date.now(),driver:this.screenDriver()}:null);}
@@ -2796,26 +2807,29 @@ class SettingsPage{
   this.arrangeReset=null;this.layoutNote=null;this.selectLayoutPart(chip.i);this.choice=at;}
  // whether a part is on: a feature by its own setting, a layout part by its Hidden
  arrangeOn(cfg,p,kind){return !kind&&this.isMark(p)?D.markOn(cfg,this.display()):kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key)&&!(p.key==='RlRead'&&this.readsOf(cfg).length&&this.readsOf(cfg).every(k=>D.partHidden(cfg,this.display(),k)));}
+ // (1.7.88, the user: "the ACC's place and size are the car's, on / off common and each its own") moved from Car settings alone;
+ // here the part is Give way to ACC, switched for the screen being set up
+ accLocked(g){return !this.accReturn&&g.some(p=>p.kind==='acc');}
+ partLabel(p){return p.kind==='nav'&&p.key==='Text'?'Navigation text':p.kind==='acc'&&!this.accReturn?'Give way to ACC':p.label;}
  // moved and sized only while it is on (the user)
  arrangeMove(param,delta){const cfg=this.config(),g=this.selectedLayoutParts();
-  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);
-  // (1.7.71, the user: "in BC the ACC area does not move") moved from a page or a mode too: one place for the car, so said that it is every screen's
-  if(this.bcEdit&&this.bcEdit.kind!=='common'&&!this.layoutNote&&g.some(p=>p.kind==='acc')){this.layoutNote={at:Date.now(),text:'The stock ACC area is the same on every page',good:true};this.changed();}}
+  if(this.accLocked(g)){this.layoutNote={at:Date.now(),text:ACC_PLACE};this.changed();return;}
+  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
  // (the user) Turn feature on / off switches the features themselves off, and one that is off on again; what was turned off
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
   let was={};try{was=JSON.parse(this.settings.get('arrangeWas')||'{}')||{};}catch(e){was={};}
   parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){const d=this.display();if(this.isMark(p)){values[d+'RlMarkHidden']=!on;return;}this.partSwitch(cfg,p.key,on,values);return;}const had=was[p.key],r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);
    // (1.6.100, the user) one switched on for the first time, never moved: not on top of another one
-   const free=on&&!had?SP.one(cfg,p.key):null;if(free){Object.assign(values,free);cfg=Object.assign({},cfg,free);}});
+   const free=on&&!had&&p.kind!=='acc'?SP.one(cfg,p.key):null;if(free){Object.assign(values,free);cfg=Object.assign({},cfg,free);}});
   if(kind)values.arrangeWas=JSON.stringify(was);
-  this.setValues(values);const names=parts.map(p=>tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label)).join(' · ');
+  this.setValues(values);const names=parts.map(p=>tr(this.partLabel(p))).join(' · ');
   this.layoutNote={at:Date.now(),text:names+': '+tr(on?'On':'Off'),good:true};if(!on){this.layoutSelected=new Set();this.setPreview(true);}this.changed();}
  // the user: one at a time as it opens; the features on with a button (pressed again: one at a time), those not selected
  // faint ('dim') or as outlines ('box'), a button each: outlines unless chosen, both buttons dimmed (not to be pressed) until the features are shown
  arrangeShow(look){if(look&&this.placeMode!=='on')return;if(look)this.arrangeLook=look;else this.placeMode=this.placeMode==='on'?'off':'on';this.arrangeReset=null;this.setPreview(true);this.changed();}
  // the selected parts back to their first place and size (pressed twice within 4 s); Whole layout: all its elements too
- arrangeDefault(){const group=this.selectedLayoutParts();if(!group.length)return;const sel=group.map(p=>p.key).join(),a=this.arrangeReset,now=Date.now();
+ arrangeDefault(){const group=this.selectedLayoutParts();if(!group.length)return;if(this.accLocked(group)){this.layoutNote={at:Date.now(),text:ACC_PLACE};this.changed();return;}const sel=group.map(p=>p.key).join(),a=this.arrangeReset,now=Date.now();
   if(!(a&&a.sel===sel&&now-a.at<4000)){this.arrangeReset={sel,at:now};this.changed();return;}
   this.arrangeReset=null;const keys=[],values=this.previewRefresh();
   if(this.layoutKind==='features')group.forEach(p=>{const st=this.stretchOf(p);[p.prefix].concat(p.key==='Turn'||p.key==='Blind'?[p.prefix+'Left',p.prefix+'Right']:[]).forEach(x=>keys.push(x+'OffsetX',x+'OffsetY'));if(p.scale)keys.push(p.scale);if(st)keys.push(st+'ScaleX',st+'ScaleY');});
@@ -2828,7 +2842,7 @@ class SettingsPage{
   // Five columns, or six when a layout has many elements (two rows with Save / load in the last cell).
   // (1.6.84) the HUD: the layout's parts in a row, the features in three under it by kind (FEAT_ROWS), one switched off here or in its own menu dimmed
   const arr=this.arranging();
-  if(arr){const dots=this.decoDots(),{face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||w<120&&CHIP_TIGHT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);else if(c.kind||this.isSwitch(c.p))cv.roundRect(x+14,y+h-6,w-38,3,1.5,'#3ddc84');if(dots&&dots(c.p))cv.roundRect(x+w-21,y-1,12,12,6,'#ffad45');};
+  if(arr){const dots=this.decoDots(),{face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'||c.p.kind==='acc'?this.partLabel(c.p):CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||w<120&&CHIP_TIGHT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);else if(c.kind||this.isSwitch(c.p))cv.roundRect(x+14,y+h-6,w-38,3,1.5,'#3ddc84');if(dots&&dots(c.p))cv.roundRect(x+w-21,y-1,12,12,6,'#ffad45');};
    const n=face.length+(all?1:0),row=Math.max(8,n),cl=Math.floor(1360/row),ch=40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,cf=136;
    const kindName=(name,x,y)=>{const text=tr(name);cv.roundRect(x,y-15,4,18,2,'#ff5d6b');cv.text(text,x+11,y,19,'#ff8b95',{literal:true,font:'bold'});};
    kindName('Layout',72,118);
@@ -2853,8 +2867,10 @@ class SettingsPage{
   const mv=(a,b)=>arr?this.arrangeMove(a,b):this.adjust(a,b);
   const bh=arr?52:56,dy=arr?[270,326,382]:[246,307,368],btn=(label,x,y,act,id)=>this.button(cv,local,label,x,y,110,bh,act,false,id);
   btn('Up',300,dy[0],()=>mv(1,-1),'up');btn('Left',170,dy[1],()=>mv(0,-1),'left');btn('Right',430,dy[1],()=>mv(0,1),'right');btn('Down',300,dy[2],()=>mv(1,1),'down');
+  const locked=arr&&this.accLocked(group);if(locked)[[300,dy[0]],[170,dy[1]],[430,dy[1]],[300,dy[2]]].forEach(([x,y])=>cv.roundRect(x,y,110,bh,8,[0,0,0,140]));
   const uniform=group.some(p=>p.uniform),rows=['Size'];rows.forEach((label,i)=>{
    const y=(arr?244:240)+i*84,key=nav?selected.scale:prefix+(i?'HeightScale':'WidthScale');
+   if(locked){cv.text(label,790,y+56,28,'#b8c5d4');[tr('One place and size for the car'),tr(ACC_WHERE)].forEach((s,j)=>this.fitText(cv,s,920,y+48+j*30,20,'#c1cddd',620));return;}
    if(selected&&selected.fixed){cv.text(label,790,y+56,28,'#b8c5d4');cv.text(tr(ZM.SIZES[cfg.hudZoomMapSize])+' · '+tr('chosen in Turn zoom map'),920,y+56,22,'#91a1b6',{literal:true});return;}   // (1.7.46)
    cv.text(label,790,y+(arr?56:20),28,'#b8c5d4');btn('−',1010,y+26,()=>mv(i+2,-1),'size-minus'+i);btn('+',1140,y+26,()=>mv(i+2,1),'size-plus'+i);const st=nav&&this.stretchOf(selected),sx=st?cfg[st+'ScaleX']||100:100,sy=st?cfg[st+'ScaleY']||100:100;
    cv.text(!nav&&!uniform&&cfg[prefix+'WidthScale']!==cfg[prefix+'HeightScale']?cfg[prefix+'WidthScale']+' × '+cfg[prefix+'HeightScale']+' %':String(cfg[key])+' %'+(st&&(sx!==100||sy!==100)?' · '+sx+' × '+sy:''),1500,y+67,30,'#f3f5f7',{align:'right',font:'num'});
@@ -2870,13 +2886,15 @@ class SettingsPage{
   else if(nav){const rect=D.navRect(cfg,selected.key);width=rect.w;height=rect.h;}
   else if(RL.active(cfg,display)){const face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display),at=RL.partAt(cfg,layout,display,face,selected.key),r=at?at.r:layout;width=r.w;height=r.h;}
   else{const painter=display==='hud'?HUD:CLUSTER,b=measurePart(painter,{config:cfg,rpm:0,gear:this.liveState&&this.liveState.gear||'--'},display,selected.key,cv)||{w:0,h:0},r=placement(cfg,display==='hud'?'hud':cfg.displayTarget==='panel'?'panel':'map',painter);width=Math.round(b.w*cfg[prefix+'WidthScale']/100*r.w/painter.W);height=Math.round(b.h*cfg[prefix+'HeightScale']/100*r.h/painter.H);}
-  cv.text(group.length?group.length+' '+t('selected')+' · '+tr(selected.label):t('Select items to adjust'),arr?790:84,arr?408:456,arr?20:21,'#b8c5d4',{literal:true});
+  cv.text(group.length?group.length+' '+t('selected')+' · '+tr(this.partLabel(selected)):t('Select items to adjust'),arr?790:84,arr?408:456,arr?20:21,'#b8c5d4',{literal:true});
   cv.text(group.length?'X '+cfg[prefix+'OffsetX']+' · Y '+cfg[prefix+'OffsetY']+' · '+width+' × '+height+' px':'',arr?1160:84,arr?408:500,arr?20:21,'#ffad45',{literal:true});
   // All / Width / Height beside Size (the default design's parts): the one ticked is what − / + change
-  const axisOk=!nav&&!uniform||nav&&group.length>0&&group.every(p=>this.stretchOf(p));if(!axisOk)this.sizeAxis='both';
+  const axisOk=!locked&&(!nav&&!uniform||nav&&group.length>0&&group.every(p=>this.stretchOf(p)));if(!axisOk)this.sizeAxis='both';
   if(axisOk){const ax=this.sizeAxis||'both';[['both','Whole size'],['w','Width'],['h','Height']].forEach(([k,label],i)=>this.button(cv,local,(ax===k?'✓ ':'')+tr(label),790+i*246,arr?332:340,234,arr?50:56,()=>{this.sizeAxis=k;this.changed();},ax===k,'axis-'+k));}
   const note=this.layoutNote&&Date.now()-this.layoutNote.at<4000?this.layoutNote.text:null;
   if(note){let t=tr(note);while(t.length>4&&cv.textWidth(t,20,{literal:true})>740)t=t.slice(0,-2);cv.text(t,790,434,20,this.layoutNote.good?'#7be08a':'#ff4a3a',{literal:true});}
+  // what it does, and what the car says now (1.4.18, a user: parts hidden with the ACC off), so that a wrong 'on' shows here
+  else if(arr&&group.length===1&&group[0].kind==='acc'){const l=this.liveState;this.fitText(cv,tr('ACC on: hides what touches its area')+' · '+tr('ACC now')+': '+(l?accText(l.acc):tr('waiting for the background app')),790,434,18,'#ffad45',770);}
   // (the user) a display that follows the BC pages: their layouts are placed on their own screen (the features are common)
   else if(this.placeDisplay==='hud'&&!this.bcEdit&&this.favNow())cv.text(tr('This drive mode shows favorite {n}: what is set here does not show in it').replace('{n}',this.favNow()),790,432,17,'#ffad45',{literal:true});
   else if(this.placeDisplay&&!this.bcEdit&&(this.modeOwnNow(display)||!this.layoutKind&&BC.bcOf(k=>cfg[k],display)))cv.text(tr(this.bcNote(display)),790,432,18,'#ffad45',{literal:true});
@@ -2901,9 +2919,7 @@ class SettingsPage{
   if(arr){const armed=!!this.arrangeReset&&Date.now()-this.arrangeReset.at<4000,shown=this.placeMode==='on',look=this.arrangeLook||'box';
    this.button(cv,local,tr('Show features on'),84,456,240,56,()=>this.arrangeShow(),shown,'show-on');
    [['dim','Faint'],['box','Outline']].forEach(([k,label],i)=>this.button(cv,local,tr(label),334+i*122,456,118,56,()=>this.arrangeShow(k),look===k,'look-'+k));if(!shown)[334,456].forEach(x=>cv.roundRect(x,456,118,56,8,[0,0,0,140]));
-   this.button(cv,local,tr(armed?'Press once more':'First place'),584,456,246,56,()=>this.arrangeDefault(),armed,'first-place');
-   // (1.7.4) a setup whose features are not the ones set in the menus: those taken, with one press
-   if(this.featDiffers())this.button(cv,local,tr('Take the common features'),560,382,216,52,()=>this.featTake(),false,'feat-take',20);}
+   this.button(cv,local,tr(armed?'Press once more':'First place'),584,456,246,56,()=>this.arrangeDefault(),armed,'first-place');if(locked)cv.roundRect(584,456,246,56,8,[0,0,0,140]);}
   if(this.placeDisplay){this.layoutActions=local;targets.push.apply(targets,local);const bc=!!this.bcEdit;
    const by=arr?456:448,b2=arr?56:64;this.button(cv,targets,'Back',1210,by,158,b2,()=>this.back(),false,'back');this.button(cv,targets,tr('Done'),1378,by,158,b2,()=>bc?this.bcDone():this.placeDone(),false,'done');return;}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

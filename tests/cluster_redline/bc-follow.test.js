@@ -15,7 +15,7 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  assert.deepStrictEqual(pagesOf('','ID7'),want,'cluster defaults');
  const hud=pagesOf('','ID7','hud');assert.deepStrictEqual(hud.none,{kind:'keep'},'HUD: no display = no change');assert.strictEqual(hud.trip.design,'own','HUD: no Tyres & trip');assert.deepStrictEqual(hud.efficiency,want.efficiency);
  assert.strictEqual(pagesOf('','ID7','hud').media.design,'rl-car','current media: the Animation layout on the HUD too (1.3.56)');
- assert.deepStrictEqual(KINDS,{cluster:['redline','yield','keep'],hud:['redline','keep']},'Waze on the cluster only; no Left out');
+ assert.deepStrictEqual(KINDS,{cluster:['redline','yield','keep'],hud:['redline','keep','common']},'Waze on the cluster only; no Left out');
  assert.deepStrictEqual(pagesOf(JSON.stringify({ID7:{torque:{kind:'skip'}}}),'ID7').torque,{kind:'keep'},'a saved Left out counts as No change');
  assert.deepStrictEqual(cycleOf(JSON.stringify({ID7:{torque:{kind:'skip'}}}),'ID7'),['none','efficiency','trip','torque','gmeter','media'],'every page counted');
  assert.strictEqual(pagesOf(JSON.stringify({ID7:{efficiency:{kind:'yield'}}}),'ID7','hud').efficiency.kind,'redline','no Waze on the HUD');
