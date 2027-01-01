@@ -18,7 +18,7 @@ const KO={
  'The app you guide with on each connection: the map is cut out with that app\'s calibration.':'연결마다 길안내에 쓰는 내비예요. 그 내비의 칼리브레이션 값으로 지도를 잘라내요.',
  // (1.7.46) zoom-map.js, settings-ui.js: the turn zoom map
  'Turn zoom map':'확대지도',
- 'From 500 m before a turn of the phone\'s guidance':'폰 길안내 회전 500 m 전부터',
+ 'From 500 m before a turn of the phone\'s guidance':'폰 길안내 회전 500 m 전부터','From 1000 m before a turn of the phone\'s guidance':'폰 길안내 회전 1000 m 전부터',
  'From 300 m before a turn of the phone\'s guidance':'폰 길안내 회전 300 m 전부터',
  'cluster-render is too old: update Maps on cluster in the Store':'cluster-render가 오래됐어요. 스토어에서 Maps on cluster를 업데이트해 주세요',
  'Maps on cluster is not running: install or update it in the Store':'Maps on cluster가 없거나 꺼져 있어요. 스토어에서 설치하거나 업데이트해 주세요',
@@ -48,7 +48,7 @@ const KO={
  'Height of the cross':'십자 높이',
  'Whole picture':'자르지 않고 전체',
  'As at 100 m':'100 m 모습 보기',
- 'First values':'처음 값으로',
+ 'Small':'작게','Default values':'디폴트값으로',
  'The end of the map':'지도 끝','make it larger with + to move it further.':'+로 확대하면 더 움직일 수 있어요.',
  'Works standing still too, with the phone\'s map open. Take a photo of the numbers to send them.':'폰에 지도를 띄워 두면 정차 중에도 됩니다. 숫자가 보이게 사진을 찍어 보내 주세요.',
  'Android Auto':'안드로이드 오토',

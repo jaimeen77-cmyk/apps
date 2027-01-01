@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.95: the turn zoom map's defaults, and 1000 m
+
+- New defaults for Atlan, KakaoNavi and TMAP over Android Auto, set in a car. What you set yourself stays.
+- **First values** on the calibration page is now **Default values**: it puts the chosen app and size to the defaults.
+- The turn zoom map can show from **1000 m** before a turn (common, in a drive mode or BC page by itself, and in the phone app 1.63).
+
 ## 1.7.94: the turn zoom map calibrated in any mode
 
 - The Small / Normal / Large chosen on the calibration page shows on the HUD whatever the drive mode now has. Before, a size set apart for a drive mode, favourite or BC page stayed there, and the buttons could do nothing. It works in a mode on the stock display too.

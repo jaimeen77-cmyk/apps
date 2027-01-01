@@ -1882,7 +1882,7 @@ class SettingsPage{
   cv.text(tr('Needs: Maps on cluster (Store) installed, Show on set to Cluster in it, and a phone navigation guiding (Android Auto or CarPlay).'),100,158,19,'#c1cddd',L);
   const [state,good]=this.zoomState(cfg);cv.text(tr('Now')+': '+state,100,188,20,good?'#5ee08f':'#ffad45',L);
   row('Use it',100,212,'hudZoomMap',[['off',tr('Off')],['on',tr('On')]],150);row('Box size',840,212,'hudZoomMapSize',Object.keys(ZM.SIZES).map(k=>[k,tr(ZM.SIZES[k])]),130);
-  row('Shows from',100,276,'hudZoomMapAt',[[300,'300 m'],[500,'500 m']],150);row('Larger up to 100 m',840,276,'hudZoomMapNear',[['off',tr('Off')],['on',tr('Up to 20 %')]],150);
+  row('Shows from',100,276,'hudZoomMapAt',[[300,'300 m'],[500,'500 m'],[1000,'1000 m']],150);row('Larger up to 100 m',840,276,'hudZoomMapNear',[['off',tr('Off')],['on',tr('Up to 20 %')]],150);
   cv.text(tr('With no map there is only the arrow as always.'),100,372,18,'#91a1b6',L);
   this.button(cv,local,tr('Position'),84,448,330,64,()=>{this.zoomEnd();this.zoomReturn=true;this.openLayout('features','ZoomMap');},false,'zoom-place');
   this.carLink(cv,local,'App, calibration, movement',424,448,640,64,'cgNav','carNavs');
@@ -1909,7 +1909,7 @@ class SettingsPage{
   b(tr('Up'),994,282,step('mark',-1,ZM.MARK),'markup',120);b(tr('Down'),1124,282,step('mark',1,ZM.MARK),'markdown',120);
   this.button(cv,local,tr('Whole picture'),84,342,310,54,()=>put({whole:!cal.whole}),cal.whole,'zoomcal-whole',24);
   this.button(cv,local,tr('As at 100 m'),994,342,250,54,()=>set('zoomMapTestNear',cfg.zoomMapTestNear==='on'?'off':'on'),cfg.zoomMapTestNear==='on','zoomcal-near',24);
-  this.button(cv,local,tr('First values'),1264,342,250,54,()=>put(null),false,'zoomcal-reset',24);
+  this.button(cv,local,tr('Default values'),1264,342,250,54,()=>put(null),false,'zoomcal-reset',24);
   cv.text(tr('Now')+': '+state,100,426,19,good?'#5ee08f':'#ffad45',L);
   // (1.7.94) why a press seems to do nothing: the map's end
   const end=ZM.ends(cfg,cal).map(e=>tr({up:'Up',down:'Down',left:'Left',right:'Right'}[e]));

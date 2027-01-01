@@ -1,4 +1,4 @@
-# HUD Redline 1.7.94 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.95 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.76**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.94** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.77**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.95** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1442,7 +1442,7 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 
 ![Turn zoom map settings](../screenshots/cluster_redline/manual/t3-zoom-map-en.jpg)
 
-- **Shows from**: 300 m (default) or 500 m before a turn. It stays when the next turn is already that near.
+- **Shows from**: 300 m (default), 500 m or 1000 m (1.7.95) before a turn. It stays when the next turn is already that near.
 - **Box size**: Small / Normal (default) / Large (1.7.47), 20 % less and 20 % more than Normal, which is 1.7.46's Small. Only these three; its place is moved under **Position**. The map is at the bottom, the arrow and the alerts over it. Move the arrow, the distance and the lanes in Position / size if they lie on it.
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
 - **The cluster's map**: as the cluster is set, with the turn zoom map on too (1.7.76). Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster](#6-5-cluster--give-way-to-map-on-cluster) on. While the map is there too, the HUD's moves at up to 8 pictures a second. The Hidden setting of 1.7.50 to 1.7.75 is gone.
@@ -1462,10 +1462,12 @@ There is one calibration for the car. Whatever box size the drive mode, favourit
 
 The values are kept for each connection, app and box size (1.7.48) and used by every drive mode. Atlan, KakaoNavi and TMAP over Android Auto start with values found in a car: the smaller the box, the larger the map. These three use the new first values instead of what was set up to 1.7.47.
 
-| Android Auto (zoom / up-down) | Small | Normal | Large |
+What you set yourself stays with an update. **Default values** puts the chosen connection, app and size to the defaults below (1.7.95; **First values** before).
+
+| Android Auto (1.7.95, zoom / up-down) | Small | Normal | Large |
 |---|---|---|---|
-| Atlan | 150 % / +30 | 130 % / +60 | 100 % / +85 |
-| KakaoNavi | 150 % / 0 | 120 % / 0 | 100 % / 0 |
+| Atlan | 130 % / 0 | 120 % / 0 | 110 % / 0 |
+| KakaoNavi | 150 % / 0 | 120 % / 0 | 95 % / 0 |
 | TMAP | 130 % / 0 | 120 % / 0 | 100 % / +20 |
 
 | CarPlay (1.7.50, zoom / up-down) | Small | Normal | Large |
