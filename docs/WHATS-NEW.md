@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.103: an older camera file is deleted by itself
+
+- A `speedcam.bin` uploaded to the car before was still used after the update. Now a file older than the app's data is deleted and the new data used.
+- A newer file you upload is used as before. Helper and phone app unchanged.
+
 ## 1.7.101: newer speed camera data
 
 - **FineVu's data (source: FineVu, 파인뷰)** is renewed from a file received on 2027-01-01. The list has 42,660 cameras in all (42,589 before).

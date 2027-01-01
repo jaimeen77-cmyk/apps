@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.103 (an older speedcam file gives way to the app's data; phone app and helper unchanged)
+
+- The user: a `speedcam.bin` uploaded before went on being used after the app's own data was renewed (1.7.101); delete it and use the new data.
+- A file uploaded before the day of the app's data, or dated before it, is deleted once and the app's data used (`older`, `drop` in `speed-cams.js`). A file uploaded from that day on stays. An upload time from before such files existed (the car's clock not set) deletes nothing. The public list's CSV keeps its own rule.
+- The camera file screen says so. Tested on a PC, not yet in a car. Tests: `my-cams`.
+
 ## HUD Redline 1.7.101 (FineVu's speed camera data renewed; phone app and helper unchanged)
 
 - The user uploaded a newer `speedcam.bin` (39,702 speed cameras, 39,653 before): `fine-cams-data.js` made anew by `tools/speed-cams/fill.js`, 17,080 cameras kept. 11,670 added to the public list (11,599 before), the way of 2,748 filled in (2,756 before); 42,660 cameras in all (42,589 before).

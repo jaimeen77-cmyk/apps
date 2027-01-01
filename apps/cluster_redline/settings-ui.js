@@ -1543,6 +1543,7 @@ class SettingsPage{
   const local=[],f=this.camFiles(),l=this.liveState&&this.liveState.vehicleAlerts&&this.liveState.vehicleAlerts.list||{},n=v=>String(v).replace(/\B(?=(\d{3})+$)/g,','),nav=cfg.hudCarCams==='nav';
   cv.text(tr('Speed cameras')+' · '+tr('Camera file'),100,126,32,'#ef4050',{literal:true});
   if(!f.any)cv.text(tr('None · the app\'s list alone'),100,190,28,'#c1cddd',{literal:true});
+  if(l.mineOld&&!f.own)cv.text(tr('The uploaded speedcam file was older than the app\'s data and was deleted.'),100,f.pub?294:232,23,'#ffad45',{literal:true});   // (1.7.103)
   const is=(a,b)=>!!a&&!!b&&a.count===b.count&&a.date===b.date,m=is(l.mine,f.own)?l.mine:null,p=is(l.pub,f.pub)?l.pub:null,old=is(l.pubOld,f.pub),wait=tr('The counts show here once the HUD has read it.'),row=(k,v)=>tr(k)+' '+v;
   // (1.7.32) each kind that was uploaded, with what came of it
   [f.pub&&[tr('Public data'),f.pub,p?[row('New cameras','+'+n(p.added)),row('Gone','-'+n(p.gone)),row('Limit changed',n(p.changed))].join('   ·   '):old?tr('The app\'s own list is newer.'):wait,old],
