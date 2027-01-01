@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.97 (extra values on the cluster's Lane lines; phone app and helper unchanged)
+
+- The user: the cluster's Lane lines seemed the only design without size, place and extra values. Place and size were there (the whole, the picture, the speed, the gear); the extra values were not.
+- **Extra values** in its screen's menu, as for the other designs: two as gauges or up to four as text, 1 and 3 under the gear, 2 and 4 under the distance, in the corners the road leaves free. Each is a part of its own on Place · size.
+- A screen that already shows the Lane lines shows the extra values kept with it (boost and torque if none were ever chosen); **No extra values** takes them away.
+- Only a value that changed is drawn again; the lane picture is not.
+- Tested on a PC, not yet in a car. Tests: `cluster-lanes`.
+
 ## HUD Redline 1.7.95 (the turn zoom map's defaults, and from 1000 m; phone app 1.63, helper 0.15.77)
 
 - The user, with photos from the car (1.7.94): new defaults over Android Auto (zoom / up-down; Small, Normal, Large): Atlan 130, 120, 110 %, KakaoNavi 150, 120, 95 %, TMAP 130, 120, 100 % / +20. Up-down is 0 elsewhere. Values set in a car stay until the button is pressed. CarPlay, Naver Map and other apps as before.

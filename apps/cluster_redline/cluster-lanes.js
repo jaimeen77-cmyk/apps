@@ -34,6 +34,21 @@ function of(state) {
 /** The gear with its letter (D4, M3), else P / R / N / D. */
 function gear(f, h) { const g = h.gearText(f.d); return /^\d/.test(g) ? (f.mode || f.d.stage || '') + g : g; }
 const HOLD = {}, BOLD = { font: 'bold', literal: true };
+// (1.7.97, the user: the one layout without them) the extra values, 1 to 4: 1 and 3 under the gear, 2 and 4 under the distance, in the
+// corners the road leaves free. In gauge mode (two at most) a bar under each.
+const READ_W = 120, READS = ['readA', 'readB', 'readC', 'readD'], TEMP = ['oil', 'outside', 'coolant', 'gearbox'];
+const readAt = (i) => ({ x: i % 2 ? 1018 : 84, y: 234 + (i >> 1) * 70, align: i % 2 ? 'right' : 'left' });
+function readout(cv, f, i) {
+    const it = (f.readouts || [])[i], at = readAt(i), x0 = at.align === 'right' ? at.x - READ_W : at.x;
+    if (f.measure) { cv.reserve(x0, at.y - 22, READ_W, it && it.gauge ? 80 : 64); return; }
+    if (!it) return;
+    const fit = (t, size) => { const w = cv.textWidth(t, size, BOLD); return w > READ_W ? size * READ_W / w : size; }, o = Object.assign({ align: at.align }, BOLD);
+    const col = it.tone === 'hour' ? require('./hour-chime').HOUR : it.tone === 'hot' ? '#ff5a3a' : it.tone === 'cold' ? '#5ab0ff' : '#f4f7fb';
+    cv.text(it.label, at.x, at.y, fit(it.label, 26), '#8fa3bb', o); cv.text(it.value, at.x, at.y + 40, fit(it.value, 46), col, o);
+    if (!it.gauge || it.frac === null || it.frac === undefined) return;
+    if (TEMP.includes(it.id)) { require('./rl-thermo').thermo(cv, x0, at.y + 51, READ_W, 7, it.frac, it.tone === 'hot' ? '#ff4a36' : '#2fd27a', { glass: '#d3dbe5' }); return; }
+    cv.fillRect(x0, at.y + 47, READ_W, 8, '#2a3442'); if (it.frac > 0) cv.fillRect(x0, at.y + 47, Math.max(1, Math.round(READ_W * it.frac)), 8, '#35c4f5');
+}
 /** One place (f.only) or all of them; measuring (f.measure): its fixed room. */
 function draw(cv, f, h) {
     ['pic', 'speed', 'gear'].forEach((id) => {
@@ -48,5 +63,6 @@ function draw(cv, f, h) {
             const t = String(v); cv.text(t, 84, 128, 88, '#f4f7fb', BOLD); cv.text('km/h', 94 + cv.textWidth(t, 88, BOLD), 128, 26, '#8fa3bb', { literal: true });
         } else cv.text(gear(f, h), 84, 178, 40, '#ff9a1f', BOLD);
     });
+    READS.forEach((id, i) => { if (!f.only || f.only === id) readout(cv, f, i); });
 }
 module.exports = { ClusterLanes, LOOKS, BOX, sample, of, gear, draw };
