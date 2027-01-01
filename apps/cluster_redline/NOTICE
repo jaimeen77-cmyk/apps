@@ -46,7 +46,7 @@ license texts follow.
   JavaScript for this app with Korea's bounds. MIT licence: the above copyright notice and this permission notice shall
   be included in all copies or substantial portions of the Software (https://opensource.org/license/mit).
 - Korean font: Noto Sans CJK KR, OFL-1.1, supplied by the Korean-enabled kit.
-- `more-glyphs.pack`: letters drawn from Noto Sans JP Bold and Noto Sans CJK KR Bold (https://github.com/notofonts/noto-cjk,
+- `more-glyphs.pack`: letters drawn from Noto Sans JP Bold, Noto Sans CJK KR Bold and Noto Sans CJK KR Black (https://github.com/notofonts/noto-cjk,
   Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'), SIL Open Font License 1.1 (https://openfontlicense.org).
 - `mguAppStartType: autostart`: `robertnisipeanu/mgu-store` deploy documentation (version 0.7.17,
   observed 2026-11-05).

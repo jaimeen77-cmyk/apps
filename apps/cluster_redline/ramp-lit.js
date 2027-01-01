@@ -132,10 +132,10 @@ function blockPixels(s, q, tone, lit) {
 /* ---------- square figures ---------- */
 // where two bars meet and none goes on: that outer corner is rounded. [bar, bar, not this one, x side, y of the corner]
 const CORNERS = [['a', 'f', '', 0, 0], ['a', 'b', '', 1, 0], ['d', 'e', '', 0, 3], ['d', 'c', '', 1, 3], ['g', 'f', 'e', 0, 2], ['g', 'e', 'f', 0, 1], ['g', 'b', 'c', 1, 2], ['g', 'c', 'b', 1, 1]];
-/** One figure (its bars: BD in rl-hud-m.js), x, y, w, h, bars t thick, lit from above. Its pixels are kept (x, y, r, g, b, cover). */
+/** One figure, in one colour where s.flat (1.7.100, the HUD: dark is see-through there) (its bars: BD in rl-hud-m.js), x, y, w, h, bars t thick, lit from above. Its pixels are kept (x, y, r, g, b, cover). */
 function figure(s, on, x, y, w, h, t, red) {
     if (!on) return;
-    stamp(s, [on, x, y, w, h, t, !!red].join(), () => figurePixels(s, on, x, y, w, h, t, red));
+    stamp(s, [on, x, y, w, h, t, !!red, !!s.flat].join(), () => figurePixels(s, on, x, y, w, h, t, red));
 }
 function figurePixels(s, on, x, y, w, h, t, red) {
     const out = [];
@@ -143,7 +143,7 @@ function figurePixels(s, on, x, y, w, h, t, red) {
     const bars = on.split('').map((b) => R[b]), rad = t / 2, levels = [y, y + m, y + m + t, y + h], k = Math.sqrt(s.kx * s.ky);
     const cut = CORNERS.filter((c) => has(c[0]) && has(c[1]) && !(c[2] && has(c[2]))).map((c) => { const up = c[4] < 2; return { x: c[3] ? x + w - rad : x + rad, y: levels[c[4]] + (up ? rad : -rad), sx: c[3] ? 1 : -1, sy: up ? -1 : 1 }; });
     const a = area(s, x, y, x + w, y + h), over = (p, lo, hi) => clamp(Math.min(p + 1, hi) - Math.max(p, lo), 0, 1);
-    for (let py = a[1]; py < a[3]; py++) { const Y = (py + 0.5 - s.oy) / s.ky, c = at(st, (Y - y) / h); for (let px = a[0]; px < a[2]; px++) {
+    for (let py = a[1]; py < a[3]; py++) { const Y = (py + 0.5 - s.oy) / s.ky, c = at(st, s.flat ? st[1][0] : (Y - y) / h); for (let px = a[0]; px < a[2]; px++) {
         let cov = 0; for (const b of bars) cov = Math.max(cov, over(px, s.ox + b[0] * s.kx, s.ox + (b[0] + b[2]) * s.kx) * over(py, s.oy + b[1] * s.ky, s.oy + (b[1] + b[3]) * s.ky));
         if (!cov) continue;
         const X = (px + 0.5 - s.ox) / s.kx;

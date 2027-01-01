@@ -274,7 +274,7 @@ function drawRamp(cv0, f, layer, h) {
     const rpm = isNum(d.rpm) ? clamp(d.rpm, 0, max) : 0, H = RP.t / 2;
     const full = cue.shift || cue.limiter;
     // (1.7.57, the user) the shaded look, sizes as they were: the flat one below still measures the parts (redline-hud.js bounds)
-    const px = f.measure || f.old ? null : LIT.surface(cv), TX = px ? '#f4efe2' : RC.text, LB = px ? '#d8d2c3' : RC.text;
+    const px = f.measure || f.old ? null : LIT.surface(cv), TX = px ? '#f4efe2' : RC.text, LB = px ? '#d8d2c3' : RC.text; if (px) px.flat = f.display !== 'cluster';
     if (want('alert')) {
         // (1.6.43, the user) the eight blocks fill from the shift alert's start to its change point, green, yellow, red; there all red, flashing
         const start = (i) => cue.from + (cue.at - cue.from) * i / 8, lit = (i) => (full ? f.blink : rpm > 50 && rpm >= start(i)), tone = (i) => (full || start(i) >= cue.red ? 'red' : start(i) >= cue.yellow ? 'yellow' : 'green');

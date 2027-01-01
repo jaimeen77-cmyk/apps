@@ -76,7 +76,7 @@ function drawSized(v, w, h, hold) {
     const has = (a) => typeof v.m === 'number' && (a || []).indexOf(v.m) >= 0, b = bandOf(v.m, has(v.front) ? 'front' : has(v.rear) ? 'rear' : 'side');
     if (b) {
         const o = { font: 'bold', literal: true }, n = String(v.m), w1 = cv.textWidth(n, 32, o), x = cx - (w1 + 5 + cv.textWidth('cm', 20, o)) / 2, y = DH - 8, LIT = require('./lit');
-        if (b === 'near') LIT.text(at(cv, k), n, x, y, 32, 'red', o); else cv.text(n, x, y, 32, hex(COL[b]), o); cv.text('cm', x + w1 + 5, y, 20, hex(COL[b].map((c) => Math.round(c * 0.85 + 30))), o);
+        if (b === 'near') LIT.text(at(cv, k), n, x, y, 32, 'redFlat', o); else cv.text(n, x, y, 32, hex(COL[b]), o); cv.text('cm', x + w1 + 5, y, 20, hex(COL[b].map((c) => Math.round(c * 0.85 + 30))), o);
     }
     if (v.gear) { cv.roundRect(6, 5, 32, 32, 8, '#5b6c7e'); cv.roundRect(7.3, 6.3, 29.4, 29.4, 6.8, '#1a242f'); cv.text(v.gear, 22, 29.5, 23, '#e6edf5', { align: 'center', font: 'bold', literal: true }); }
     out.blit(cv.canvas, Math.round((w - cv.canvas.w) / 2), Math.round((h - cv.canvas.h) / 2));

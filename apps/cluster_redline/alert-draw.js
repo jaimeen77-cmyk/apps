@@ -8,10 +8,10 @@
 const {Canvas,ScaledCanvas}=require('./kit/canvas');
 const {tr}=require('./strings');
 require('./crisp-text');
-// (1.7.42, the user: the camera's letters bolder) Hangul in the true bold face (more-glyphs.js), every letter drawn several
-// times a little apart (1.7.56, the user: bolder still: four times, up and down too), the title white
+// (1.7.42, 1.7.56, the user: the camera's letters bolder, bolder still) every letter in the black face (more-glyphs.js), drawn
+// once since 1.7.100 (four times a little apart before, which filled the letters up); the title white
 const BOLD={font:'bold',literal:true,heavy:true},spaced=size=>Object.assign({spacing:size*0.045},BOLD);
-const strong=(cv,t,x,y,size,col)=>{const d=size*0.042,e=size*0.015,o=spaced(size);[[-d,-e],[d,-e],[-d,e],[d,e]].forEach(q=>cv.text(t,x+q[0],y+q[1],size,col,o));};
+const strong=(cv,t,x,y,size,col)=>{if(require('./more-glyphs').black()){cv.text(t,x,y,size,col,spaced(size));return;}const d=size*0.042,e=size*0.015,o=spaced(size);[[-d,-e],[d,-e],[-d,e],[d,e]].forEach(q=>cv.text(t,x+q[0],y+q[1],size,col,o));};
 // (1.4.17, the user: the title and the speed now too small) a wider badge, its three lines nearly one size
 const W=460,H=150,BW=230,BH=76,SLOT=W;
 const CYAN=[62,200,245],AMBER=[255,154,31],RED=[255,52,58];
@@ -69,6 +69,8 @@ function lightIcon(cv,x,y,k){   // 31 x 71
  cv.roundRect(x+5*k,y+3*k,26*k,68*k,8*k,solid('#4a5663'));shade(cv,x,y,x+27*k,y+70*k,'#c9d4e0','#7f8d9e',t=>t.roundRect(x,y,27*k,70*k,8*k,INK));cv.roundRect(x+2.5*k,y+2.5*k,22*k,65*k,6*k,solid('#141a21'));
  [['#ff4a4e',14.5],['#ffc23a',35],['#43e07a',55.5]].forEach(l=>{cv.circle(x+13.5*k,y+l[1]*k,8*k,solid(l[0]));cv.circle(x+11*k,y+(l[1]-2.6)*k,2.2*k,[255,255,255,191]);});
 }
+/** How many of the lights are lit. */
+const lights=p=>p.bar>0?Math.max(1,Math.round(p.bar*SEGS)):0;
 /** The parts that stay while the way left and the speed change, kept for the last few: the box, the sign and the pictures. */
 const kept=new Map();
 function ground(p,col,k){
@@ -100,7 +102,7 @@ function badge(cv,p,faint){
  const lower=p.icon==='both'?84:p.icon?94:ROOM;
  line(cv,p.main,X,R[4],R[2],0.66,lower,p.over?'#ff5055':'#ffffff',R[3]);
  if(p.sub)line(cv,p.sub,X,60.5,15.5,0.86,lower,p.over?'#ff7478':hex(col));
- if(p.bar!==null&&p.bar!==undefined){const lit=p.bar>0?Math.max(1,Math.round(p.bar*SEGS)):0;for(let i=0;i<SEGS;i++)cv.roundRect(X+i*10.5,65.5,8.5,3.5,1.25,i<lit?col.concat([255]):solid('#38424e'));}
+ if(p.bar!==null&&p.bar!==undefined){const lit=lights(p);for(let i=0;i<SEGS;i++)cv.roundRect(X+i*10.5,65.5,8.5,3.5,1.25,i<lit?col.concat([255]):solid('#38424e'));}
 }
 function paint(cv,v,k,ox,oy){
  const p=pick(v);if(!p)return cv;
@@ -111,5 +113,6 @@ const K=Math.min(W/BW,H/BH);
 function draw(v){const cv=new Canvas(W,H).clear([0,0,0,0]);return paint(cv,v,K,(W-BW*K)/2,(H-BH*K)/2);}
 // At w x h (the Position / size scale), anti-aliased at that size rather than resampled.
 function drawSized(v,w,h){const k=Math.min(w/BW,h/BH),cv=new Canvas(w,h).clear([0,0,0,0]);return paint(cv,v,k,(w-BW*k)/2,(h-BH*k)/2);}
-function key(v){const p=pick(v);return p?JSON.stringify(p)+(v.faint?'faint':'')+require('./badge-box').key('car'):'';}
+// (1.7.100) by what is seen: by the metre it was drawn again, and sent, at every step of the way to the camera
+function key(v){const p=pick(v);return p?JSON.stringify(p.bar===null||p.bar===undefined?p:Object.assign({},p,{bar:lights(p)}))+(v.faint?'faint':'')+require('./badge-box').key('car'):'';}
 module.exports={W,H,SLOT,BW,BH,draw,drawSized,key,pick,dist};
