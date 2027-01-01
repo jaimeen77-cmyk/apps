@@ -40,9 +40,4 @@ if('が'.normalize)assert.strictEqual(plan('か\u3099').run.length,1);
  const at=m=>A.key({speed:70,camera:{limit:80,m,from:500}}),ks=new Set();for(let m=500;m>=0;m--)ks.add(at(m));assert.strictEqual(at(301),at(302));assert(ks.size<40&&ks.size>20,String(ks.size));
  // a key seen twice is the same picture
  const pic=m=>Buffer.from(A.draw({speed:70,camera:{limit:80,m,from:500}}).d);for(let m=490;m>12;m-=37)if(at(m)===at(m-1))assert(pic(m).equals(pic(m-1)),m+' m');}
-// 1.7.100: a figure on the HUD in one colour from top to foot, the cluster's keeps its gradient; a layout's own tint stays
-{const BT=require(js+'/bold-text'),LIT=require(js+'/lit');require(js+'/rl-hud-fine');
- const rows=(grow,look)=>{const c=new Canvas(120,120);c.clear([0,0,0,0]);BT.look(c,{grow}).lit('8',60,100,90,look,{align:'center'});const s=new Set();for(let y=0;y<120;y++)for(let x=0;x<120;x++){const i=(y*120+x)*4;if(c.d[i+3]===255)s.add([c.d[i],c.d[i+1],c.d[i+2]].join());}return s;};
- ['white','gear','yellow','red','fineAmber','fineGold'].forEach(k=>{assert.strictEqual(rows(BT.HUD_GROW,k).size,1,k);assert(rows(1,k).size>5,k+' on the cluster');});
- const amber=[...rows(BT.HUD_GROW,'fineAmber')][0].split(',').map(Number);assert(amber[0]>amber[2]+40,'still amber: '+amber);LIT.release();}
 console.log('more-glyphs: ok');

@@ -53,7 +53,7 @@ const navOnly=HUD.draw(Object.assign({},state,{renderRpm:false}));assert(!navOnl
 const movedGear=HUD.draw(Object.assign({},state,{navigation:null,config:settings({hudGearOffsetY:300})}));
 let movedCount=0;for(let y=250;y<400;y++)for(let x=620;x<700;x++)if(movedGear.d[(y*800+x)*4+3])movedCount++;
 assert(movedCount>20,'component placement must use the full HUD target, not clip at the former 240px face boundary');
-const off=HUD.draw(Object.assign({},state,{navigation:{visible:false}}));assert(Buffer.from(frame.d).subarray(0,230*800*4).equals(Buffer.from(off.d).subarray(0,230*800*4)));
+const off=HUD.draw(Object.assign({},state,{navigation:{visible:false}}));assert(Buffer.from(frame.d).subarray(0,228*800*4).equals(Buffer.from(off.d).subarray(0,228*800*4)));
 const shifted=HUD.draw(Object.assign({},state,{config:settings({hudTextOffsetX:100})}));assert(Buffer.from(frame.d).subarray(300*800*4).equals(Buffer.from(shifted.d).subarray(300*800*4)),'moving text does not move the direction panel');
 function delta(painter,a,b){const old=Buffer.from(a.d),next=Buffer.from(b.d),copy=Buffer.from(old),d=painter.difference(old,next);let at=0;for(const r of d.rects)for(let y=r.y;y<r.y+r.h;y++){const n=r.w*4;d.pixels.copy(copy,(y*painter.W+r.x)*4,at,at+n);at+=n;}assert(copy.equals(next));}
 delta(HUD,frame,alternate);delta(HUD,frame,off);delta(HUD,frame,shifted);

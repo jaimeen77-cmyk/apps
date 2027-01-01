@@ -23,10 +23,6 @@ function tone(c) { if (TONES[c]) return TONES[c]; let t = own.get(c); if (!t) { 
 // figures, top to bottom
 const FIGURES = { white: stops([[0, '#ffffff'], [0.5, '#f4f7fb'], [1, '#b9c4d2']]), gear: stops([[0, '#ffffff'], [0.45, '#f4f7fb'], [1, '#a3b0c1']]), yellow: stops([[0, '#fff3a8'], [0.5, '#ffd522'], [1, '#d99a00']]), red: stops([[0, '#ffb3a6'], [0.5, '#ff4a36'], [1, '#c2201a']]) };
 
-// (1.7.100, a cafe comment the user passed on) on the HUD dark is see-through, and the foot of a figure gave half the light of its
-// middle: one colour there, its middle one (bold-text.js); the cluster keeps the gradient
-const gradient = (look) => { if (!/Flat$/.test(look)) return FIGURES[look] || FIGURES.white; const st = FIGURES[look.slice(0, -4)] || FIGURES.white, c = st.length > 2 ? st[1][1] : at(st, 0.5); return [[0, c], [1, c]]; };
-
 /* ---------- kept while drawn ---------- */
 const gauges = new Map(), stills = new Map(), words = new Map(), figs = new Map();
 const IDLE = 60000; let used = 0, timer = null;
@@ -143,7 +139,7 @@ function canvas(mem, w, h) { const { Canvas } = require('./kit/canvas'), c = new
 /** Text with a light gradient from its top (look: FIGURES). paint(cv, v, x, y, size, colour, opt): how a text is drawn there. */
 function text(cv, v, x, y, sz, look, opt, paint) {
     const put = paint || ((c, a, b, d, e, f, g) => c.text(a, b, d, e, f, g)), s = surface(cv); if (!s) return put(cv, v, x, y, sz, '#f4f7fb', opt);
-    const m = Math.min(s.kx, s.ky), px = sz * m, X = s.ox + x * s.kx, Y = s.oy + y * s.ky, st = gradient(look), fx = Math.round((X - Math.floor(X)) * 4) / 4, fy = Math.round((Y - Math.floor(Y)) * 4) / 4;
+    const m = Math.min(s.kx, s.ky), px = sz * m, X = s.ox + x * s.kx, Y = s.oy + y * s.ky, st = FIGURES[look] || FIGURES.white, fx = Math.round((X - Math.floor(X)) * 4) / 4, fy = Math.round((Y - Math.floor(Y)) * 4) / 4;
     const o = opt || {}, p = kept(words, [v, px, look, o.align, o.font, o.spacing, fx, fy, paint ? 1 : 0].join('|'), () => {
         const w = Math.ceil(s.c.textWidth(String(v), px, o) * 1.08) + 8, left = o.align === 'center' ? Math.ceil(w / 2) + 2 : o.align === 'right' ? w : 4, up = Math.ceil(px * 0.95) + 2;
         const cw = w + 8, ch = up + Math.ceil(px * 0.3) + 2, mem = memory(cw * ch * 4), c = canvas(mem, cw, ch); put(c, v, left + fx, up + fy, px, '#ffffff', o);

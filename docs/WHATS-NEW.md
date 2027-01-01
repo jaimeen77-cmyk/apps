@@ -24,7 +24,6 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 ## 1.7.100: Korean letters in a real bold font
 
 - Bold Korean text on the HUD and the cluster now uses **a heavier font**: alerts, guidance, calls and messages and song titles are bolder and cleaner.
-- The HUD's figures have the same brightness from top to foot, so that their foot fades less in bright daylight. The cluster's figures are as before.
 - The speed camera alert is drawn again only when what it shows changes, which takes less CPU.
 - The HUD pictures in the phone app 1.64 have the same letters. Not yet checked in a car.
 

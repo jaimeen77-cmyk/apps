@@ -2,12 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.100 (real bold Korean letters, clearer figures on the HUD; phone app 1.64, helper 0.15.78)
+## HUD Redline 1.7.100 (real bold Korean letters; phone app 1.64, helper 0.15.78)
 
 - The user asked which letters are drawn over themselves to look bold, and, from comparison pictures, chose a heavier font instead. Every bold Korean text on the HUD and the cluster is now drawn once in Noto Sans CJK KR Black (all 11,172 syllables and the ASCII signs in `more-glyphs.pack`, 1.7 to 3.4 MB). Before, the regular face was drawn 2 to 12 times a little apart.
 - Most Korean words are bolder for it: alerts, guidance, calls and messages, song titles, weather, the greeting. The speed camera badge (4 drawings before) and the dong name of AR navigation are a little thinner and no longer fill up. Figures in a Korean line have the same weight; a text of figures alone is as before.
 - The speed camera badge was drawn and sent again at every metre, though the distance shown goes in steps. Now only when what it shows changes: 500 m took about 450 drawings at 80 km/h and 20 a second, now about 30.
-- A cafe comment the user passed on: on the HUD dark is see-through, so the gradient in the figures (1.7.60, 1.7.84) dims their foot, to 46-59 % of the middle's light for the white ones. The HUD's figures have one colour now, on Ramp and in the parking radar too; the cluster's keep the gradient.
 - Measured on a PC, the drawing of the HUD layouts with the revs and two readouts changing all the time: 6 to 66 % less time. Not measured in a car.
 - Phone app 1.64: its HUD pictures have the same letters (only those of the apps' own words, about 0.1 MB). Helper 0.15.78 carries it.
 - The settings screens, drawn by the renderer, keep their letters.
