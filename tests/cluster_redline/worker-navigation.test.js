@@ -297,7 +297,12 @@ async function turnZoomMap() {
         h.feeds[guidance.INTERFACE].conclusiveDart(dart('200'));h.tick(1100);h.tick(1200);const on=hosts.filter(x=>x&&x.shown);assert(on.length>=1&&on[0].into==='hud'&&on[0].target==='map','near it');
         const face=h.client.active.get(h.worker.controller.hud.ref),box=Array.from(h.client.active.values()).find(l=>l.target==='hud'&&l.iw===87);assert(box&&box.visible&&(box.klass===face.klass?box.z<face.z:true),'under the face');
         h.feeds[guidance.INTERFACE].conclusiveDart(dart('900'));h.tick(1300);assert(!box.visible,'past it');assert.strictEqual(h.worker.controller.navigation.distanceText,'900 m','the arrow as always');
-        h.config.hudZoomMap='off';h.tick(1400);h.tick(2500);assert(feed.closed,'off: the pictures are not asked for');
+        // (1.7.95, the user: "check that 1000 m really works") through the whole background app, as the phone's events come: 1000 m set, a turn from 1.3 km on
+        h.config.hudZoomMapAt=1000;const km=(d)=>{const v=dart(d);v.maneuver.intersection.formattedDistance.unit='KM';return v;},seen=[];let at=1300;
+        for(const v of [km('1.3'),km('1.1'),km('1.0'),dart('900'),dart('600'),dart('450'),dart('120'),dart('20'),km('1.5')]){h.feeds[guidance.INTERFACE].conclusiveDart(v);hosts.length=0;h.tick(at+=100);h.tick(at+=100);const w=hosts.filter(x=>x&&x.shown).pop();seen.push([h.worker.controller.navigation.distanceText,box.visible,w?w.src_w:0]);}
+        console.log('1000 m: '+seen.map(x=>x[0]+(x[1]?' shown':' -')).join(', '));assert.deepStrictEqual(seen.map(x=>x[1]),[false,false,true,true,true,true,true,true,false]);const wide=seen.filter(x=>x[2]).map(x=>x[2]);assert(wide[0]/wide[wide.length-1]>1.15&&wide.every((x,i)=>!i||x<=wide[i-1]),'larger on the way');
+        for(const [set,d,is] of [[500,'600',false],[500,'480',true],[300,'480',false],[300,'290',true]]){h.feeds[guidance.INTERFACE].conclusiveDart(km('3'));h.tick(at+=100);h.config.hudZoomMapAt=set;h.feeds[guidance.INTERFACE].conclusiveDart(dart(d));h.tick(at+=100);h.tick(at+=100);assert.strictEqual(box.visible,is,set+' m at '+d);}
+        h.config.hudZoomMap='off';h.tick(at+100);h.tick(at+1200);assert(feed.closed,'off: the pictures are not asked for');
     } finally { h.worker.stop();await flush();h.stopped();Module._load=load; }
 }
 async function repeatedNotificationsWhilePolling() {

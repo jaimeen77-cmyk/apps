@@ -10,6 +10,15 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - **HUD now** says when only the guidance is drawn, and why.
 - Tested on a PC, not yet in a car. Tests: `guidance-alone` (new).
 
+## HUD Redline 1.7.95 (the turn zoom map's defaults, and from 1000 m; phone app 1.63, helper 0.15.77)
+
+- The user, with photos from the car (1.7.94): new defaults over Android Auto (zoom / up-down; Small, Normal, Large): Atlan 130, 120, 110 %, KakaoNavi 150, 120, 95 %, TMAP 130, 120, 100 % / +20. Up-down is 0 elsewhere. Values set in a car stay until the button is pressed. CarPlay, Naver Map and other apps as before.
+- The calibration's **First values** is **Default values** (디폴트값으로).
+- **Shows from** has 1000 m next to 300 and 500 m, for the common screen, a screen of its own and in the phone app.
+- Checked through the whole background app with the phone's guidance events made up: from 1.3 km on, nothing at 1.3 and 1.1 km, the map from 1.0 km to the turn, growing, and away after it; 500 and 300 m too. A distance written "1,200 m" was read as 1.2 m (`metres`).
+- The photos showed the size button "Small" in English in the Korean app: its Korean comes from this app now.
+- Tested on a PC, not yet in a car. Tests: `zoom-map`, `worker-navigation`, `park-distance`.
+
 ## HUD Redline 1.7.94 (the turn zoom map calibrated in any mode; phone app and helper unchanged)
 
 - The user: the calibration does not work, only the size of the drive mode now shows; it is one for the car, so Small / Normal / Large, the place and the zoom have to change there. The page changed the common box size and its values, while the HUD kept the size of the favourite, the drive mode's or the BC page's own features. Now the HUD shows the size chosen on the page (`zoomMapCalSize`, `calCfg`), in a drive mode on the stock display too. The page opens at the size shown now, and choosing one there no longer changes the common size.
