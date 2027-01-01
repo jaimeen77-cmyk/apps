@@ -347,7 +347,7 @@ function key(state,d){const f=frame(state,0,d);if(f.lanes)return lanesKey(f,'lan
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.
-const GEAR_FOLLOWS_REVS=['ramp','sportdial','classic'];
+const GEAR_FOLLOWS_REVS=['ramp','classic'];
 function keys(state,d){
  const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f),f.nixie].concat(f.ev?[f.ev]:[]));
  const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone,f.nixie],memo={};

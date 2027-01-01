@@ -330,7 +330,7 @@ function drawCompass(cv, f) {
     const m = f.readouts.length; f.readouts.forEach((it, i) => (m < 3 ? readout(cv, f, i, i ? 904 : 184, 246, 250, A) : readout(cv, f, i, [92, 284, 804, 996][i], 250, 172, A, { value: 70 })));
 }
 
-const DRAW = { standard: drawStandard, digital: drawDigital, dial: drawDial, ribbon: drawRibbon, hexagon: drawHexagon, classic: drawClassic, compass: drawCompass };
+const DRAW = { standard: drawStandard, digital: drawDigital, dial: drawDial, ribbon: drawRibbon, hexagon: drawHexagon, classic: drawClassic, compass: drawCompass, sportdial: (cv, f, h) => require('./sport-dial').draw(cv, f, h) };
 /** Whether this frame's layout is drawn here. */
 const mine = (f) => Object.prototype.hasOwnProperty.call(DRAW, f.opts.style);
 /** One pass, no separate background (as rl-hud-x.js). */
