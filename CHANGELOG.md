@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.92 (one phone page for the problem report and the logs; helper 0.15.75, phone app unchanged)
+
+- The user: the download screens merged, so that the problem report and the other files can be chosen together. Both QR codes (QR log collection and Report a problem) open the same page. Tick what is wanted and **선택한 파일 받기** gives one zip (`redline-files-…zip`; the report alone keeps `redline-report-…zip`).
+- The report is ticked at first, the logs are not. The page opens while QR log collection is on or the Report a problem screen is, so the logs can be had from the latter too. Only the files listed on the page are given.
+- The report chosen here is report.txt alone; an old road-alerts.log has its own row.
+- Helper: `pick.js` (new). Checked on a PC; not yet in a car. Tests: `file-pick` (new), `park-distance`, `road-log`.
+
 ## HUD Redline 1.7.90 (the earlier drawings of the designs to choose again; phone app 1.61, helper 0.15.74)
 
 - The user, from a mock-up: some people like the designs' earlier drawings better. The design list has an **Earlier look: Off / On** button. On, the designs drawn anew since 1.7.57 (19 on the HUD, 16 on the cluster) are as they were before, in the list as well, with their letter sizes and places of then. The others do not change with it.

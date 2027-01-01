@@ -23,10 +23,10 @@ function save(dir, b) {
 const TABLE = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t.push(c >>> 0); } return t; })();
 function crc(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = TABLE[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
 /** A zip of [{name, data}] (opens on a phone as it is, unlike a tar.gz). */
-function zip(entries, now) {
+function zip(entries, now, level) {
     const d = new Date(now), time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, date = Math.max(0, d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate(), parts = [], dirs = []; let at = 0;
     entries.forEach((e) => {
-        const name = Buffer.from(e.name), z = zlib.deflateRawSync(e.data), f = Buffer.alloc(26);
+        const name = Buffer.from(e.name), z = zlib.deflateRawSync(e.data, level ? { level } : {}), f = Buffer.alloc(26);
         f.writeUInt16LE(20, 0); f.writeUInt16LE(0x800, 2); f.writeUInt16LE(8, 4); f.writeUInt16LE(time, 6); f.writeUInt16LE(date, 8); f.writeUInt32LE(crc(e.data), 10); f.writeUInt32LE(z.length, 14); f.writeUInt32LE(e.data.length, 18); f.writeUInt16LE(name.length, 22);
         const tail = Buffer.alloc(14); tail.writeUInt32LE(at, 10);
         parts.push(Buffer.from([0x50, 0x4b, 3, 4]), f, name, z); dirs.push(Buffer.from([0x50, 0x4b, 1, 2, 20, 0]), f, tail, name); at += 30 + name.length + z.length;
@@ -47,11 +47,7 @@ function setupPage(on, has) {
         'x.onload=function(){var v={};try{v=JSON.parse(x.responseText)}catch(e){}st.className=v.ok?"ok":"err";st.textContent=v.ok?"올렸습니다. 이제 차 화면에서 고르세요.":(ER[v.error]||"올리지 못했습니다")};' +
         'x.onerror=function(){st.className="err";st.textContent="연결이 끊겼습니다"};x.send(f)}</script>';
 }
-function reportPage(on, has) {
-    return head('문제 신고') + '<h2>HUD Redline · 문제 신고</h2>' + (!on || !has ? '<p class="no">차에서 <b>QR 로그 수집 → 문제 신고</b>를 열고 <b>신고 파일 묶기</b>를 누른 뒤 새로 고치세요.</p>' :
-        '<a class="go" href="/report/file">신고 파일 받기</a><p>자동으로 보내지 않습니다. 받은 파일을 직접 전달하세요.</p><p class="no">위치, 목적지, 운전자 이름, 연락처, 음악은 들어 있지 않습니다.</p>');
-}
-/** share.js hands /setup... and /report... here. share: {setup, report, dir, readPlain(path), read(log name), log}. */
+/** share.js hands /setup... and /report/file here (the page itself: pick.js). share: {setup, report, dir, readPlain(path), read(log name), log}. */
 function serve(share, q, r, u) {
     const json = (code, v) => { const b = Buffer.from(JSON.stringify(v)); r.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' }); r.end(b); };
     const html = (t) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); r.end(t); };
@@ -59,7 +55,6 @@ function serve(share, q, r, u) {
     const gone = () => { r.writeHead(404); r.end(); };
     const get = q.method === 'GET', on = !!share.dir && (/^setup/.test(u) ? share.setup : share.report), plain = (n) => share.readPlain(path.join(share.dir, n));
     if (u === 'setup' && get) return html(setupPage(on, on && !!plain(OUT)));
-    if (u === 'report' && get) return html(reportPage(on, on && !!plain('report.txt')));
     if (!on) { q.resume(); return json(403, { error: 'off' }); }
     if (u === 'setup/file' && get) { const b = plain(OUT); return b ? file(b, 'application/json', 'redline-setup-' + stamp(Date.now()) + '.json') : gone(); }
     if (u === 'report/file' && get) {

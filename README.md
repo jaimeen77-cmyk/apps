@@ -18,7 +18,7 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 ## The apps
 
-### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.90 · iDrive 7·8 · English/Korean
+### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.92 · iDrive 7·8 · English/Korean
 
 > **Your BMW, your view.**
 >
@@ -48,7 +48,7 @@ Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 | App | What for | Install |
 |---|---|---|
 | The cluster renderer, `cluster-render` 0.4.2 or later | Puts the pictures on the HUD and the cluster | Required, installed with it (Store's default source) |
-| The lead-car helper, `redline-lead` 0.15.74 | Reads the car's values (car ahead, lanes, position) and links the phone | Required, installed with it (this source) |
+| The lead-car helper, `redline-lead` 0.15.75 | Reads the car's values (car ahead, lanes, position) and links the phone | Required, installed with it (this source) |
 | `mgu-deploy` 0.7.17 or later | The Store's installer | Required, installed with it (Store's default source) |
 | HUD message app 1.61 (Android phone) | KakaoTalk, texts and calls, the schedule, the phone's weather and battery, declining a call with a message | Optional: with the QR code under Basic → Android app download |
 | The controller gate, `mgu-inputgate` 1.3.0 or later | Keeps the car's own list shut while the roller is used, and gives the app the roller to answer or decline a call | Optional: add the `jaimeen77-cmyk/appsKOR` source in the Store, install **Controller gate** and restart the head unit |
