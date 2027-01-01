@@ -49,6 +49,7 @@ const KO={
  'Whole picture':'자르지 않고 전체',
  'As at 100 m':'100 m 모습 보기',
  'First values':'처음 값으로',
+ 'The end of the map':'지도 끝','make it larger with + to move it further.':'+로 확대하면 더 움직일 수 있어요.',
  'Works standing still too, with the phone\'s map open. Take a photo of the numbers to send them.':'폰에 지도를 띄워 두면 정차 중에도 됩니다. 숫자가 보이게 사진을 찍어 보내 주세요.',
  'Android Auto':'안드로이드 오토',
  'CarPlay':'카플레이',

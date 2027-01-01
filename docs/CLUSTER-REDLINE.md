@@ -1,4 +1,4 @@
-# HUD Redline 1.7.93 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.94 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.76**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.93** at the top right means it is done.
+4. Open the app: **v1.7.94** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1453,6 +1453,8 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 **Calibration** (Car settings → Cameras and turn zoom map): each navigation app puts the car somewhere else in its map, so it is set once. The HUD keeps showing the map while this screen is open, so it can be done parked.
 
 ![Calibration](../screenshots/cluster_redline/manual/t3-zoom-map-cal-en.jpg)
+
+There is one calibration for the car. Whatever box size the drive mode, favourite or BC page now has (a mode on the stock display too), the HUD shows the Small / Normal / Large chosen here, and no screen's own size changes (1.7.94). An orange line says which way the map has reached its end; make it larger with **+** to move it further.
 
 1. Choose the connection (Android Auto / CarPlay), the navigation app and the box size.
 2. Bring the car onto the red cross with **Zoom** and the arrow buttons. The height of the cross can be changed too.

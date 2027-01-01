@@ -90,6 +90,32 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     const r = rig(TAKES), l = r.tick({ on: true, cal: true, page: true, provider: null, nav: null }); eq(ops(l, 'host').length, 1); assert(/^mark50$/.test(r.map.box.what)); const a = ops(l, 'host')[0], calm = (o) => { const s = { cal: true, page: true, provider: null, nav: null }; let n = ops(r.tick(s, o), 'host').length; n += ops(r.tick(s, o), 'host').length; assert.strictEqual(n, 0, 'not at once'); return ops(r.tick(s, o), 'host')[0]; }, b = calm({ zoomMapTestNear: 'on' }); assert(Math.abs(a.src_w / b.src_w - 1.2) < 0.02);
     const c = calm({ zoomMapLink: 'C', zoomMapCal: '{"C.atlan.small":{"z":200,"x":0,"y":0,"m":50}}' }); assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
 }
+// ---- (1.7.94, the user: "only the size of the drive mode now shows") the calibration is the car's: the size chosen on its page is on the HUD, whatever the
+// mode, a favourite or a BC page has; that screen's own size stays. The place of that screen holds
+{
+    const r = rig(TAKES), s = { cal: true, page: true, provider: null, nav: null }, mode = { hudZoomMapSize: 'big', hudZoomMapOffsetX: -100 };
+    for (const z of ['mini', 'small', 'big']) { const c = Object.assign({ zoomMapCalSize: z }, mode); let l = []; for (let i = 0; i < 4; i++) l = l.concat(ops(r.tick(s, c), 'host')); const h = l[l.length - 1], box = D.zoomMapRect(cfgOf(Object.assign({}, mode, { hudZoomMapSize: z }))), cal = Z.calOf(Z.calCfg(cfgOf(c)), 'A'); eq([h.x, h.y, h.w, h.h], [box.x, box.y, box.w, box.h], z); eq([cal.zoom, cal.y], { mini: [150, 30], small: [130, 60], big: [100, 85] }[z]); }
+    const own = D.zoomMapRect(cfgOf(mode)), h = ops(r.tick({}, Object.assign({ zoomMapCalSize: 'mini' }, mode)), 'host').pop(); eq([h.w, h.h], [own.w, own.h], 'driving: the mode\'s own again'); r.map.close(); assert.strictEqual(cfgOf({ zoomMapCalSize: 'x' }).zoomMapCalSize, '');
+    // the page: opened at the size the mode shows now; the sizes, the zoom and the moves each change only the calibration
+    const { SettingsPage } = R('settings-ui'), { Canvas } = R('kit/canvas'), v = {}; schema.forEach((x) => { v[x.key] = x.default; }); Object.assign(v, { hudZoomMap: 'on', hudZoomMapSize: 'small' });
+    const page = new SettingsPage({ schema, get: (k) => v[k], set: (k, x) => { v[k] = x; }, onChange() {} }, () => {}, '1'), live = { zoomMap: { link: 'C', size: 'big', reason: 'shown', way: 'host', live: true, map: true } }, draw = () => page.draw(new Canvas(1600, 520), null, live).targets, tap = (id) => { const t = draw().find((x) => x.id === 'zoomcal-' + id); assert(t, id); t.act(); }, now = () => JSON.parse(v.zoomMapCal);
+    draw(); page.openZoomCal(); eq([v.zoomMapLink, v.zoomMapCalSize], ['C', 'big']);
+    for (const z of ['mini', 'small', 'big']) { tap('size-' + z); tap('larger'); tap('right'); tap('down'); assert(now()['C.atlan.' + z], z); } eq(Object.keys(now()).length, 3); assert.strictEqual(v.hudZoomMapSize, 'small', 'no screen\'s size changed');
+    eq([now()['C.atlan.mini'].z, now()['C.atlan.small'].z, now()['C.atlan.big'].z], [155, 135, 105]);
+    // the whole picture on: a press of the others leaves it, as none of them moves it
+    tap('whole'); assert(now()['C.atlan.big'].w); tap('up'); assert(!now()['C.atlan.big'].w); tap('size-small'); tap('reset'); assert(!now()['C.atlan.small'] && now()['C.atlan.mini']);
+    { const t = draw(); t.forEach((a, i) => t.slice(i + 1).forEach((b) => assert(!D.overlaps(a, b), a.id + ' ' + b.id))); }
+}
+// ---- (1.7.94) every press of a move button moves the map, or the number stays: no numbers past the map's end, for every app and size
+{
+    const src = (c, cal) => JSON.stringify(Z.crop(c, cal, 1, false).src); let stuck = 0;
+    for (const l of ['A', 'C']) for (const n of D.ZOOM_NAVS) for (const s of ['mini', 'small', 'big']) for (const [k, by, way] of [['y', 1, 'down'], ['y', -1, 'up'], ['x', 1, 'right'], ['x', -1, 'left']]) {
+        const c = cfgOf({ zoomMapNavA: n, zoomMapNavC: n, hudZoomMapSize: s }); let cal = Z.calOf(c, l);
+        for (let i = 0; i < 300; i++) { const to = Z.moved(c, cal, k, by); if (to === cal[k]) { assert(Z.ends(c, cal).includes(way), [l, n, s, way].join()); break; } assert(i < 299); const next = Object.assign({}, cal, { [k]: to }); if (Math.abs(to - cal[k]) >= 5) assert.notStrictEqual(src(c, next), src(c, cal), [l, n, s, way, to].join()); cal = next; }
+        if (Z.ends(c, Z.calOf(c, l)).includes(way)) stuck++;
+    }
+    assert(stuck > 0, 'KakaoNavi over CarPlay, Large: no further up at once'); const c = cfgOf({ zoomMapNavC: 'kakao', hudZoomMapSize: 'big' }), cal = Z.calOf(c, 'C'); assert.notStrictEqual(src(c, Object.assign({}, cal, { y: Z.moved(c, cal, 'y', 1) })), src(c, cal), 'down: at the first press (it took 15)');
+}
 // ---- (1.7.49) less work. A button pressed again and again in the calibration: the map made anew once, after it
 {
     const r = rig(TAKES), s = { cal: true, page: true, provider: null, nav: null }, z = (n) => ({ zoomMapCal: JSON.stringify({ 'A.atlan.small': { z: n, x: 0, y: 0, m: 50 } }) }); r.tick(s, z(100)); let n = 0;
@@ -130,6 +156,8 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     const c = rig(TAKES), W0 = 1088, H0 = 480, y = Buffer.alloc(W0 * H0), uv = Buffer.alloc(W0 * H0 / 2, 128); for (let j = 0; j < H0; j++) for (let i = 0; i < W0; i++) y[j * W0 + i] = i >> 3;
     c.feed.last = { seq: 1, w: W0, h: H0, stride: W0, part: null, at: 0 }; c.feed.rows = (a, b) => ({ y: y.slice(a * W0, b * W0), uv: uv.slice((a >> 1) * W0, (b >> 1) * W0), stride: W0 });
     c.tick({ clusterStock: true }); eq(ops(c.sent, 'host'), [], 'the map stays on the cluster'); assert(c.map.copy && c.map.copy.visible, 'copied'); const px = c.map.copy.out, vw = 168; assert(px[0] < px[vw - 1] && Math.abs(px[vw / 2] - (544 >> 3)) <= 2, 'the car in the middle');
+    // (1.7.94) a picture that is a part of the map: the calibration past its edge still draws, as near as it goes
+    { const q = rig(TAKES); q.feed.last = { seq: 1, w: 544, h: 300, stride: W0, part: { x: 272, y: 180, w: 544, h: 300 }, at: 0 }; q.feed.rows = c.feed.rows; q.tick({ clusterStock: true, cal: true, page: true }, { zoomMapCal: '{"A.atlan.small":{"z":130,"x":0,"y":110,"m":50}}' }); assert(q.map.copy && q.map.copy.visible); q.map.close(); }
     c.tick({ clusterStock: true, nav: nav('5 km') }); assert(!c.map.copy); c.map.close(); eq(c.client.layers.size, 0);
     for (const s of ['mini', 'small', 'big']) { const d = D.ZOOM_MAP_SIZES[s], out = Buffer.alloc(d[0] * d[1] * 3 / 2), t = process.hrtime(); for (let i = 0; i < 50; i++) Z.scaleInto(out, { y, uv, stride: W0 }, 0, { x: 300, y: 100, w: 290, h: 280 }, d[0], d[1]); const e = process.hrtime(t); console.log('copy ' + s + ': ' + ((e[0] * 1e3 + e[1] / 1e6) / 50).toFixed(2) + ' ms a picture here'); }
 }

@@ -18,7 +18,7 @@ const groups = CAR.SUBMENUS.carAll;
 { const c = car(), p = c.p; p.selectTab(0); assert(GROUPS[0].includes('carAll')); c.tap('carAll');
   groups.forEach((g) => { c.tap(g); assert.strictEqual(p.sub, g);
     CAR.SUBMENUS[g].forEach((k) => { p.focus = p.keys().indexOf(k); assert(p.focus >= 0, k); const at = p.focus; if (k === 'appEnabled') return; p.activate(); assert(p.open, k + ' opens');
-      if (p.open !== 'layout') assert.deepStrictEqual(c.marks(), k === 'alertSounds' || k === 'carCal' ? ['both', 'all'] : ['all'], k + ': the mark, once');
+      if (p.open !== 'layout') assert.deepStrictEqual(c.marks(), k === 'alertSounds' ? ['both', 'all'] : ['all'], k + ': the mark, once');
       const T = c.draw().filter((t) => !/^tab/.test(t.id)); T.forEach((a, i) => { assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, k + ' ' + a.id); T.slice(i + 1).forEach((b) => assert(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h, k + ': ' + a.id + ' on ' + b.id)); });
       c.said.forEach((q) => assert(q.x >= 0 && q.x + q.w <= 1600 && q.y <= 520, k + ': ' + q.s));
       p.back(); assert.deepStrictEqual([p.open, p.sub, p.focus, p.tab], [null, g, at, 0], k + ': Back'); });

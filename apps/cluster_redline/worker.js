@@ -728,7 +728,7 @@ function start(ctx) {
             // guidance, feature, message or greeting of ours over it; not while the settings screen previews the HUD. What is read,
             // the sounds and the cluster stay as they are. The mode not heard for a moment: the last one.
             if (controller.policy.mode) stockMode = controller.policy.mode;
-            { const p = previewPresence.fresh() ? D.layoutPreview(config) : null; stockOnly = D.stockHud(config, stockMode) && !(p && p.display !== 'cluster'); }
+            { const p = previewPresence.fresh() ? D.layoutPreview(config) : null; stockOnly = D.stockHud(config, stockMode) && !(p && p.display !== 'cluster') && !(previewPresence.fresh() && Date.now() < config.zoomMapCalUntil); }   // (1.7.94) the turn zoom map's calibration is the car's: in such a mode too
             controller.hudStock = stockOnly;
             const state = controller.tick(at, WARM.warmView(config, warmNow));
             fp('screens');
@@ -1075,7 +1075,7 @@ function start(ctx) {
             // (1.7.46, the user) the turn zoom map (zoom-map.js), under every other part of the HUD
             { const on = live && config.appEnabled && config.hudZoomMap === 'on', mode = controller.policy.mode, fresh = previewPresence.fresh(), cal = fresh && Date.now() < config.zoomMapCalUntil, page = cal || fresh && Date.now() < config.zoomMapPageUntil, out = state && state.outputs && state.outputs.cluster, hideMap = live && config.appEnabled && D.mapHidden(config, mode);
               if (on || page || hideMap || zoomMap.busy) { zoomMap.tick(at, { cfg: config, hideMap, on: on || cal && live && config.appEnabled, provider: maneuverState.provider, nav: controller.navigation, cal, page, hud: hudReady && !stockOnly, preview: D.previewShows(pv, on, (p) => p === 'ZoomMap'),
-                  blocked: stockOnly || !!greetingNow || accOver(D.zoomMapRect(config), 'ZoomMap'), hideOthers: D.hidesOthers(config, mode), clusterStock: D.modeEntry(config, 'cluster', mode).out === 'stock', yielding: !!(out && out.reason === 'cluster_yield'), bcYield: !!(out && out.reason === 'bc_yield') }); zoomMap.busy = on || page || hideMap; }
+                  blocked: stockOnly || !!greetingNow || accOver(D.zoomMapRect(cal ? require('./zoom-map').calCfg(config) : config), 'ZoomMap'), hideOthers: D.hidesOthers(config, mode), clusterStock: D.modeEntry(config, 'cluster', mode).out === 'stock', yielding: !!(out && out.reason === 'cluster_yield'), bcYield: !!(out && out.reason === 'bc_yield') }); zoomMap.busy = on || page || hideMap; }
               controller.mapExclusive = zoomMap.exclusive; }
             // (1.7.39, the user) other apps' pictures on the HUD hidden while one of these shows (others-off.js); not under the
             // settings' preview, nor in a drive mode on the stock display, where nothing of ours shows
@@ -1099,7 +1099,7 @@ function start(ctx) {
                     driving:{kmh:carSpeed.at!==null?carSpeed.v:null,age:carSpeed.at!==null?Math.round(at-carSpeed.at):null},
                     auxiliary:{values:controller.aux,diagnostics:auxInfo.diag,setup:auxSetup,gearbox:gearboxTemp.status(at),sources:auxSubs.map(e=>({field:e.source.field,available:!!(e.sub&&e.sub.available&&!e.sub.error),wanted:!!e.wanted,pending:!!e.pending,notifyOnly:!!e.notifyOnly,received:e.received||0,lastAgeMs:e.lastAt?Math.round(at-e.lastAt):null,error:e.sub&&e.sub.error?String(e.sub.error).slice(0,120):null})),missingOptional:Object.keys(SOURCES.reduce((o,s)=>{o[s.iface]=1;return o;},{})).filter(i=>!auxSubs.some(e=>e.source.iface===i))},
                     collection:{fields:Array.from(collection.fields),metrics:Array.from(collection.aux),subscriptions:collectors.status()},
-                    zoomMap: zoomMap.status(at),
+                    zoomMap: Object.assign(zoomMap.status(at), { size: config.hudZoomMapSize }),
                     navigationInputs: {fields:navigationFields.filter(field=>collection.fields.has(guidance.INTERFACE+'.'+field)),available:navigationAvailable,pending:guidancePending,reads:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationReadState[field];return out;},{}),
                         agesMs:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationSeenAt[field]===undefined?null:Math.max(0,at-navigationSeenAt[field]);return out;},{})}, nativeStatus: nativeStatus,
                     renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', smallHud: !!client.smallHud, modeFav: modeFav.now, pageFeatures: pageFeatures.on, requestedSettings: lastRaw,

@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.94 (the turn zoom map calibrated in any mode; phone app and helper unchanged)
+
+- The user: the calibration does not work, only the size of the drive mode now shows; it is one for the car, so Small / Normal / Large, the place and the zoom have to change there. The page changed the common box size and its values, while the HUD kept the size of the favourite, the drive mode's or the BC page's own features. Now the HUD shows the size chosen on the page (`zoomMapCalSize`, `calCfg`), in a drive mode on the stock display too. The page opens at the size shown now, and choosing one there no longer changes the common size.
+- Found with it: zoomed far out nearly the whole height of the map is in the box, so Up / Down changed the number and not the map (KakaoNavi and TMAP over CarPlay, Large: 14 presses). A press now starts from where the map really stands and stops at its end (`reach`, `moved`), and the page says which way it is at its end (`ends`).
+- With **Whole picture** on, zoom and the arrows did nothing: pressing one of them now turns it off.
+- A copied picture that is only a part of the map: past its edge the map goes as near as it can, instead of standing still.
+- Tested on a PC, not yet in a car. Tests: `zoom-map`, `mode-fav`, `car-settings`.
+
 ## HUD Redline 1.7.93 (the overlap and the border of all alerts on one screen; phone app 1.62, helper 0.15.76)
 
 - The user: it was not written which alerts **What is under it** and **Badge border and background** in Feature settings are for (the danger alerts alone). From the mock-ups they chose one screen with all of them: **Overlap and border** has the danger alerts, the vehicle alerts, the door-open warning and the parking radar, each hidden / not hidden, and the border of the two that have one (`drawOverlap`).
