@@ -10,7 +10,7 @@ const DANGER = [['hudCutin', '끼어들기'], ['hudVru', '보행자·자전거']
 // (1.32) the DPF only for a diesel car, which the car says (app.js)
 const dangers = () => DANGER.filter(([k]) => k !== 'hudDpf' || D.isDiesel());
 const Box = require('car/badge-box'), { when } = require('car/when'), OVER = '떠 있는 동안 겹치는 표시';
-const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림', UNDER = [['on', '가려짐'], ['off', '안 가려짐']];
+const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 켜도 위험 알림 자리에 표시', UNDER = [['on', '가려짐'], ['off', '안 가려짐']];
 const LOOKS = { hudLaneLook: [['basic', '기본'], ['plus', '기본+'], ['8bit', '8비트']], hudHeadway: [['simple', '간단히'], ['detail', '자세히']], hudHeadwayDepart: [['off', '꺼짐'], ['faster', '1 m'], ['quick', '1.5 m'], ['relaxed', '3 m']], hudWeather: [['always', '항상'], ['change', '바뀔 때만']], hudMusic: [['on', '항상'], ['change', '새 노래만 3초']] };
 /** The rows of a feature, or [] when there is nothing to set. */
 function rows(E, f) {

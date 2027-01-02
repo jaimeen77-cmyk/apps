@@ -6,8 +6,9 @@
 const D=require('./display-config');
 class AlertOverlay{
  constructor(client){this.client=client;this.layer=null;this.state={shown:false};}
- // value: VehicleAlerts.read() (or the preview sample), null for nothing.
- tick(cfg,value){
+ // value: VehicleAlerts.read() (or the preview sample), null for nothing. under (1.8.7, the user): a cut-in / pedestrian
+ // badge is on its place: not seen for that time, its state (what it hides, what waits for it) as it was.
+ tick(cfg,value,under){
   if(!value||cfg.hudCarAlertHidden&&!value.preview){this.hide();this.state={shown:false};return this.state;}
   if(value.preview&&require('./faint').on())value=Object.assign({},value,{faint:true});
   const draw=require(cfg.hudCarAlertLook==='simple'?'./alert-simple':'./alert-draw'),g=D.navRect(cfg,'CarAlert'),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},key=draw.key(value)+'|'+r.w+'x'+r.h;
@@ -23,7 +24,7 @@ class AlertOverlay{
    for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
    this.client.pixels(l.ref,null,px);l.key=key;}
   if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
-  if(!l.visible){this.client.set(l.ref,{visible:true});l.visible=true;}
+  const see=!under||!!value.preview;if(l.visible!==see){this.client.set(l.ref,{visible:see});l.visible=see;}
   this.state={shown:true,preview:!!value.preview,speeding:!!value.speeding,school:!!value.school,camera:!!value.camera};return this.state;
  }
  hide(){const l=this.layer;if(l&&l.visible){this.client.set(l.ref,{visible:false});l.visible=false;}}

@@ -119,6 +119,24 @@ function cameraOf(nav,list){
  if(list&&list.section&&list.inside&&nav&&!(nav.limit&&list.limit&&nav.limit<list.limit))return list;
  return nav||list||null;
 }
+/** (1.8.7, the user: "the camera alerts take turns among themselves too, and a new one covers") the camera, the school zone and speeding
+ *  share one badge: the last to come for TURN_MS, then each TURN_MS in turn, the one there longest first; until now only the first
+ *  of them showed. Not twice the same: no school zone beside its own camera, no speeding while a camera's or school zone's
+ *  badge is red for the same limit. One back within AGAIN_MS is not new. */
+const TURN_MS=2000,AGAIN_MS=3000,ORDER=['camera','school','speeding'];
+class AlertTurns{
+ constructor(){this.seen={};this.came={};this.fresh=false;}
+ /** v (the alerts now) with only the one that shows; fresh: whether one has just come. */
+ tick(v,at){
+  this.fresh=false;if(!v)return v;
+  const there=ORDER.filter(k=>v[k]);there.forEach(k=>{if(this.seen[k]===undefined||at-this.seen[k]>AGAIN_MS){this.came[k]=at;this.fresh=true;}this.seen[k]=at;});
+  const over=(x,d)=>!!x&&typeof v.speed==='number'&&!(x.section&&x.inside)&&(x.limit||d)>0&&Math.round(v.speed)>(x.limit||d)&&(!v.speeding.limit||v.speeding.limit===(x.limit||d)),c=v.camera,s=v.school;
+  const l=there.filter(k=>!(k==='school'&&c&&c.zone==='child')&&!(k==='speeding'&&(over(c,0)||over(s,30)))).sort((a,b)=>this.came[a]-this.came[b]);if(l.length<2)return this.only(v,l[0]);
+  const last=this.came[l[l.length-1]],covers=this.came[l[0]]<last,since=at-last-(covers?TURN_MS:0);
+  return this.only(v,since<0?l.find(k=>this.came[k]===last):l[Math.floor(since/TURN_MS)%l.length]);
+ }
+ only(v,k){const o=Object.assign({},v);ORDER.forEach(x=>{if(x!==k)o[x]=null;});return o;}
+}
 // A sample for the Position / size preview: every alert at once.
 const SAMPLE={speed:52,speeding:{limit:30},school:{m:150,text:'150 m',inside:false,limit:30},camera:{m:420,text:'420 m',signal:true,section:false,inside:false,limit:60}};
-module.exports={shownDistance,cameraOf,VehicleAlerts,decode,params,TYPES,KINDS,SAMPLE,FRESH_MS};
+module.exports={shownDistance,cameraOf,AlertTurns,VehicleAlerts,decode,params,TYPES,KINDS,SAMPLE,FRESH_MS};

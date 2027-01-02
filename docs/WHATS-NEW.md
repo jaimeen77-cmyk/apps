@@ -21,6 +21,15 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.7: a vehicle alert on top where alerts overlap, and a cut-in always in the danger alerts' place
+
+- Where they overlap, a vehicle alert (speeding, school zone, camera) keeps its place all the time it shows. A danger alert that comes meanwhile shows for 2 s, then the vehicle alert again. They no longer show beside each other.
+- Among the danger alerts, the one that comes covers the others for 2 s; then they show in turn as before.
+- Speeding, a school zone and a speed camera at once: the one that comes shows first for 2 s, then they take turns every 2 s. Until now only one showed. The same thing is not shown twice (no speeding while the camera's badge is red for it).
+- One whose time ran out while covered does not come back.
+- An alert set to **Not hidden** under Basic settings → Alerts → **Overlap and border** does not cover. The parking radar and the door-open warning are as before.
+- The cut-in and pedestrian / cyclist warnings are always in the danger alerts' place, also with the lane lines on. The cluster's lane layout is as before. Not yet tried in a car.
+
 ## 1.8.6: the clock no longer goes to UTC
 
 - In the Korean edition the clock on the HUD and the cluster went to UTC after a reset of all settings, a favorite or an imported settings file. Cars already showing UTC are right again after the update.
