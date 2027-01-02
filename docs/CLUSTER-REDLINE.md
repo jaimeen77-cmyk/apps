@@ -124,7 +124,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.80**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.81**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
 4. Open the app: **v1.7.97** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
@@ -1419,6 +1419,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 |---|---|
 | ![Speed camera](../screenshots/cluster_redline/manual/hud-alert-camera-en.jpg) | ![School zone](../screenshots/cluster_redline/manual/hud-alert-school-en.jpg) |
 
+- **Look** (1.8.5): **Basic** (default) / **Simplified**. Simplified shows only the limit sign, the alert's name and one large figure (in Asta Sans): no pictures, no row of lights, no "Slow down" or "Over limit", no way left in a section. Colours, border, place and size are the same; a drive mode or BC page with its own screen has its own choice. Also in the phone app 1.67.
 - The badge has the limit sign, a title (e.g. `Speed camera · Slow down`) and the distance left (1.7.63: no longer your speed now); red over the limit. In a section camera: the section's average speed and the distance left.
 - **Speed cameras** from: **Navigation + public camera list** (default: besides the navigation's cameras, cameras ahead from the public speed camera list and the car's position) / **Navigation + camera list, quiet** / **Navigation only**.
 - **Cameras facing the other way are left out** (1.6.55). The way a camera faces is worked out for 78 % of the list (1.6.58; a camera that checks both ways is never left out) from its place words and the map (Overture Maps, © OpenStreetMap contributors). Certain: left out. Likely: left out while you keep the limit, shown when you are over it. Not known: shown, or with **quiet** only when you are over the limit. A camera for your way can now and then be left out by mistake.

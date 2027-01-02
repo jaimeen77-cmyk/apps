@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.5 (the speed and camera badge, simplified, to choose; phone app 1.67, helper 0.15.81)
+
+- The user: the speed and camera badge simplified, in the Asta Sans font, to choose beside the present one, and nothing else changed. Basic settings → Alerts → Vehicle alerts has **Look: Basic / Simplified** (`hudCarAlertLook` `new` / `simple`). Basic at first, drawn as before; `alert-draw.js` is not touched.
+- Simplified (`alert-simple.js`): the limit sign flat, one word and one large figure on the same left edge. Left out: the camera and traffic light pictures, the row of 14 lights, "Slow down", "Over limit" and the way left in a section (its average stays). Red over the limit, amber in a children's or elderly zone, the border on or off, the place and the size as before.
+- Font: 121 letters of Asta Sans ExtraBold (SIL OFL 1.1) in `asta-glyphs.js` (22 KB, `tools/asta-glyphs/build.py`). A word with another letter is drawn in the app's own font.
+- Kept for each drive mode's and BC page's own screen, in favorites and in shared screens. Phone app 1.67 has the same choice and picture; helper 0.15.81 carries it.
+- Tested on a PC, not yet in a car. Tests: `hud-looks`, `mode-details`, `phone-settings`.
+
 ## HUD Redline 1.8.4 (the blind spot warning's earlier picture to choose; phone app 1.66, helper 0.15.80)
 
 - The user: the earlier picture of the blind spot warning to choose as well, as the lead-car headway's in 1.8.3. The HUD turn signals screen has an **Earlier look** button beside the blind spot colour: on, the signs are drawn as before 1.7.61 (`paint` in `blind-spot-overlay.js`, setting `hudTurnBlindLook`). Off at first, so nothing changes until it is pressed.

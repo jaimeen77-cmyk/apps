@@ -10,7 +10,7 @@ class AlertOverlay{
  tick(cfg,value){
   if(!value||cfg.hudCarAlertHidden&&!value.preview){this.hide();this.state={shown:false};return this.state;}
   if(value.preview&&require('./faint').on())value=Object.assign({},value,{faint:true});
-  const draw=require('./alert-draw'),g=D.navRect(cfg,'CarAlert'),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},key=draw.key(value)+'|'+r.w+'x'+r.h;
+  const draw=require(cfg.hudCarAlertLook==='simple'?'./alert-simple':'./alert-draw'),g=D.navRect(cfg,'CarAlert'),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},key=draw.key(value)+'|'+r.w+'x'+r.h;
   let l=this.layer;
   if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
   if(!l){

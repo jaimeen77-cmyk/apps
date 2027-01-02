@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.5: a simplified look for the vehicle alerts to choose
+
+- Basic settings → Alerts → Vehicle alerts has **Look: Basic / Simplified**. Basic at first, as it is now.
+- Simplified shows only the limit sign, the alert's name and one large figure on the same left edge, in Asta Sans ExtraBold. No camera or traffic light picture, no row of lights, no "Slow down" or "Over limit", and no way left in a section.
+- Colours, border, place and size stay. A drive mode or BC page with its own screen has its own choice. Also in the phone app 1.67. Not yet tried in a car.
+
 ## 1.8.4: the blind spot warning's earlier look to choose
 
 - The HUD turn signals screen has an **Earlier look: Off / On** button beside the blind spot colour. On, the signs are drawn as before they were drawn anew in 1.7.61. Off at first.
