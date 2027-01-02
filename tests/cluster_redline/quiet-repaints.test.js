@@ -8,13 +8,17 @@ const SETS=[['boost','oil'],['torque','power','coolant','outside'],['economy','b
 let kept=0,drawn=0;
 for(const d of ['hud','cluster'])for(const st of R.STYLES)for(const mode of ['gauges','values'])for(const old of [true,false]){const items=SETS[(R.STYLES.indexOf(st)+(mode==='values'?1:0)+(old?2:0))%4],mod=d==='hud'?H:C;
  const cfg=P.settings({appEnabled:true,allHudOutput:'redline',allClusterOutput:'redline',[d+'Design']:'rl-'+st,[d+'RlOldHidden']:old,[d+'AuxConfig']:JSON.stringify({mode,items})});
- if(cfg[d+'Design']!=='rl-'+st||d==='hud'&&st==='arnav')continue;   // (AR navigation on the HUD has a key of its own, render-state.js)
+ if(cfg[d+'Design']!=='rl-'+st)continue;
  const state=f=>({config:cfg,mode:'COMFORT',rpm:1800,gear:'D5',renderRpm:true,torqueNm:180+f*9,powerPS:60+f*3,aux:{speedNow:60,oil:95+f*3,coolant:88+f*2,outside:8+f,gforce:0.2+f*0.1,clock:'20:12',boost:0.4+f*0.05,batteryVoltage:14.1+f*0.06,economy:12+f},now:1000});
  const key=s=>d==='hud'?H.key(s):require(J+'render-state').key(s,d);let k0=null,p0=null;
  for(const f of [0,0.001,0.002,0.9]){const s=state(f),k=key(s);if(k===k0){kept++;assert(pic(mod.draw(s)).equals(p0),[d,st,mode,old,f,'the same key, another picture'].join(' '));}else{drawn++;k0=k;p0=pic(mod.draw(s));}}
  // every shown change is drawn: the values as text, on each layout that shows them
  const a=state(0),b=state(8);if(!pic(mod.draw(a)).equals(pic(mod.draw(b))))assert.notStrictEqual(key(a),key(b),[d,st,mode,old,'a change not drawn'].join(' '));}
 assert(kept>drawn,'most small moves repaint nothing: '+kept+' kept, '+drawn+' drawn');
+// AR navigation with text readouts: a new number is drawn, by the retained picture too; the revs and no readouts repaint nothing
+{const mk=mode=>P.settings({appEnabled:true,allHudOutput:'redline',hudDesign:'rl-arnav',hudAuxConfig:JSON.stringify({mode,items:['oil','boost']})}),cfg=mk('values'),cache=H.createCache(),s=(oil,rpm,c)=>({config:c||cfg,mode:'COMFORT',rpm:rpm||1800,gear:'D5',renderRpm:true,aux:{oil,boost:0.4},now:1});
+ const a=pic(H.draw(Object.assign(s(90),{renderCache:cache}))),b=pic(H.draw(Object.assign(s(95),{renderCache:cache})));assert(!a.equals(b)&&b.equals(pic(H.draw(s(95)))),'the new number');
+ assert.notStrictEqual(H.key(s(90)),H.key(s(95)));assert.strictEqual(H.key(s(90)),H.key(s(90.3)));assert.strictEqual(H.key(s(90)),H.key(s(90,4000)));assert.strictEqual(H.key(s(90,0,mk('gauges'))),H.key(s(95,0,mk('gauges'))),'gauges: none are drawn there');}
 // warnings by colour at the same number: cold oil at 69.6 and 70.0 both read 70
 {const cfg=P.settings({appEnabled:true,allHudOutput:'redline',hudDesign:'rl-ramp',hudAuxConfig:JSON.stringify({mode:'values',items:['oil']})}),s=v=>({config:cfg,mode:'COMFORT',rpm:1800,gear:'D5',renderRpm:true,aux:{oil:v},now:1});assert.notStrictEqual(H.key(s(69.6)),H.key(s(70.1)),'the colour changes, the number does not');assert.strictEqual(H.key(s(80.1)),H.key(s(80.2)));}
 // the probe log's name for a readout that changed

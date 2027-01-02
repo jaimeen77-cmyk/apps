@@ -13,6 +13,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - A Redline layout is drawn again when a readout's text, colour or bar changes, not at each change of its value. Bars move in steps of 1/400 as in the app's own layout. Music and No layout draw no readouts, so theirs repaint nothing. The default design's readouts no longer repaint a Redline layout a second time (`redline-hud.js`, `render-state.js`).
 - The parking radar keeps its car and sectors and draws only the distance again while no sector changes its colour (`pdc-draw.js`).
 - The CPU time of the app's parts is measured only with the probe log on (`work-meter.js`); a saved drive-mode setup is read once, not at every frame. The probe log called a changed readout "mode": its names are right again (`repaint-why.js`).
+- HUD AR navigation with text readouts: a number that changed was drawn only once something else did; now at once (`render-state.js`).
 - On a PC (Node 8.16.2): twelve BC presses peak 23 to 30 MB lower (with the 200 MB line moved down to where a PC gets); 150 frames of slowly changing boost and oil are drawn 32 times instead of 150; a new distance on the radar takes 0.7 ms instead of 9.8. With readouts as text, every design's picture is the same as before, pixel for pixel; with gauges only the edge of a bar differs by less than a pixel. Not measured in a car. Test: `quiet-repaints`.
 
 ## HUD Redline 1.8.12 (less CPU, nothing else changed; phone app and helper unchanged)
