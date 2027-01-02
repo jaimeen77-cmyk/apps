@@ -164,7 +164,7 @@ function tpmsLowIn(unit,value,from){const B={psi:14.5038,bar:1,kpa:100},bar=valu
 // hudIceColdTemp) in one badge, in the middle under the RPM
 const ICE_PARTS=[{key:'Ice',label:'Ice and cold tyres',prefix:'hudIce',scale:'hudIceScale',w:270,h:96}],ICE_TEMPS=[1,2,3,4,5],ICE_COLD_TEMPS=[10,15,20,25];
 const iceRect=dangerRect;
-Object.assign(defaults,{hudBadgeBox:'on',hudDangerBox:'same',hudCarAlertBox:'same'});
+Object.assign(defaults,{hudBadgeBox:'on',hudDangerBox:'same',hudCarAlertBox:'same',hudCarAlertLook:'new'});
 Object.assign(defaults,{hourClock:'on'});   // (1.7.58) On the hour: the clock's colour (hour-chime.js)
 Object.assign(defaults,{eveningMode:'off'});   // (1.6.29) Evening mode: off / b / rb / gb / glow (1.6.31) (evening.js)
 Object.assign(defaults,{hudIce:'off',hudIceTemp:3,hudIceCold:'off',hudIceColdTemp:15,hudIceShow:'10s',hudIceOffsetX:0,hudIceOffsetY:0,hudIceScale:100,hudIceHidden:false});
@@ -332,7 +332,7 @@ out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLin
  if(typeof raw.hudDoorScale==='number'&&isFinite(raw.hudDoorScale))out.hudDoorScale=Math.max(20,Math.min(sizeMax('hud'),Math.round(raw.hudDoorScale/5)*5));
  // vehicle alerts (1.3.48): all of them by default and no option any more (main.js sets 'all' at the start); hidden
  // only in the Navigation tab's Position / size
- out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=['nav','quiet'].includes(raw.hudCarCams)?raw.hudCarCams:'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;out.hudCarAlertClear=raw.hudCarAlertClear==='off'?'off':'on';out.hudPdcClear=raw.hudPdcClear==='off'?'off':'on';['hudDoorClear','hudDangerClear'].forEach(k=>{out[k]=raw[k]==='on'?'on':'off';});out.hudDangerHides=raw.hudDangerHides==='off'?'off':'on';   /* (1.7.11, the user: what is under a danger alert hidden; a new setting, so that the off everyone had with hudDangerClear, unused now, is not taken for a choice) */ /* (1.6.4) while an alert shows, what is under it hidden */
+ out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=['nav','quiet'].includes(raw.hudCarCams)?raw.hudCarCams:'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;out.hudCarAlertLook=raw.hudCarAlertLook==='simple'?'simple':'new';out.hudCarAlertClear=raw.hudCarAlertClear==='off'?'off':'on';out.hudPdcClear=raw.hudPdcClear==='off'?'off':'on';['hudDoorClear','hudDangerClear'].forEach(k=>{out[k]=raw[k]==='on'?'on':'off';});out.hudDangerHides=raw.hudDangerHides==='off'?'off':'on';   /* (1.7.11, the user: what is under a danger alert hidden; a new setting, so that the off everyone had with hudDangerClear, unused now, is not taken for a choice) */ /* (1.6.4) while an alert shows, what is under it hidden */
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudCarAlert'+s];if(typeof v==='number'&&isFinite(v))out['hudCarAlert'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
  // (1.5.14) the size on the new base; a size set before (hudCarAlertScale, also in a favourite or a driver's saved settings) three times
  {const v=alertSize(raw);if(v!==undefined)out.hudCarAlertSize=v;}

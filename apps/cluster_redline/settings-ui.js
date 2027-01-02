@@ -1565,8 +1565,12 @@ class SettingsPage{
   cv.text(tr('The camera list and its source: Car settings → Cameras and turn zoom map → Speed cameras.'),100,262,18,'#c1cddd',{literal:true});
   this.overlapAt(cv,488);
   {const a=this.alertStatus(cfg);if(a)cv.text(a,100,424,19,'#ffad45',{literal:true});}
+  const simple=cfg.hudCarAlertLook==='simple';
   {const B=require('./badge-box'),was=B.on('car')?'on':'off',on=B.has(cfg,'car');cv.roundRect(100,306,240,82,10,[0,0,0,255]);
-   try{B.set({hudCarAlertBox:on?'on':'off'});picture(cv,'badge|camera|'+on,require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},220,78),110,308);}catch(e){}finally{B.set({hudCarAlertBox:was});}}
+   try{B.set({hudCarAlertBox:on?'on':'off'});picture(cv,'badge|camera|'+on+(simple?'|simple':''),require(simple?'./alert-simple':'./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},220,78),110,308);}catch(e){}finally{B.set({hudCarAlertBox:was});}}
+  // (1.8.5, the user) the badge as it is, or simplified (alert-simple.js)
+  cv.text(tr('Look'),380,355,22,'#f3f5f7',{literal:true});
+  [['new','Basic'],['simple','Simplified']].forEach((o,i)=>this.button(cv,local,tr(o[1]),460+i*212,316,200,60,()=>{this.settings.set('hudCarAlertLook',o[0]);this.changed();},(simple?'simple':'new')===o[0],'caralert-look-'+o[0]));
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  drawPdc(cv,cfg,targets){

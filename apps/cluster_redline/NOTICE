@@ -48,6 +48,8 @@ license texts follow.
 - Korean font: Noto Sans CJK KR, OFL-1.1, supplied by the Korean-enabled kit.
 - `more-glyphs.pack`: letters drawn from Noto Sans JP Bold, Noto Sans CJK KR Bold and Noto Sans CJK KR Black (https://github.com/notofonts/noto-cjk,
   Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'), SIL Open Font License 1.1 (https://openfontlicense.org).
+- `asta-glyphs.js`: letters drawn from Asta Sans ExtraBold (https://github.com/42dot/Asta-Sans, Copyright 2024 The Asta Sans Project
+  Authors), SIL Open Font License 1.1 (https://openfontlicense.org).
 - `mguAppStartType: autostart`: `robertnisipeanu/mgu-store` deploy documentation (version 0.7.17,
   observed 2026-11-05).
 - `turn-signal.js`: written for this app. The turn signal fields (`de.bmw.body.Light`

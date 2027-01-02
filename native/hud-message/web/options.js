@@ -56,6 +56,7 @@ function rows(E, f) {
     if (f.key === 'Headway') { own('모양', 'hudHeadway'); look('앞차 출발 알림', 'hudHeadwayDepart'); colour('평소 색', 'hudHeadwayColor', { blue: '#3d9bff', white: '#f4f7fb' }); out.push({ type: 'switch', name: '구버전 그림', on: cfg.hudHeadwayLook === 'old', set: (on) => E.put({ hudHeadwayLook: on ? 'old' : 'new' }) }); }
     if (f.key === 'Light') { flip('초록불 출발 알림', 'hudLightGo'); pick('테두리', 'hudLightStyle', [['black', '검정'], ['white', '흰색']]); }
     if (f.key === 'CarAlert') {
+        pick('모양', 'hudCarAlertLook', [['new', '기본'], ['simple', '간소화']]);
         const kinds = (on) => KINDS.map((k) => k[0]).filter(on), text = (l) => (l.length === 3 ? 'all' : l.length ? l.join('+') : 'off');
         KINDS.forEach(([id, name]) => out.push({ type: 'switch', name, on: f.on && D.alertHas(cfg.hudCarAlerts, id), set: (on) => E.putPart(f, { hudCarAlerts: text(kinds((k) => (k === id ? on : f.on && D.alertHas(cfg.hudCarAlerts, k)))) }) })); pick(OVER, 'hudCarAlertClear', UNDER); box('car');
     }

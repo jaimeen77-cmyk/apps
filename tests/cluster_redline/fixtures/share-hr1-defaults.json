@@ -41,6 +41,7 @@
 "hudBadgeBox":"on",
 "hudBattery":"off",
 "hudCarAlertBox":"same",
+"hudCarAlertLook":"new",
 "hudCarAlertClear":"on",
 "hudCarAlertHidden":false,
 "hudCarAlertOffsetX":-198,
