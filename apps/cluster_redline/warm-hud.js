@@ -9,7 +9,7 @@
 // (1.7.2, the user) hudWarmShow '10s': the badge for SHOW_MS a drive, from when it first shows; the red zone stays until warm.
 // (1.7.11, the user) the badge is one of the danger alerts (danger-hud.js): in their place, size and look, in turn with them.
 const { ended } = require('./drive-start');
-const DW = 270, DH = 96, RESET_MS = 60000, SHOW_MS = 10000, BLUE = [61, 139, 255];
+const DW = 270, DH = 96, RESET_MS = 300000, SHOW_MS = 10000, BLUE = [61, 139, 255];
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');
 class WarmUp {
     constructor() { this.warm = false; this.offSince = null; this.firstAt = null; }

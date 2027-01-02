@@ -24,7 +24,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 ## 1.8.11: the start's alerts do not come again at auto start-stop
 
 - **On a car with the Comfort app** the tyre pressure, ice, cold tyres, warm-up and low battery alerts come again only after the car was switched off and on (carOn). Before, an auto start-stop stop of over a minute counted as a new drive.
-- Without Comfort nothing changes. Helper and phone app unchanged. Not yet checked in a car.
+- **Without Comfort** the engine has to be off for over 5 minutes (1 before). Helper and phone app unchanged. Not yet checked in a car.
 
 ## 1.8.10: Simple headway shows the distance only
 

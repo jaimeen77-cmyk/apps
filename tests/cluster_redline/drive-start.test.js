@@ -1,6 +1,6 @@
 'use strict';
 // (1.8.11, the user) the alerts of an engine start do not come again at an auto start-stop restart while Comfort's carOn is
-// known; the car switched off and on again is a new drive; without carOn a minute's stop is, as before.
+// known; the car switched off and on again is a new drive; without carOn a stop of 5 minutes is.
 const assert = require('assert'), fs = require('fs'), path = require('path'), A = '../../apps/cluster_redline/';
 const { DriveStart } = require(A + 'drive-start'), { TpmsAlert } = require(A + 'tpms-hud'), { IceAlert } = require(A + 'ice-hud'), { WarmUp } = require(A + 'warm-hud'), { BatteryAlert } = require(A + 'danger-hud');
 const { settings } = require(A + 'policy'), M = 60000;
@@ -26,12 +26,12 @@ const ALL = 'battery,cold,ice,tpms,warm';
   c(3 * M, false, true); assert.strictEqual(c(M, true, true), '', 'auto start-stop, 3 min: not again');
   c(20 * M, false, true); assert.strictEqual(c(M, true, true), '', '20 min: neither');
   c(5500, false, true); c(10000, false, false); c(500, false, true); assert.strictEqual(c(M, true, true), ALL, 'switched off and on, 16 s: again'); }
-for (const p of [null, false]) { const c = car(); c(M, true, p); c(30000, false, p); assert.strictEqual(c(M, true, p), '', '30 s'); c(2 * M, false, p); assert.strictEqual(c(M, true, p), ALL, 'carOn ' + p + ': a minute, as before'); }
-{ const c = car(); c(M, true, true); c(M, false, true); c(M, false, null); c(M, false, true); assert.strictEqual(c(M, true, true), ALL, 'Comfort lost during the stop: by the time'); }
+for (const p of [null, false]) { const c = car(); c(M, true, p); c(4.5 * M, false, p); assert.strictEqual(c(M, true, p), '', '4.5 min'); c(5.5 * M, false, p); assert.strictEqual(c(M, true, p), ALL, 'carOn ' + p + ': 5 minutes'); }
+{ const c = car(); c(M, true, true); c(2 * M, false, true); c(M, false, null); c(3 * M, false, true); assert.strictEqual(c(M, true, true), ALL, 'Comfort lost during the stop: by the time'); }
 { const c = car(); c(M, true, null); c(M, true, true); c(3 * M, false, true); assert.strictEqual(c(M, true, true), '', 'Comfort there only after the start'); }
 // the worker: both by carOn, Comfort's socket open while one of them is on
 const w = fs.readFileSync(path.join(__dirname, A, 'worker.js'), 'utf8');
 assert(/offDrive = driveStart\.tick\(driveOn, carOn\), offWarm = warmStart\.tick\(engineOn, carOn\)/.test(w));
 for (const s of ['tyrePressure, driveOn, at, offDrive', 'tyreTemp, driveOn, at, offDrive', 'batteryCharge, driveOn, at, offDrive', 'oil, engineOn, at, offWarm']) assert(w.includes(s), s);
 assert(/comfortPower\.sync\(.*\['hudTpms', 'hudIce', 'hudIceCold', 'hudWarm', 'hudBattery'\]\.some/.test(w));
-console.log('PASS: the alerts of an engine start: not at auto start-stop by Comfort\'s carOn, again once the car was switched off; without carOn after a minute');
+console.log('PASS: the alerts of an engine start: not at auto start-stop by Comfort\'s carOn, again once the car was switched off; without carOn after 5 minutes');

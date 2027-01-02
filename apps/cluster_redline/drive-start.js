@@ -2,7 +2,7 @@
 // (1.8.11, the user: the alerts of an engine start, tyre pressure, ice, cold tyres, warm-up and battery, came at auto
 // start-stop restarts too; "a car with Comfort goes by carOn") whether a stop of the engine was a switch-off. carOn stays on
 // through auto start-stop (comfort-power.js). Each alert keeps its own way, the length of the stop, where this tells null:
-// without Comfort, with it lost during the stop, or on a car where carOn is not on while driving.
+// without Comfort, with it lost during the stop, or on a car where carOn is not on while driving: 5 minutes (the user; 1 before).
 class DriveStart {
     constructor() { this.sure = false; this.off = false; }
     /** Each frame, before the alerts. running: the car is driven (the engine, or on electricity); power: carOn, null when not

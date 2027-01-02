@@ -640,7 +640,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Battery low*
 | Battery low | Off (default) / under 50, 60, 70, 80 % (60 % when first on) | The car's battery charge read once within 1 min of the engine starting; under the limit a red **Battery low** badge (the charge, the limit) for 10 s. |
 | Battery low · Position / size | Opens the screen | The place and size the danger alerts share |
 
-- Checked once at the start (not again as it charges on the way). The engine off for more than a minute checks again at the next start. With Comfort installed only the car switched off and on again (carOn) does, not an auto start-stop restart (1.8.11; the tyre pressure, ice, cold tyres and warm-up alerts too).
+- Checked once at the start (not again as it charges on the way). The engine off for more than 5 minutes (1 before 1.8.11) checks again at the next start. With Comfort installed only the car switched off and on again (carOn) does, not an auto start-stop restart (1.8.11; the tyre pressure, ice, cold tyres and warm-up alerts too).
 - The charge is the readouts' Battery charge; the screen's bottom shows it now.
 
 #### DPF regeneration (diesel)
@@ -675,7 +675,7 @@ Since 1.6.6. Turn it on in Basic → Alerts → Danger alerts → **Engine warm-
 | Show | Until warm / **10 s at each start** (default) | 1.7.2. With 10 s the badge goes, the lower red zone stays until the oil is warm. |
 | Engine warm-up · Position / size | Opens the screen | The place and size the danger alerts share |
 
-- Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive (with Comfort installed: only the car switched off and on again, 1.8.11).
+- Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than 5 minutes starts a new drive (with Comfort installed: only the car switched off and on again, 1.8.11).
 - The oil temperature is the one the readouts use. The badge is drawn again only when it changes by a whole degree, so it costs next to nothing.
 - The line at the bottom shows the oil temperature now and whether it is warming up. Without an oil temperature there is no badge and no change to the red zone.
 - Its place is that of the danger alerts (1.7.11).

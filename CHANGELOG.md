@@ -6,7 +6,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user: the alerts of an engine start (tyre pressure, temperature, ice) came at auto start-stop restarts too; a car with IterioDev's Comfort goes by carOn.
 - The cause: an engine off for a minute or more counted as a new drive. While carOn is known, only the car switched off and on again is one (`drive-start.js`): tyre pressure, ice warning, cold tyres, engine warm-up and low battery. Switched off for less than a minute counts then too.
-- Without Comfort, with its connection lost during the stop, or on a car where carOn stays off: a minute, as before.
+- Without Comfort, with its connection lost during the stop, or on a car where carOn stays off: 5 minutes (the user; 1 before).
 - An alert set to show always still goes while the engine is off and comes back with it. The rest alert keeps its 15 minutes.
 - Tested on a PC, not yet in a car. Test: `drive-start`.
 

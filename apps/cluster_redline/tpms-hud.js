@@ -7,7 +7,7 @@
 // Shown always while low, or ('10s') for SHOW_MS once a drive; the engine off RESET_MS starts a new drive.
 const D = require('./display-config');
 const { ended } = require('./drive-start');
-const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 60000, AMBER = [255, 176, 32], RED = [255, 59, 59], GREY = [91, 100, 112];
+const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 300000, AMBER = [255, 176, 32], RED = [255, 59, 59], GREY = [91, 100, 112];
 const CORNERS = ['FL', 'FR', 'RL', 'RR'], NAMES = { FL: 'Front left', FR: 'Front right', RL: 'Rear left', RR: 'Rear right' };
 const BAR = { psi: 14.5038, bar: 1, kpa: 100 };
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');

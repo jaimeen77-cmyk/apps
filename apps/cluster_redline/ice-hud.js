@@ -8,7 +8,7 @@
 // once a drive. Only the values the HUD already reads (outside, tyres), the picture drawn again only when it changes.
 const D = require('./display-config');
 const { ended } = require('./drive-start');
-const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 60000, CLEAR_OVER = 1;
+const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 300000, CLEAR_OVER = 1;
 const BLUE = '#5ab8ff', AMBER = '#ffb020', CORNERS = ['FL', 'FR', 'RL', 'RR'];
 const ok = (v) => typeof v === 'number' && isFinite(v);
 /** The mean tyre temperature, whole °C, or null. */
