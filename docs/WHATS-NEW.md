@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.2: Stock starts with the cluster's map on
+
+- A drive mode set to **Stock** in CLUSTER display setting now starts with Map on cluster **On**. It started Off, so the map was not seen.
+- A mode already saved with it Off stays so. If the map is missing, switch **Map on cluster** On in that mode. Helper and phone app unchanged.
+
 ## 1.8.0: an older camera file is deleted by itself
 
 - A `speedcam.bin` uploaded to the car before was still used after the update. Now a file older than the app's data is deleted and the new data used.

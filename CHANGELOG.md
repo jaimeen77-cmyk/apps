@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.2 (the stock cluster chosen for a drive mode starts with Map on cluster on; phone app and helper unchanged)
+
+- The user, after a cafe question about no map on the cluster: a drive mode newly set to Stock started with Map on cluster Off (1.7.89), which is easily missed. It starts On now (`outSet` in `settings-deco.js`).
+- A mode saved with it Off stays Off: one chosen by hand cannot be told from one that started so. Sport still starts with the Redline screen, not giving way.
+- Tested on a PC, not yet in a car. Tests: `mode-own`.
+
 ## HUD Redline 1.8.0 (an older speedcam file gives way to the app's data; phone app and helper unchanged)
 
 - The user: a `speedcam.bin` uploaded before went on being used after the app's own data was renewed (1.7.101); delete it and use the new data.

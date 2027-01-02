@@ -186,8 +186,8 @@ const M={
  mapNow(t){const cfg=this.config();if(t.kind==='bc')return D.pageMap(cfg,this.decoPage(t));const e=D.modeSetup(cfg,'cluster')[t.group];return e.out==='stock'||e.out==='bc'?D.mapOn(e):D.groupYield(cfg,t.group);},
  wazeSwitch(){const t=this.deco,to=this.mapNow(t)?'off':'on';if(t.kind==='bc'){this.pageSet(t,s=>Object.assign({},s,{map:to}));return;}
   this.modeEntrySet(t.d,t.group,e=>Object.assign(e,e.out==='stock'||e.out==='bc'?{map:to}:{waze:to}));},
- // what a mode shows; the stock cluster chosen anew is without the map, one that had it keeps it
- outSet(d,g,out){this.modeSave(d,a=>{const e=a[g];if(d==='cluster'&&out!==e.out){if(out==='stock')e.map='off';else delete e.map;}e.out=out;});},
+ // what a mode shows; (1.8.2, the user) the stock cluster or BC mode chosen anew starts with the map (without it on the stock one until 1.8.0); pressed again: kept
+ outSet(d,g,out){this.modeSave(d,a=>{const e=a[g];if(d==='cluster'&&out!==e.out)delete e.map;e.out=out;});},
  // ---- the cluster: this mode's screen to other modes too
  copyOpen(){const t=this.deco;t.choice=this.choice;t.to={};this.open='copyTo';this.choice=0;this.changed();},
  copyApply(){const t=this.deco,to=D.MODE_GROUPS.filter(g=>t.to[g]);if(!to.length)return;const v=this.decoValues(t),of=k=>o.defaultOf(this.settings.schema,k),screen=this.screenFrom(t.d,k=>valueOf(q=>v[q],k,of));
