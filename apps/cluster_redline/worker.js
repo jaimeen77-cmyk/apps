@@ -29,7 +29,7 @@ const MDRIVE = 'de.bmw.infotainment.misc.MDrive';
 const LIGHT = 'de.bmw.body.Light';
 const {TurnSignal} = require('./turn-signal');
 const {TurnOverlay} = require('./turn-overlay');
-const {VehicleAlerts,cameraOf,SAMPLE:ALERT_SAMPLE} = require('./vehicle-alerts');
+const {VehicleAlerts,AlertTurns,cameraOf,SAMPLE:ALERT_SAMPLE} = require('./vehicle-alerts');
 const {AlertOverlay} = require('./alert-overlay');
 const {GreetingOverlay} = require('./greeting-overlay');
 const DOOR = require('./door-alert');
@@ -138,7 +138,7 @@ function start(ctx) {
     const ICE=require('./ice-hud'),iceAlert=new ICE.IceAlert();let iceNow=null;
     // (1.6.8) the rest and the low battery (danger-hud.js); the four danger alerts in one place, in turn every 2 s
     const tripMeter=new (require('./trip-meter').TripMeter)();
-    const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dpfAlert=new (require('./dpf').DpfAlert)(),dangerOverlay=new DANGER.DangerOverlay(faintable(/^Danger$/));let restNow=null,batteryNow=null,dpfNow=null,dangerAt=null,dangerHeld=0,dangerPlace=null,dangerNew=new DANGER.Newest(),alertPlace=null;
+    const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dpfAlert=new (require('./dpf').DpfAlert)(),dangerOverlay=new DANGER.DangerOverlay(faintable(/^Danger$/));let restNow=null,batteryNow=null,dpfNow=null,dangerAt=null,dangerHeld=0,dangerPlace=null,dangerNew=new DANGER.Newest(),carTurns=new AlertTurns(),alertPlace=null;
     const arrangeBoxes=new (require('./arrange-boxes').ArrangeBoxes)(hudClient);
     const accOverlay=new (require('./acc-overlay').AccOverlay)(faintable(/^Acc$/)),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(faintable(/^Light$/));let accHudAt=-Infinity;let accLive=null;
     driverGreeting.setDir(ctx.dataDir);   // (1.8.1)
@@ -157,7 +157,7 @@ function start(ctx) {
     const PM = require('./phone-message'), msgBox = new PM.MessageBox((o) => shareHelper.send(o)), msgCall = new PM.CallBox((o) => shareHelper.send(o)), msgOverlay = new PM.MessageOverlay(hudClient); const phonePlan = new (require('./phone-plan').Plan)(ctx.dataDir), phoneLink = new (require('./phone-link').Link)(); const PS = require('./phone-screens'), psSchema = ctx.spec && ctx.spec.settings || [], psDefault = (k) => { const d = psSchema.find((s) => s.key === k); return d && d.default !== undefined ? d.default : DEFAULTS[k]; }, phoneScreens = new PS.PhoneScreens((o) => shareHelper.send(o), PS.keys(psSchema, DEFAULTS), psDefault, PS.choicesOf(psSchema), ctx.spec && ctx.spec.version || ''); let planStamp = null, msgSaid = 'nothing', msgAvoid = null, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false, linkAt = -Infinity;
     shareHelper.onEvent = (m) => { if (!config || config.hudMsg !== 'on') return; if (m.t === 'screens') phoneScreens.event(m); else if (m.t === 'lyrics') lyricsWay.event(m); else if (m.t === 'plan') { if (config.greetPlan !== 'off') phonePlan.set(m.days, Date.now(), mono()); } else if (m.t === 'link') { phoneLink.set(m, typeof m.at === 'number' ? Math.min(m.at, Date.now()) : Date.now()); if (config.linkWeather !== 'on') phoneLink.clearWeather(); } else if (m.t === 'msg') { if (config[m.app === 'kakao' ? 'linkKakao' : 'linkSms'] !== 'off') msgBox.add(m, mono()); } else if (m.t === 'call') { if (config.linkTel !== 'off' || m.call !== 'ring') msgCall.set(m, mono()); } else if (m.t === 'replied') { msgCall.replied(m, mono()); msgBox.replied(m, mono()); } else if (m.press) (msgCall.takes() ? msgCall : msgBox).press(mono()); else if (m.up) { msgCall.release(Number(m.ms) || 0, mono()); msgBox.release(Number(m.ms) || 0, mono()); } else if (typeof m.steps === 'number') (msgCall.takes() ? msgCall : msgBox).turn(config.hudMsgFlip === 'on' ? -m.steps : m.steps, mono()); };
     const alertOver = (r, noAlert) => !!r && (!noAlert && !!controller.alertAvoid && D.overlaps(r, controller.alertAvoid) || !!msgAvoid && D.overlaps(r, msgAvoid));
-    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null, pdcUp = false, dangerUp = false, roadUp = false, coverUp = false, msgUnder = false, offNow = {};
+    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null, pdcUp = false, dangerUp = false, roadUp = false, coverUp = false, roadLost = false, msgUnder = false, offNow = {};
     const navCamLog=new (require('./nav-cam-log').NavCamLog)(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),navCamReply=(types,reply,d,error)=>{const f=speedCams.fix,h=speedCams.heading;navCamLog.reply(types,reply,d,error,f&&mono()-f.t<5000?{lat:f.lat,lon:f.lon,heading:h===null?null:Math.round(h)}:null);};   // (1.6.61; 1.6.106 the car's place near a camera of its own)
     // (1.6.62) what the car draws on the HUD itself, as it says so: once for each proxy (demand-signals.js
     // opens a new one behind the same sub), only when the navigation capture is on
@@ -985,18 +985,18 @@ function start(ctx) {
               // (1.6.7) the tyre pressure alert; in turn with the warm-up badge since 1.7.11
               // (1.6.8) the danger alerts (tyre pressure, ice / cold tyres, rest, low battery) in one place, in turn
               // (1.8.7, the user: a cut-in came elsewhere than the danger alerts) a cut-in or a pedestrian / cyclist: always here, alone and
-              // at once, over what is there for its 2 s (a vehicle alert and a message under it hidden); the lane picture only when it cannot show here
+              // at once; the lane picture only when it cannot show here
               const laneShows = !!lanesNow && !config.hudLaneLinesHidden && !accOver(D.laneRect(config));
               // (1.7.11, the user) the engine warm-up in turn with them; a vehicle alert on the place: beside it, both seen
               const place = D.dangerRect(config), dangerPv = D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), free = DANGER.beside(place, alertPlace);
-              // (1.8.7, the user) the newest covers what was there for 2 s: dangerNew, the names that do; the vehicle alert ('car') too
-              const all = { road: roadNow, tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow, dpf: dpfNow }, road = !!roadNow && !config.hudDangerHidden, news = dangerNew.tick(DANGER.Newest.names(config, all, !!alertPlace && D.overlaps(place, alertPlace), msgUnder || !!msgAvoid && D.overlaps(place, msgAvoid)), road, at);
-              const carNew = !road && !!news && !news.some((k) => k !== 'car' && k !== 'msg'), ours = !road && !!news && !carNew && !news.includes('car'); dangerPlace = road || ours ? place : free || place;
-              msgUnder = ours && (msgUnder || !!msgAvoid && D.overlaps(place, msgAvoid));
-              const turn = DANGER.choose(config, DANGER.only(all, news), accOver(dangerPlace, 'Danger', true), carNew || !ours && !free), now2 = ours ? DANGER.only(all, news) : {};
-              if ((turn.wait || ours) && dangerAt !== null) { const ms = Math.min(1000, Math.max(0, at - dangerAt)); dangerHeld += ms; DANGER.hold(ms, [[tpmsNow && !now2.tpms, tpmsAlert], [iceNow && !now2.ice, iceAlert], [warmNow && !now2.warm, warmUp], [restNow && !now2.rest, restAlert], [batteryNow && !now2.battery, batteryAlert], [dpfNow && !now2.dpf, dpfAlert]]); }   // the turn cut short goes on after; the new ones' 10 s run
+              // (1.8.7, the user) a vehicle alert on top, a new danger alert over it for 2 s (DANGER.Newest); a covered one's time runs on
+              const all = { road: roadNow, tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow, dpf: dpfNow };
+              const top = dangerNew.tick(DANGER.Newest.names(config, all, !!alertPlace && D.overlaps(place, alertPlace), msgUnder || !!msgAvoid && D.overlaps(place, msgAvoid)), !!roadHit, config, at, carTurns.fresh);
+              dangerPlace = top.ours || top.car ? place : free || place; msgUnder = top.msg; roadLost = !!roadNow && !top.road || top.car;
+              const turn = top.car ? { list: [], wait: false } : DANGER.choose(config, DANGER.only(all, top.only), accOver(dangerPlace, 'Danger', true), !top.ours && !free);
+              if (turn.wait && config.hudDangerHides === 'off' && dangerAt !== null) { const ms = Math.min(1000, Math.max(0, at - dangerAt)); dangerHeld += ms; DANGER.hold(ms, [[tpmsNow, tpmsAlert], [iceNow, iceAlert], [warmNow, warmUp], [restNow, restAlert], [batteryNow, batteryAlert], [dpfNow, dpfAlert]]); }   // Not hidden: the turn cut short goes on after
               dangerAt = at; const dangerShown = dangerOverlay.tick(turn.list, config, dangerPv, at - dangerHeld, dangerPlace);
-              roadUp = dangerShown && !dangerPv && DANGER.has(turn.list, 'road'); coverUp = roadUp || ours && dangerShown && !dangerPv; offNow = { danger: dangerShown && !dangerPv ? turn.list : null, road: !!(laneShows && roadNow) };
+              roadUp = dangerShown && !dangerPv && DANGER.has(turn.list, 'road'); coverUp = top.ours && dangerShown && !dangerPv; offNow = { danger: dangerShown && !dangerPv ? turn.list : null, road: !!(laneShows && roadNow) };
               if (dangerShown && !dangerPv && DANGER.has(turn.list, 'warm')) warmUp.seen(at);
               dangerUp = dangerShown && !dangerPv && config.hudDangerHides === 'on';
               fp('weather');
@@ -1010,7 +1010,7 @@ function start(ctx) {
                 const lvl = (sd) => !bs || !bs[sd] ? 0 : bs[sd] === 2 || dir === sd || dir === 'both' ? 2 : 1;
                 const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5 && laneOpposite.shows(o)).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
                 return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadUp ? null : roadNow, bend: bendNow }, sidesHud && sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadUp || roadLost ? null : roadNow, bend: bendNow }, sidesHud && sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
             clusterLanes.tick(at, laneFaceOn && lanesSeen ? Object.assign({}, lanesSeen, { lead: leadShown, alert: roadNow }, sidesFace && sides || {}) : null, controller.turn);
             fp('lane picture');
             const doorPv = D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door'), doorNow = live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null;
@@ -1057,9 +1057,10 @@ function start(ctx) {
                   blind: red('left') || red('right'), cutin: !!(roadHit && roadHit.kind === 'cutin'), vru: !!(roadHit && roadHit.kind === 'vru'),
                   lane: !!(lv && (lv.left === 'over' || lv.right === 'over')), light: live && lightGoNow, lead: !!(live && departureOn && going), headway: !!(live && hw),
                   tpms: !!tpmsNow, ice: !!iceNow, rest: !!restNow, battery: !!batteryNow, hour: live && config.appEnabled && hourNow.sound }, config, at); }
-            // (1.3.99) one badge: the navigation's own camera event first, else the public list's (speed-cams.js); the speed now
+            // (1.3.99) one badge: the navigation's own camera event first, else the public list's (speed-cams.js); the speed now;
+            // (1.8.7, the user) the camera, the school zone and speeding in turn
             const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: cameraOf(navCam, listCam), speed: speedKmh }) : null;
-            const alertNow = alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : underPdc([D.navRect(config, 'CarAlert')]) ? null : shownAlerts, coverUp && D.overlaps(D.navRect(config, 'CarAlert'), dangerPlace));
+            const alertNow = alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : underPdc([D.navRect(config, 'CarAlert')]) ? null : carTurns.tick(shownAlerts, at), coverUp && D.overlaps(D.navRect(config, 'CarAlert'), dangerPlace));
             // (1.6.65) a phone's message, unless something about the drive shows: a vehicle alert, a cut-in / pedestrian, the parking
             // radar, a door open while moving, the greeting.
             { const on = live && config.appEnabled && config.hudMsg === 'on' && hudReady, door = doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3;
@@ -1068,12 +1069,12 @@ function start(ctx) {
               // (1.6.83) rain or snow ahead and the phone's battery (phone-link.js), after a call, a message and a schedule change
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); if (config.linkWeather === 'on') phoneLink.place(shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, Date.now(), !(speedKmh > 0)); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
-              const risk = !!(roadNow || roadHit || pdcUp || msgUnder || door || urgent), place = pv && !risk && D.partsOf(pv).includes('Msg') ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
+              const risk = !!(roadHit || pdcUp || msgUnder || door || urgent), place = pv && !risk && D.partsOf(pv).includes('Msg') ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
               const first = !!(stockOnly || risk || alertNow && alertNow.shown || greetingNow || pv || underAcc(D.msgRect(config))), call = msgCall.view(at, first), ring = call || msgCall.calls.view(at);   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null;   // (1.6.84) the layout stays beside it
               // message.log: what the HUD shows of them, or why not yet (the helper writes it; no names, no text)
-              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit || roadNow ? 'a cut-in or pedestrian warning' : msgUnder ? 'a new danger alert' : pdcUp ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : stockOnly ? 'a drive mode without the stock display' : pv ? 'the settings preview' : underAcc(D.msgRect(config)) ? 'the stock ACC' : '';
+              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : msgUnder ? 'a danger alert that came later' : pdcUp ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : stockOnly ? 'a drive mode without the stock display' : pv ? 'the settings preview' : underAcc(D.msgRect(config)) ? 'the stock ACC' : '';
                 const say = !waits && !news && !tip ? 'nothing' : !hudReady ? 'waits: the HUD layer is not ready' : first ? 'waits for ' + why : (call ? call.app + ' call' + (call.kind === 'call' ? '' : ' ' + call.kind + (call.result ? ' ' + call.result : '')) : own ? own.app + (own.kind === 'open' ? ' opened, row ' + (own.top + 1) + ' of ' + own.total : own.kind === 'line' ? ' sender' : ' reply ' + own.kind + (own.result ? ' ' + own.result : '')) : news ? 'schedule change' : tip ? 'phone ' + tip.what : 'nothing') + (shown ? ' shown' : ' not shown: no layer');
                 const full = say === 'nothing' ? say : say + ', layout ' + (state.layerState || 'hidden') + (state.targetState ? ' ' + state.targetState : '');
                 if (full !== msgSaid) { msgSaid = full; if (config.roadLog === 'on') shareHelper.send({ t: 'msgLog', s: full }); } }

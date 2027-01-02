@@ -26,7 +26,7 @@ const cross = (a) => { let hit = null; for (let i = 0; i < 14; i++) { const h = 
 // the worker: the badge, in the danger alerts' place, the lane picture only when it cannot show (1.8.7; run in worker-car-alerts)
 { const s = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/laneLines\.sync\(lanesOn \|\| laneFaceOn \|\| lightOn \|\| roadWanted\)/.test(s)); assert(/const roadOn = roadWanted;/.test(s));
-  assert(/\{ road: roadNow, tpms/.test(s)); assert(/alert: roadUp \? null : roadNow, bend/.test(s)); assert(/const risk = !!\(roadNow \|\| roadHit/.test(s));
+  assert(/alert: roadUp \|\| roadLost \? null : roadNow, bend/.test(s)); assert(/const risk = !!\(roadHit \|\| pdcUp \|\| msgUnder/.test(s));
   assert(/const laneShows = !!lanesNow && !config\.hudLaneLinesHidden && !accOver\(D\.laneRect\(config\)\);/.test(s)); }
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), GB = require(js + '/danger-hud'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config'), P = require(js + '/policy');

@@ -32,10 +32,12 @@ const cam=signs=>({eventDataQualifier:'EVENT_DATA_AVAILABLE',extendedQualifier:'
  {const t=await run('all');
   await t.tick(550);assert(t.feeds[SPEED]&&t.feeds[TSR]&&t.feeds[CAM],'speed and sign recognition subscribed: '+Object.keys(t.feeds).join());
   t.feeds[TSR].TrafficSignRecognition({presentWithdrawalLimitSpeed:1,presentClassLimitSpeed:6,unitOfMeasurementSpeedLimit:0});
-  t.feeds[CAM].TrafficSignRecognitionFrontCamera(cam([sign('SPEED_LIMIT',30),sign('DS_CHILDREN',0)]));
+  t.feeds[CAM].TrafficSignRecognitionFrontCamera(cam([sign('SPEED_LIMIT',30)]));
   for(let at=600;at<=2600;at+=100){t.feeds[SPEED].statusCarSpeed2({speedVehicleCentreOfGravity:37*64});await t.tick(at);}
   const last=t.shown[t.shown.length-1];
   assert(last&&last.speeding&&last.speeding.limit===30,'speeding 37 in a 30 reaches the overlay: '+JSON.stringify(last));
+  // (1.8.7) the school zone's badge is red for the same 30: that one only
+  t.feeds[CAM].TrafficSignRecognitionFrontCamera(cam([sign('SPEED_LIMIT',30),sign('DS_CHILDREN',0)]));for(let at=2700;at<=3500;at+=100)await t.tick(at);
   assert(t.shown.some(v=>v&&v.school&&v.school.sign),'children sign reaches the overlay');
   t.worker.stop();}
  {const t=await run('off');assert(!t.feeds[SPEED]&&!t.feeds[CAM],'off: not subscribed');t.worker.stop();}
@@ -47,7 +49,7 @@ const cam=signs=>({eventDataQualifier:'EVENT_DATA_AVAILABLE',extendedQualifier:'
   const fakeHelper={last:null,status:()=>({state:'connected'})};
   st['./road-alerts']={RoadAlerts:class{constructor(){this.frameAt=null;}choose(){}fromHelper(){return null;}reset(){}view(){return road;}status(){return {};}}};
   st['./lane-lines']={LaneLines:class{constructor(){this.helper=fakeHelper;}sync(){}read(){return JSON.parse(JSON.stringify(line));}status(){return {};}},LaneOverlay:class{tick(v){st.lane=v;return !!v;}hide(){}close(){}}};
-  st['./danger-hud']={DangerOverlay:class{tick(l,c,pv,now,at){st.list=l.map(x=>x.kind);st.at=at;return l.length>0;}hide(){}close(){}}};
+  st['./danger-hud']={DangerOverlay:class{tick(l,c,pv,now,at){st.list=Array.from(l,x=>x.kind);st.at=at;return l.length>0;}hide(){}close(){}}};
   const t=await run('all',{hudCutin:'on',hudVru:'on',hudLaneLines:'on',hudLaneSides:sides},st),c=settings({hudLaneLines:'on',hudLaneSides:sides}),place=D.dangerRect(c);
   const go=async(from,to,sp)=>{for(let at=from;at<=to;at+=100){t.feeds[SPEED].statusCarSpeed2({speedVehicleCentreOfGravity:sp*64});await t.tick(at);}};
   await t.tick(550);road={kind:'cutin',type:3,x:14,y:1.9,dir:-1,level:'amber',label:'Cut-in'};
@@ -56,21 +58,21 @@ const cam=signs=>({eventDataQualifier:'EVENT_DATA_AVAILABLE',extendedQualifier:'
   await go(1000,3000,37);assert(t.shown[t.shown.length-1],'speeding');assert(!st.under);assert.deepStrictEqual(st.list,[]);assert(D.overlaps(place,D.navRect(c,'CarAlert')));assert(DH.beside(place,D.navRect(c,'CarAlert')).x!==place.x,'the others step aside');
   road={kind:'vru',type:0,x:9,y:1,dir:-1,level:'red',label:'Pedestrian'};await go(3100,3400,37);assert.deepStrictEqual(st.list,['road']);assert.deepStrictEqual({...st.at},{...place},'not beside it');assert.strictEqual(st.under,true,'the badge under it covered');
   road=null;await go(3500,3700,37);assert.strictEqual(st.under,false,'and seen again');assert.deepStrictEqual(st.list,[]);t.worker.stop();}
- // (1.8.7, the user) the other alerts alike: a low battery on a speeding badge covers it for 2 s, then beside it; a speeding badge
- // that comes on the low battery covers that for 2 s
+ // (1.8.7, the user) the other alerts alike: a low battery on a speeding badge shows over it for 2 s, then the badge again; a speeding
+ // badge that comes on the low battery covers that all the time it shows
  {const D=require('../../apps/cluster_redline/display-config'),DH=require('../../apps/cluster_redline/danger-hud');let bat=null;const st={};
-  st['./danger-hud']={DangerOverlay:class{tick(l,c,pv,now,at){st.list=l.map(x=>x.kind);st.at=at;return l.length>0;}hide(){}close(){}},BatteryAlert:class{tick(){return bat;}},hold(ms,l){st.held=l.filter(x=>x[0]).length;}};
-  const t=await run('all',{hudBattery:'on'},st),c=settings({}),place=D.dangerRect(c),by=DH.beside(place,D.navRect(c,'CarAlert'));let sp=20;
+  st['./danger-hud']={DangerOverlay:class{tick(l,c,pv,now,at){st.list=Array.from(l,x=>x.kind);st.at=at;return l.length>0;}hide(){}close(){}},BatteryAlert:class{tick(){return bat;}},hold(){st.held=true;}};
+  const t=await run('all',{hudBattery:'on'},st),c=settings({}),place=D.dangerRect(c);let sp=20;
   const go=async(from,to)=>{for(let at=from;at<=to;at+=100){t.feeds[SPEED].statusCarSpeed2({speedVehicleCentreOfGravity:sp*64});await t.tick(at);}},is=(list,at,under,say)=>{assert.deepStrictEqual(st.list,list,say);if(at)assert.deepStrictEqual({...st.at},{...at},say);assert.strictEqual(!!st.under,under,say);};
   await t.tick(550);t.feeds[TSR].TrafficSignRecognition({presentWithdrawalLimitSpeed:1,presentClassLimitSpeed:6,unitOfMeasurementSpeedLimit:0});t.feeds[CAM].TrafficSignRecognitionFrontCamera(cam([sign('SPEED_LIMIT',30)]));
   sp=40;await go(600,5000);assert(t.shown[t.shown.length-1]);bat={kind:'battery',pct:50,limit:60};
-  await go(5100,6900);is(['battery'],place,true,'new: over the badge');await go(7000,7300);is(['battery'],by,false,'then beside it');
+  await go(5100,6900);is(['battery'],place,true,'new: over the badge');await go(7000,7300);is([],null,false,'then the badge again');
   sp=20;await go(7400,14000);assert(!t.shown[t.shown.length-1]);is(['battery'],place,false,'alone');
   sp=40;let first=null;for(let at=14100;at<20000&&first===null;at+=100){await go(at,at);if(t.shown[t.shown.length-1])first=at;}
-  await go(first+100,first+1900);is([],null,false,'a new speeding badge covers the battery');assert.strictEqual(st.held,1,'its 10 s wait');await go(first+2000,first+2400);is(['battery'],by,false);t.worker.stop();}
+  await go(first+100,first+1900);is([],null,false,'a new speeding badge covers the battery');assert(!st.held,'its time runs on');await go(first+2000,first+6000);is([],null,false,'all the time it shows');t.worker.stop();}
  // and a phone's message on the place: covered for 2 s, then there again
  {const D=require('../../apps/cluster_redline/display-config'),PM=require('../../apps/cluster_redline/phone-message');let bat=null,msg=null;const st={};
-  st['./danger-hud']={DangerOverlay:class{tick(l,c,pv,now,at){st.list=l.map(x=>x.kind);return l.length>0;}hide(){}close(){}},BatteryAlert:class{tick(){return bat;}}};
+  st['./danger-hud']={DangerOverlay:class{tick(l,c,pv,now,at){st.list=Array.from(l,x=>x.kind);return l.length>0;}hide(){}close(){}},BatteryAlert:class{tick(){return bat;}}};
   st['./phone-message']={MessageBox:class extends PM.MessageBox{view(at,first){return first?null:msg;}},MessageOverlay:class{tick(v){return st.msg=!!v;}hide(){}close(){}},coverOf:()=>D.dangerRect(settings({}))};
   const t=await run('off',{hudBattery:'on',hudMsg:'on',...Object.fromEntries(['all','sport','comfort','eco','adaptive','other'].map(k=>[k+'HudOutput','redline']))},st),go=async(from,to)=>{for(let at=from;at<=to;at+=100)await t.tick(at);};
   msg={kind:'line',app:'x'};await go(600,5000);assert(st.msg);bat={kind:'battery',pct:50,limit:60};await go(5100,5300);

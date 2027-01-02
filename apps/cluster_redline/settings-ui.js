@@ -733,9 +733,9 @@ class SettingsPage{
   // Cafe watermark in the free bottom-right corner of the HUD, cluster and navigation tabs (not on Basic: its rows fill the screen).
   if(this.sub){if(this.keys().length<=7&&this.sub!=='hudDanger')cv.text((SUB_PARENT[this.sub]==='carAll'?tr('Car settings')+' › ':'')+tr(this.itemOf(this.sub).label)+(CAR.scope(this.sub)==='all'?'  ·  '+tr('The same in every drive mode and BC page'):''),100,84+this.keys().length*46+60,24,'#91a1b6',{literal:true});
    // (1.6.8) Danger alerts: in turn every 2 s in one place, its Position / size
-   if(this.sub==='hudDanger'){cv.text(tr('One place for all. A cut-in or a pedestrian shows at once, alone; the others two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
+   if(this.sub==='hudDanger'){cv.text(tr('One place for all. Those that come together show two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
     // (1.6.119, the user) a small note: where the two show
-    cv.text(tr('A new alert covers the ones before it for 2 s. A cut-in, pedestrian or cyclist shows here with the lane lines on too.'),100,434,18,'#ffad45',{literal:true});
+    cv.text(tr('A new one covers what is there for 2 s; under a vehicle alert it shows for those 2 s only. Cut-in, pedestrian: here with the lane lines on too.'),100,434,18,'#ffad45',{literal:true});
     this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.fitText(cv,tr(OVERLAP_AT),454,488,19,'#a8b6c8',736);}
    this.backButton(cv,targets);}
   if(this.tab===0&&!this.sub)this.scopeLegend(cv);
@@ -1504,7 +1504,7 @@ class SettingsPage{
    [['on','Hides them'],['off','Not hidden']].forEach((c,n)=>this.button(cv,local,tr(c[1]),640+n*262,y,252,56,()=>set(o.key,c[0]),on===(c[0]==='on'),'under-'+o.key+'-'+c[0]));
    if(o.box)[['on','Shown'],['off','None']].forEach((c,n)=>this.button(cv,local,tr(c[1]),1210+n*164,y,154,56,()=>set(B.KEYS[o.box],c[0]),B.has(cfg,o.box)===(c[0]==='on'),'box-'+o.box+'-'+c[0]));
    else cv.text(tr('no border to draw'),1210,y+36,19,'#91a1b6',lit);});
-  this.fitText(cv,tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,474,19,'#c1cddd',1090);
+  this.fitText(cv,tr('Hidden: the HUD parts it overlaps go out of the way while it shows; a danger alert covers a vehicle alert for 2 s only. Not hidden: they stay.'),100,474,19,'#c1cddd',1090);
   this.fitText(cv,tr('The turn signals and the blind spot warning are hidden under the parking radar only.'),100,502,18,'#ffad45',1090);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }

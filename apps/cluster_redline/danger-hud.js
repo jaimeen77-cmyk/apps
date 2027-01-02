@@ -173,35 +173,38 @@ function beside(r, other) {
     const to = [{ x: r.x, y: other.y + other.h + G }, { x: r.x, y: other.y - r.h - G }, { x: other.x + other.w + G, y: r.y }, { x: other.x - r.w - G, y: r.y }].filter((p) => p.x >= Math.min(V.x, r.x) && p.y >= Math.min(V.y, r.y) && p.x + r.w <= Math.max(V.x + V.w, r.x + r.w) && p.y + r.h <= Math.max(V.y + V.h, r.y + r.h));
     const far = (p) => Math.abs(p.x - r.x) + 3 * Math.abs(p.y - r.y); return to.length ? Object.assign({}, r, to.reduce((a, p) => (far(p) < far(a) ? p : a))) : null;
 }
-/** (1.8.7, the user: "a new alert covers the ones before it for 2 s", all of them alike) what has just come: alone in the place for
- *  COVER_MS, over the danger alerts already there and a vehicle alert; then all as usual, in turn and beside each other. A
- *  vehicle alert that comes on a danger alert the same way. One back within AGAIN_MS is not new; those that come together show
- *  together. A cut-in / pedestrian (road) is before them all: their 2 s wait for it. */
-const COVER_MS = 2000, AGAIN_MS = 3000;
+/** (1.8.7, the user: "the camera on top, the danger alerts under it") which alert has the place. A vehicle alert (speeding, school
+ *  zone, camera) keeps it all the time it shows; a danger alert that comes after it covers it for COVER_MS, then the vehicle
+ *  alert again. Among the danger alerts the last to come covers the others for COVER_MS, then they show in turn. The covered ones' time runs
+ *  on, so one whose time is over does not come back. Overlap and border (Hides them / Not hidden) says whether an alert covers:
+ *  the danger alerts hudDangerHides, the vehicle alerts hudCarAlertClear; Not hidden: beside each other and in turn, as before. Those
+ *  that come together show together. A cut-in / pedestrian is always in its place. One back within AGAIN_MS is not new. */
+const COVER_MS = 2000; const AGAIN_MS = 3000;
 class Newest {
-    constructor() { this.seen = new Map(); this.news = []; this.until = null; this.at = null; }
-    /** Which there are, by name ('car' the vehicle alert, 'msg' a phone's message on the place); now as choose()'s. */
+    constructor() { this.seen = new Map(); this.came = new Map(); }
+    /** Which there are, by name ('car' the vehicle alert, 'msg' a phone's message, both only on the place); now as choose()'s. */
     static names(cfg, now, car, msg) {
         const own = !cfg.hudDangerHidden, l = [];
-        if (own) { if (now.tpms) l.push('tpms'); if (now.ice && now.ice.ice !== null) l.push('ice'); if (now.ice && now.ice.cold !== null) l.push('cold'); ['rest', 'battery'].forEach((k) => { if (now[k]) l.push(k); }); if (now.dpf) l.push(now.dpf.done ? 'dpfDone' : 'dpf'); }
+        if (own) { if (now.road) l.push('road'); if (now.tpms) l.push('tpms'); if (now.ice && now.ice.ice !== null) l.push('ice'); if (now.ice && now.ice.cold !== null) l.push('cold'); ['rest', 'battery'].forEach((k) => { if (now[k]) l.push(k); }); if (now.dpf) l.push(now.dpf.done ? 'dpfDone' : 'dpf'); }
         if (now.warm && !now.warm.done && !cfg.hudWarmHidden) l.push('warm');
         if (car) l.push('car'); if (msg) l.push('msg'); return l;
     }
-    /** The names that cover the others now, or null. */
-    tick(names, road, at) {
-        if (this.at !== null && road && this.until !== null) this.until += Math.max(0, at - this.at);
-        this.at = at;
-        const came = names.filter((k) => !this.seen.has(k) || at - this.seen.get(k) > AGAIN_MS); names.forEach((k) => this.seen.set(k, at));
-        if (came.length) { this.news = came; this.until = at + COVER_MS; }
-        if (this.until !== null && at >= this.until) { this.until = null; this.news = []; }
-        const on = this.news.filter((k) => names.indexOf(k) >= 0);
-        return on.length && on.length < names.length ? on : null;
+    /** hit: a cut-in / pedestrian warned this moment; fresh: another vehicle alert has just come. { only: the danger alerts to show (null: all), road: a road user among them, car: the vehicle alert covers them,
+     *  ours: they cover it, msg: and the message }. */
+    tick(names, hit, cfg, at, fresh) {
+        names.forEach((k) => { if (!this.seen.has(k) || at - this.seen.get(k) > AGAIN_MS || k === 'car' && fresh || k === 'road' && (hit || at - this.seen.get(k) > 1000)) this.came.set(k, at); this.seen.set(k, at); });
+        const mine = names.filter((k) => k !== 'car' && k !== 'msg'), has = (k) => names.indexOf(k) >= 0, road = has('road'), hides = cfg.hudDangerHides !== 'off';
+        const rank = (k) => (at - this.came.get(k) >= COVER_MS ? -1 : this.came.get(k)), top = mine.length ? Math.max(...mine.map(rank)) : -1;
+        const only = hides && top >= 0 ? mine.filter((k) => rank(k) === top) : null, on = (only || mine).indexOf('road') >= 0;
+        // the vehicle alert: on top but for a danger alert's first COVER_MS, when that came after it
+        const msgAt = has('msg') ? rank('msg') : -1, mineAt = !hides && road ? this.came.get('road') : top, newer = mineAt >= 0 && (!has('car') || mineAt > this.came.get('car')), car = mine.length > 0 && has('car') && !newer && cfg.hudCarAlertClear !== 'off';
+        return { only, car, road: on, ours: mine.length > 0 && !car && (on || hides && newer), msg: has('msg') && !car && (on || hides && top >= 0 && top > msgAt) };
     }
 }
 /** now with only the names in it (null: as it is). */
 function only(now, names) {
-    if (!names) return now; const is = (k) => names.indexOf(k) >= 0, ice = now.ice && { ice: is('ice') ? now.ice.ice : null, cold: is('cold') ? now.ice.cold : null };
-    return Object.assign({}, now, { tpms: is('tpms') ? now.tpms : null, ice: ice && (ice.ice !== null || ice.cold !== null) ? Object.assign({}, now.ice, ice) : null, warm: is('warm') ? now.warm : null, rest: is('rest') ? now.rest : null, battery: is('battery') ? now.battery : null, dpf: is('dpf') || is('dpfDone') ? now.dpf : null });
+    if (!names) return now; const is = (k) => names.indexOf(k) >= 0, keep = (k) => (is(k) ? now[k] : null), ice = now.ice && { ice: is('ice') ? now.ice.ice : null, cold: is('cold') ? now.ice.cold : null };
+    return Object.assign({}, now, { road: keep('road'), tpms: keep('tpms'), ice: ice && (ice.ice !== null || ice.cold !== null) ? Object.assign({}, now.ice, ice) : null, warm: keep('warm'), rest: keep('rest'), battery: keep('battery'), dpf: is('dpf') || is('dpfDone') ? now.dpf : null });
 }
 const OWN = ['hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery', 'hudCutin', 'hudVru'];
 // the DPF: only on a diesel car

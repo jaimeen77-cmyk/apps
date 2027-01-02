@@ -5,6 +5,14 @@
 const assert=require('assert'),path=require('path');
 const {VehicleAlerts,decode,TYPES,SAMPLE,shownDistance}=require('../../apps/cluster_redline/vehicle-alerts');
 const {AlertOverlay}=require('../../apps/cluster_redline/alert-overlay');
+// (1.8.7, the user) the camera, the school zone and speeding in turn, a new one first for 2 s
+{const {AlertTurns}=require('../../apps/cluster_redline/vehicle-alerts'),cam={m:400,limit:80},sch={m:200,limit:50},sp={limit:60},at=(steps,end)=>{const t=new AlertTurns();let v;for(let i=0;i<=end;i+=100)v=t.tick(Object.assign({speed:45},steps.filter(x=>x[0]<=i).pop()[1]),i);return ['camera','school','speeding'].filter(k=>v[k]).join('+');};
+ const A=[[0,{camera:cam}],[5000,{camera:cam,school:sch}]];for(const [t,w] of [[4900,'camera'],[5000,'school'],[6900,'school'],[7000,'camera'],[8900,'camera'],[9000,'school'],[11000,'camera']])assert.strictEqual(at(A,t),w,String(t));
+ const B=A.concat([[7500,{camera:cam,school:sch,speeding:sp}],[12000,{school:sch}]]);assert.strictEqual(at(B,7500),'speeding','the newest');assert.strictEqual(at(B,9500),'camera');assert.strictEqual(at(B,11500),'school');assert.strictEqual(at(B,12000),'school');
+ assert.deepStrictEqual([0,1900,2000,4000].map(t=>at([[0,{camera:cam,school:sch}]],t)),['camera','camera','school','camera'],'together: in turn');
+ const one=(v,t)=>at([[0,v]],t);for(const t of [0,2500])assert.strictEqual(one({camera:Object.assign({zone:'child'},cam),school:sch},t),'camera','its own school zone');
+ for(const t of [0,2500]){assert.strictEqual(one({speed:90,camera:cam,speeding:{limit:80}},t),'camera','red for it already');assert.strictEqual(one({speed:55,school:sch,speeding:{}},t),'school');}assert.strictEqual(one({speed:90,camera:cam,speeding:sp},2500),'speeding','another limit');
+ const t=new AlertTurns();assert.strictEqual(t.tick(null,0),null);t.tick({speeding:sp},0);assert(t.fresh);t.tick({speeding:sp},100);assert(!t.fresh);t.tick(null,200);t.tick({speeding:sp},2000);assert(!t.fresh,'back within 3 s');t.tick({speeding:sp},9000);assert(t.fresh);}
 const {demand}=require('../../apps/cluster_redline/data-demand');
 const {settings}=require('../../apps/cluster_redline/policy');
 const D=require('../../apps/cluster_redline/display-config');
