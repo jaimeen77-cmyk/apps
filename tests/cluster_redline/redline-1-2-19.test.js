@@ -9,8 +9,8 @@ const {SettingsPage}=require(root+'/settings-ui'),spec=require(root+'/kit/app-sp
 // Setting: kept outside app.json, off by default; since 1.7.9 each drive mode has its own (hudModeSetup's 'waze'), read from this one until set.
 assert(!spec.settings.some(s=>s.key==='clusterYieldGuidance'));
 // The background app reads its settings by the DEFAULTS keys: the yield setting must be one of them (1.2.22 missed it).
-assert.strictEqual(require(root+'/policy').DEFAULTS.clusterYieldGuidance,'off');
-assert.strictEqual(settings({}).clusterYieldGuidance,'off');assert.strictEqual(settings({clusterYieldGuidance:'phone'}).clusterYieldGuidance,'phone');assert.strictEqual(settings({clusterYieldGuidance:'x'}).clusterYieldGuidance,'off');
+assert.strictEqual(require(root+'/policy').DEFAULTS.clusterYieldGuidance,'phone','(1.8.2) on by default');
+assert.strictEqual(settings({}).clusterYieldGuidance,'phone');assert.strictEqual(settings({clusterYieldGuidance:'phone'}).clusterYieldGuidance,'phone');assert.strictEqual(settings({clusterYieldGuidance:'x'}).clusterYieldGuidance,'phone');assert.strictEqual(settings({clusterYieldGuidance:'off'}).clusterYieldGuidance,'off','off as chosen before');
 assert.strictEqual(settings({clusterYieldGuidance:'any'}).clusterYieldGuidance,'phone','the retired third choice reads as on');
 assert.strictEqual(settings({clusterYieldGuidance:'nosport'}).clusterYieldGuidance,'nosport');
 const page=(values)=>new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.2.19');

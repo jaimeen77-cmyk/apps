@@ -1337,9 +1337,9 @@ As on the HUD, plus **Stock** on the cluster (Redline steps aside) and **Give wa
 
 ### 6-5. Cluster · give way to Map on cluster
 
-- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster: On / Off** is there (for each mode since 1.7.9). Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
+- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster: On / Off** is there (for each mode since 1.7.9). It is **On to begin with** (1.8.2; Off before); modes set by hand before stay as they are. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
 - **BC mode (1.7.89)**: with the drive mode's **Map on cluster: Off** no BC page shows the map; **On**: as each page has it. Press a BC page for its own **Give way to Map on cluster: On / Off**.
-- **Stock (1.7.89)**: **Map on cluster: On / Off** beside it. Modes and pages set before are On; a drive mode newly set to Stock is Off. The map can be hidden only while Redline shows something on the HUD.
+- **Stock (1.7.89)**: **Map on cluster: On / Off** beside it. On to begin with, also for a drive mode newly set to Stock (1.8.2; Off in 1.7.89 to 1.8.1). The map can be hidden only while Redline shows something on the HUD.
 - While guidance (Map on cluster included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 

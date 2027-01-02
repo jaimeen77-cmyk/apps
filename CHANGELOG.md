@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.2 (Map on cluster is on from the start, with the stock cluster and with a Redline screen; phone app and helper unchanged)
+
+- The user, after a cafe question about no map on the cluster: a drive mode newly set to Stock started with Map on cluster Off (1.7.89), which is easily missed. It starts On now (`outSet` in `settings-deco.js`).
+- A mode saved with it Off stays Off: one chosen by hand cannot be told from one that started so.
+- The user: the same for a Redline screen, as Sport has from the start. Give way to Map on cluster is On until chosen (`clusterYieldGuidance` is `phone` by default, was `off`), in every mode and on every BC page. Modes, pages and the older one switch set Off stay Off. Settings never touched become On with the update: Redline leaves the cluster during guidance and comes back 8 s after. Loading a favorite wrote the earlier default as Off; it stays Off there, as it cannot be told from one chosen.
+- The cards of the BC pages say "map off" where it is off, no longer "map on" on every page (Stock says either).
+- Tested on a PC, not yet in a car. Tests: `mode-own`, `cluster-map`, `redline-1-2-19`.
+
 ## HUD Redline 1.8.1 (the greeting by Comfort's carOn; phone app and helper unchanged)
 
 - The user: greeted again when the engine came back from auto start-stop with the accelerator. A car with IterioDev's Comfort goes by carOn, the others the way of now.
