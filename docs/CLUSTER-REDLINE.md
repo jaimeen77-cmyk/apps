@@ -270,7 +270,8 @@ What the last three mean also stands at the top right of the HUD display setting
 
 - The greetings need **settings per driver on**.
 - While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
-- An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
+- **With Comfort installed** (1.8.1): greeted once each time the car is switched on (carOn), at the first engine start. An auto start-stop restart is not greeted, whatever the length of the stop and the doors.
+- **Without Comfort**: an engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The name is read from the car's BMW driver profile: of its two name fields, the one with the whole name (1.6.60), or the two together when each holds a part (1.6.121). A profile with only a family name shows just that.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
@@ -1336,9 +1337,9 @@ As on the HUD, plus **Stock** on the cluster (Redline steps aside) and **Give wa
 
 ### 6-5. Cluster · give way to Map on cluster
 
-- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster: On / Off** is there (for each mode since 1.7.9). Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
+- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster: On / Off** is there (for each mode since 1.7.9). It is **On to begin with** (1.8.2; Off before); modes set by hand before stay as they are. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
 - **BC mode (1.7.89)**: with the drive mode's **Map on cluster: Off** no BC page shows the map; **On**: as each page has it. Press a BC page for its own **Give way to Map on cluster: On / Off**.
-- **Stock (1.7.89)**: **Map on cluster: On / Off** beside it. On to begin with, also for a drive mode newly set to Stock (1.8.2; Off in 1.7.89 to 1.8.0). The map can be hidden only while Redline shows something on the HUD.
+- **Stock (1.7.89)**: **Map on cluster: On / Off** beside it. On to begin with, also for a drive mode newly set to Stock (1.8.2; Off in 1.7.89 to 1.8.1). The map can be hidden only while Redline shows something on the HUD.
 - While guidance (Map on cluster included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 

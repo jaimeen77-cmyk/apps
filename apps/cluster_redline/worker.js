@@ -141,6 +141,7 @@ function start(ctx) {
     const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dpfAlert=new (require('./dpf').DpfAlert)(),dangerOverlay=new DANGER.DangerOverlay(faintable(/^Danger$/));let restNow=null,batteryNow=null,dpfNow=null,dangerAt=null,dangerHeld=0,dangerPlace=null,alertPlace=null;
     const arrangeBoxes=new (require('./arrange-boxes').ArrangeBoxes)(hudClient);
     const accOverlay=new (require('./acc-overlay').AccOverlay)(faintable(/^Acc$/)),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(faintable(/^Light$/));let accHudAt=-Infinity;let accLive=null;
+    driverGreeting.setDir(ctx.dataDir);   // (1.8.1)
     const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,thenTurn=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
@@ -1021,10 +1022,11 @@ function start(ctx) {
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off'); const planOn = config.greetPlan !== 'off' && config.hudMsg === 'on'; driverGreeting.setBrief(config.greetBrief !== 'off' || planOn);
             if (config.planClearAt !== planStamp) { if (planStamp !== null) phonePlan.clear(); planStamp = config.planClearAt; }   // switched off in the settings: the kept list goes
             const drivingOff = typeof speedKmh === 'number' && speedKmh >= 10; if (drivingOff) driverGreeting.moving();
-            driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
-            // (1.5.111, the user) the goodbye by Comfort's carOn when it is installed (comfort-power.js), else the engine's
+            // (1.5.111, the user) the goodbye, and (1.8.1) the hello, by Comfort's carOn when it is installed (comfort-power.js), else the engine's
             comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || collectionKey.brief || neededAux.has('gearbox') || neededAux.has('hvCharge') || hvBattery.busy || powerOn || neededAux.has('dpfSoot') || neededAux.has('dpfKm') || config.hudDpf === 'on' && D.isDiesel() || dpf.busy || blindOn || sidesOn));
             driverGreeting.power(comfortPower.known() ? comfortPower.carOn : null);
+            // (1.8.1) after carOn, so a switch-on is known before its engine start
+            driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
             // The driver greeting (settings per driver), once the renderer can take it: on the HUD and on the cluster.
             const targets = String(client.targets || ''), hudReady = targets.indexOf('hud:') >= 0, mapReady = targets.indexOf('map:') >= 0;
             greetingNow = driverGreeting.read(live && config.appEnabled && !!client.ready && (hudReady || mapReady));

@@ -14,12 +14,31 @@
 // for the settings screen; auto start-stop restarts at the lights (under a minute) are not noted, so they do not hide it.
 // (1.4.19, the user: greeted again moving off after a long red light, a goodbye now and then at the lights) a restart
 // after a stop under 10 minutes is auto start-stop (was 3), and the goodbye needs P within 2 s of the engine stopping (was 5)
+// (1.8.1, the user: greeted again when auto start-stop started the engine; "a car with Comfort goes by carOn, the others the way
+// of now") while carOn is known the hello comes once each time the car is switched on (carOn off -> on), at its first engine
+// start: neither the length of a stop nor a door counts, carOn stays on through auto start-stop. That it was said is kept in the app's data folder
+// (MARK), so an app started again meanwhile does not say it again; it goes with carOn off, and does not count after another
+// boot of the head unit or MARK_MS. Without Comfort, with it lost during the stop, or saying off at the engine start (a car
+// where its carOn never comes on): by the engine and the doors, as above.
+const fs=require('fs'),path=require('path'),MARK='greeted.json',MARK_MS=43200000;
 const SHOW_MS=5000,WAIT_MS=180000,BYE_WAIT_MS=8000,PARK_MS=2000,NOTE_STOP_MS=60000,NAME_WAIT_MS=15000,RESTART_MS=600000,RUNNING_RPM=400;
 // (1.5.111, the user: "the goodbye with carOn") with IterioDev's Comfort installed, the goodbye comes when its carOn (the
 // car's power state, comfort-power.js) goes from on to off: the user's power.log showed it on through an auto start-stop
 // stop and off 5.5 s after the engine at the switch-off. While carOn is known the engine / P goodbye below is not used;
 // without Comfort (or with it not answering) the goodbye is the engine's, as before.
-const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,brief:false};
+const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,gap:false,greeted:false,brief:false};
+let file=null;
+const boot=()=>{try{return fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim();}catch(e){return '';}};
+/** The app's data folder (the worker, at its start): whether this switch-on was greeted before the app started. */
+function setDir(dir){
+ file=dir?path.join(dir,MARK):null;if(!file||s.lastRunAt!==null)return;
+ try{const o=JSON.parse(fs.readFileSync(file,'utf8'));s.greeted=typeof o.at==='number'&&Math.abs(Date.now()-o.at)<MARK_MS&&o.boot===boot();}catch(e){/* none */}
+}
+/** This switch-on's engine start is done with (on), or the car is off (written and deleted once each). */
+function mark(on){
+ if(s.greeted===on)return;s.greeted=on;if(!file)return;
+ try{if(on)fs.writeFileSync(file,JSON.stringify({at:Date.now(),boot:boot()}));else fs.unlinkSync(file);}catch(e){/* only this run knows */}
+}
 function note(what){s.last={what,wall:Date.now()};}
 const now0=t=>typeof t==='number'?t:Date.now();
 function queue(t,bye){s.pending={at:t,bye:!!bye};s.showing=null;}
@@ -52,7 +71,12 @@ function driver(name,change,now){
 /** The engine each frame: rpm (null when unknown), whether that reading is fresh, and the gear ('P', 'D', ...). */
 function engine(rpm,fresh,now,gear){
  const t=now0(now),running=!!fresh&&typeof rpm==='number'&&rpm>=RUNNING_RPM;
- if(running&&!s.running&&s.enabled&&!s.hybrid){if(s.lastRunAt===null||t-s.lastRunAt>=RESTART_MS||s.doorOff){if(s.hello)queue(t);}else if(t-s.lastRunAt>=NOTE_STOP_MS)note('restart');}
+ if(running&&!s.running&&s.enabled&&!s.hybrid){
+  // by carOn where it is known since the stop (or the app was started again in a switch-on it had greeted), else by the stop
+  const byPower=s.power===true&&!s.gap||s.lastRunAt===null&&s.greeted,long=s.lastRunAt!==null&&t-s.lastRunAt>=NOTE_STOP_MS;
+  if(byPower?!s.greeted:s.lastRunAt===null||t-s.lastRunAt>=RESTART_MS||s.doorOff){if(s.hello)queue(t);}else if(long)note(byPower?'autostop':'restart');
+ }
+ if(running&&s.power===true){s.gap=false;if(s.enabled&&!s.hybrid)mark(true);}
  if(!running&&s.running){s.stopAt=t;s.byeDone=false;}
  if(!running&&!s.byeDone&&s.enabled&&!s.hybrid&&s.stopAt!==null){
   if(t-s.stopAt>PARK_MS||s.power!==null)s.byeDone=true;else if(gear==='P'){s.byeDone=true;if(s.bye)queue(t,true);}
@@ -64,10 +88,11 @@ function engine(rpm,fresh,now,gear){
 function power(on,now){
  const t=now0(now),v=typeof on==='boolean'?on:null;
  if(v===false&&s.power===true&&s.enabled&&s.bye)queue(t,true);
+ if(v===false){s.gap=false;mark(false);}else if(v===null&&s.power!==null)s.gap=true;   // gap: not known for a while, it may have gone off unseen
  s.power=v;
 }
-/** The worker opens Comfort's socket for the goodbye only while it may come. */
-function wantsPower(){return s.enabled&&s.bye;}
+/** The worker opens Comfort's socket for the hello and the goodbye only while one may come. */
+function wantsPower(){return s.enabled&&(s.bye||s.hello);}
 /** Any door open now (the door-open warning's door switches): while the engine is off, the next start is greeted. */
 function door(open){if(open&&!s.running)s.doorOff=true;}
 /** What to show now ({ name } or null); ready: the HUD overlay can be drawn. */
@@ -80,7 +105,7 @@ function read(ready,now){
 }
 /** The worker reads the engine speed for the greeting while it is on. */
 function wantsEngine(){return s.enabled&&!s.hybrid;}
-/** For the settings screen: { last: { what: 'shown' | 'restart' | 'not_ready' | 'bye' | 'bye_not_ready', wall: Date.now() then } | null, waiting }. */
+/** For the settings screen: { last: { what: 'shown' | 'restart' | 'autostop' | 'not_ready' | 'bye' | 'bye_not_ready', wall: Date.now() then } | null, waiting }. */
 function status(){return {last:s.last,waiting:!!s.pending};}
-function reset(){Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,brief:false});}
-module.exports={setBrief,wantsBrief,briefed,planned,moving,setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};
+function reset(){file=null;Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,gap:false,greeted:false,brief:false});}
+module.exports={setDir,setBrief,wantsBrief,briefed,planned,moving,setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};

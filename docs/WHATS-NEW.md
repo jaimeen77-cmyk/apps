@@ -21,10 +21,17 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.8.2: Stock starts with the cluster's map on
+## 1.8.2: Map on cluster is on from the start
 
 - A drive mode set to **Stock** in CLUSTER display setting now starts with Map on cluster **On**. It started Off, so the map was not seen.
+- A **Redline screen** on the cluster now also starts with **Give way to Map on cluster** On, Sport included: during guidance Redline steps aside for the map and comes back about 8 s after it ends. Modes and BC pages never set become On with the update.
+- To keep the Redline screen during guidance, switch **Give way to Map on cluster** Off in that mode.
 - A mode already saved with it Off stays so. If the map is missing, switch **Map on cluster** On in that mode. Helper and phone app unchanged.
+
+## 1.8.1: no greeting when auto start-stop starts the engine
+
+- **A car with the Comfort app** is greeted once each time it is switched on (carOn), at the first engine start: not again after a long auto start-stop stop, a door opened meanwhile, or the app started again.
+- Without Comfort nothing changes. Helper and phone app unchanged. Not yet checked in a car.
 
 ## 1.8.0: an older camera file is deleted by itself
 

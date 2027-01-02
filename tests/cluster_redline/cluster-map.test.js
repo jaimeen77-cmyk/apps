@@ -22,6 +22,13 @@ const pages = (o) => JSON.stringify({ ID7: o });
     eq(at({}, 'redline', 'on', 'COMFORT'), [false, true]); eq(at({}, 'redline', 'off', 'COMFORT', 'phone'), [false, false]); eq(at({}, 'redline', '', 'COMFORT', 'phone'), [false, true], 'as before'); eq(at({ comfort: { out: 'bc', map: 'off' } }, 'redline', 'on', 'COMFORT'), [false, false]);
     eq(at({}, '', '', 'ECO_PRO')[0], false, 'a stock mode saved before'); eq(at({ eco: { out: 'stock', map: 'off' } }, '', '', 'ECO_PRO')[0], true); eq(at({}, 'yield', 'off', 'SPORT')[0], false, 'another mode is not in BC mode');
 }
+// ---- (1.8.2, the user) giving way to the map is on until chosen: a Redline screen in any mode and a BC page; Off chosen before stays
+{
+    const y = (o, mode) => D.wazeYield(P.settings(o), mode), one = (e) => ({ clusterModeSetup: setup(e) });
+    eq(['SPORT', 'COMFORT', 'ECO_PRO'].map((m) => y({ sportClusterOutput: 'redline', allClusterOutput: 'redline' }, m)), [true, true, true], 'new');
+    eq([y(one({}), 'SPORT'), y(Object.assign({ bcCluster: 'redline' }, one({})), 'COMFORT')], [true, true], 'never chosen');
+    eq([y(one({ sport: { out: 'redline', waze: 'off' } }), 'SPORT'), y(Object.assign({ bcCluster: 'redline', bcClusterMap: 'off' }, one({})), 'COMFORT'), y(Object.assign({ clusterYieldGuidance: 'off' }, one({})), 'SPORT'), y(Object.assign({ clusterYieldGuidance: 'nosport' }, one({})), 'SPORT')], [false, false, false, false], 'chosen before');
+}
 // ---- the cluster's output gives way on such a page only
 {
     class C extends EventEmitter { constructor() { super(); this.ready = true; this.targets = 'map:1088x480,hud:800x480'; this.n = 0; } image() { return ++this.n; } pixels() {} showWhenSent() {} set() {} drop() {} close() {} }
@@ -36,5 +43,5 @@ const pages = (o) => JSON.stringify({ ID7: o });
     eq(rig(false).tick({ hideMap: true }), [], 'a renderer that cannot hide it: left alone');
 }
 // ---- the guidance is asked for when only a page gives way to it
-{ const need = (map) => { const c = P.settings({ clusterModeSetup: setup(), bcPages: pages({ none: { kind: 'redline', design: 'rl-needle', map } }), hudNavigationEnabled: false }); return Array.from(DD.demand(c, 'COMFORT').fields).some((f) => /guidanceState/.test(f)); }; eq([need('on'), need('off')], [true, false]); }
+{ const need = (map) => { const c = P.settings({ clusterModeSetup: setup(), bcPages: pages({ none: { kind: 'redline', design: 'rl-needle', map } }), hudNavigationEnabled: false, clusterYieldGuidance: 'off' }); return Array.from(DD.demand(c, 'COMFORT').fields).some((f) => /guidanceState/.test(f)); }; eq([need('on'), need('off')], [true, false]); }
 console.log('PASS: the stock cluster with or without Map on cluster, BC mode for all pages and for each');

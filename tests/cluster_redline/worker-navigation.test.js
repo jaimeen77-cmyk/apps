@@ -19,7 +19,7 @@ function deferred() { let resolve, reject; const promise = new Promise((yes, no)
 function harness(options) {
     const opt = options || {}, files = {}, feeds = {}, subscriptions = {}, watches = [], loads = [], polls = [], events = [];
     const app = new EventEmitter(), proc = new EventEmitter(), lateSubscriptions = [];
-    const config = policy.settings({ displayMode: 'all', allClusterOutput: 'redline', allHudOutput: 'redline' });
+    const config = policy.settings({ displayMode: 'all', allClusterOutput: 'redline', allHudOutput: 'redline', clusterYieldGuidance: 'off' });   // (1.8.2: on by default) the cluster stays during guidance here
     Object.assign(config,opt.config||{});
     const auxReads=[],laneReads=[],displayed=new Map();
     let time = 0, timer = null, client, writeCount = 0, pollThrow = null;

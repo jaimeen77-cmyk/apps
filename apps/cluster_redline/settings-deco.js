@@ -92,7 +92,8 @@ const M={
   if(d==='cluster')return [o.designName(this.decoCfg(this.decoValues({d,kind:'mode',group:g})),d)+wz,SOFT];
   if(this.modeWhole(e))return e.from?named(e.from,e.mod,OWN):[tr('Own screen'),OWN];
   const k=e.screen||e.over?this.decoDiff({d,kind:'mode',group:g}).names.length:0;return k?[tr('{n} different').replace('{n}',k),OWN]:[tr('Same as common'),COMMON];},
- pageState(t){const s=this.decoPage(t);const mp=t.d==='cluster'&&D.pageMap(this.config(),s)?' · '+tr('map on'):'';if(s.kind==='yield')return [tr('Stock')+(mp||' · '+tr('map off')),SOFT];if(s.kind==='keep')return [tr('No change')+mp,DIM];if(s.kind==='common')return [tr('Same as common'),COMMON];
+ // (1.8.2) giving way to the map is on from the start: a page other than Stock says it only where it is off
+ pageState(t){const s=this.decoPage(t),on=t.d==='cluster'&&D.pageMap(this.config(),s),mp=t.d==='cluster'&&!on?' · '+tr('map off'):'';if(s.kind==='yield')return [tr('Stock')+(mp||' · '+tr('map on')),SOFT];if(s.kind==='keep')return [tr('No change')+mp,DIM];if(s.kind==='common')return [tr('Same as common'),COMMON];
   if(t.d==='cluster')return [this.setupName(s)+mp,SOFT];if(s.from)return named(s.from,s.mod,OWN);
   return JSON.stringify(s)===JSON.stringify(BC.DEFAULT_PAGES.hud[t.hmi][t.page])?[tr('First screen'),DIM]:[tr('Own screen'),OWN];},
  setupName(s){const n=String(s.design||'');return /^rl-/.test(n)&&RL.NAMES[n.slice(3)]?tr(RL.NAMES[n.slice(3)]):tr(o.jam[s.alert==='circle'?'jam-circle':'jam-bar']);},
@@ -186,7 +187,7 @@ const M={
  mapNow(t){const cfg=this.config();if(t.kind==='bc')return D.pageMap(cfg,this.decoPage(t));const e=D.modeSetup(cfg,'cluster')[t.group];return e.out==='stock'||e.out==='bc'?D.mapOn(e):D.groupYield(cfg,t.group);},
  wazeSwitch(){const t=this.deco,to=this.mapNow(t)?'off':'on';if(t.kind==='bc'){this.pageSet(t,s=>Object.assign({},s,{map:to}));return;}
   this.modeEntrySet(t.d,t.group,e=>Object.assign(e,e.out==='stock'||e.out==='bc'?{map:to}:{waze:to}));},
- // what a mode shows; (1.8.2, the user) the stock cluster or BC mode chosen anew starts with the map (without it on the stock one until 1.8.0); pressed again: kept
+ // what a mode shows; (1.8.2, the user) the stock cluster or BC mode chosen anew starts with the map (without it on the stock one until 1.8.1); pressed again: kept
  outSet(d,g,out){this.modeSave(d,a=>{const e=a[g];if(d==='cluster'&&out!==e.out)delete e.map;e.out=out;});},
  // ---- the cluster: this mode's screen to other modes too
  copyOpen(){const t=this.deco;t.choice=this.choice;t.to={};this.open='copyTo';this.choice=0;this.changed();},
