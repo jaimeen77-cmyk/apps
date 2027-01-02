@@ -159,7 +159,8 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.76 (app 1.7.93): the phone app 1.62 only
 // 0.15.77 (app 1.7.95): the phone app 1.63 only
 // 0.15.78 (app 1.7.102): the phone app 1.64 only
-const VERSION = '0.15.78', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.79 (app 1.8.3): the phone app 1.65 only
+const VERSION = '0.15.79', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.3 (the lead-car headway's earlier picture to choose; phone app 1.65, helper 0.15.79)
+
+- The user: the earlier picture of the lead-car headway to choose as well. Its screen has an **Earlier look** button, as the designs have since 1.7.90: on, the badge is drawn as before 1.7.64 (`paintOld` in `headway-overlay.js`, setting `hudHeadwayLook`). Off at first, so nothing changes until it is pressed.
+- The usual colour, the amber and red steps, Moving off, the place and the size work with both. Kept for each drive mode's and BC page's own screen, in favorites and in shared screens.
+- The two Usual colour buttons are narrower to make room for it.
+- Phone app 1.65: the same switch under the headway's settings, and its picture. Helper 0.15.79 carries it.
+- Tested on a PC, not yet in a car. Tests: `hud-looks`, `mode-details`, `phone-settings`.
+
 ## HUD Redline 1.8.2 (Map on cluster is on from the start, with the stock cluster and with a Redline screen; phone app and helper unchanged)
 
 - The user, after a cafe question about no map on the cluster: a drive mode newly set to Stock started with Map on cluster Off (1.7.89), which is easily missed. It starts On now (`outSet` in `settings-deco.js`).

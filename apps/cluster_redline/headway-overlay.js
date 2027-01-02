@@ -32,7 +32,24 @@ function faintParts(cv,v,x) {
     while(size>7&&Math.max(...words.map(t=>cv.textWidth(t,size,o)))>W-x)size-=0.5;
     words.forEach((t,i)=>cv.text(t,x,31-(words.length-1-i)*(size+1),size,[61,220,106,a],o));
 }
+// (1.8.3, the user: the earlier picture to choose too) as before 1.7.64: the car cut from the user's reference picture, its
+// glow included, and a thin rule with a short stroke of the colour in the bar's place
+function paintOld(cv,v,mode) {
+    const c=content(v,mode),col=c.color,art=require('./hud-art'),name=v.level==='red'||v.level==='amber'?v.level:'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w;
+    art.paint(cv,name,0,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:name==='ok'&&v.white?{tint:'#ffffff'}:undefined);
+    if(v.level==='red')[36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,col));
+    const B=require('./bold-text'),bold={font:'bold',literal:true};
+    let size=30;while(size>14&&cv.textWidth(c.big,size,bold)>W-40)size--;
+    B.text(cv,c.big,38,31,size,col,bold);
+    cv.fillRect(4,43,104,0.8,[90,100,112,255]);cv.fillRect(4,42.6,22,1.6,col);
+    let x=6;
+    if(c.dist){B.text(cv,c.dist,x,57,14,'#eef2f6',bold);x+=cv.textWidth(c.dist,14,bold)+9;}
+    if(c.closing)B.text(cv,c.closing,x,57,14,col,bold);
+    if(v.faint)faintParts(cv,v,38+cv.textWidth(c.big,size,bold)+5);
+    return cv;
+}
 function paint(cv,v,mode) {
+    if(v.old)return paintOld(cv,v,mode);
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
     // (1.7.64, the user's chosen mock-up) the car ahead with light and shade in the step's colour, on its own light
     const px=cv.canvas,k=cv.k||1,name=v.go?'go':v.level==='red'||v.level==='amber'?v.level:v.white?'white':'blue',iw=36;
@@ -63,12 +80,12 @@ class HeadwayOverlay {
     constructor(client){this.client=client;this.layer=null;}
     // value: lead-vehicle read() or null; mode: 'simple' / 'detail'; preview: the sample, whatever the car says
     tick(value,cfg,mode,preview) {
-        const v0=preview?require('./faint').on()?Object.assign({faint:true,depart:cfg.hudHeadwayDepart!=='off'},SAMPLE):SAMPLE:value,v=v0&&cfg.hudHeadwayColor==='white'?Object.assign({},v0,{white:true}):v0;   // (1.5.25) Usual colour
+        const v0=preview?require('./faint').on()?Object.assign({faint:true,depart:cfg.hudHeadwayDepart!=='off'},SAMPLE):SAMPLE:value,v=v0&&(cfg.hudHeadwayColor==='white'||cfg.hudHeadwayLook==='old')?Object.assign({},v0,{white:cfg.hudHeadwayColor==='white',old:cfg.hudHeadwayLook==='old'}):v0;   // (1.5.25) Usual colour, (1.8.3) Earlier look
         if(!v||(cfg.hudHeadwayHidden&&!preview)){this.hide();return false;}
         const g=require('./display-config').headwayRect(cfg),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h};let l=this.layer;
         if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
         if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return false;l=this.layer={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,visible:false};}
-        const c=content(v,mode),key=[mode,c.big,c.dist,c.closing,c.color,v.faint?v.depart?'faint-go':'faint':''].join('/');
+        const c=content(v,mode),key=[v.old?'old':'',mode,c.big,c.dist,c.closing,c.color,v.faint?v.depart?'faint-go':'faint':''].join('/');
         if(l.key!==key){const im=draw(v,mode,r.w,r.h,l),px=l.px&&l.px.length===r.w*r.h*4?l.px.fill(0):(l.px=Buffer.alloc(r.w*r.h*4));
             for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
             this.client.pixels(l.ref,null,px);l.key=key;}

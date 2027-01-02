@@ -38,19 +38,26 @@ assert.notStrictEqual(WD.key({kind:'rain',temp:6}),WD.key({kind:'rain',temp:6,st
 const LD=R('light-draw'),wf=LD.drawSized({colour:'green',left:true,style:'white'},118,70);assert(px(wf,(r,g,b)=>r>215&&g>215&&b>215)>800,'a white frame');assert.notStrictEqual(LD.key({colour:'red'}),LD.key({colour:'red',style:'white'}));
 // 6 the headway's usual colour: white for the safe step only
 const HW=R('headway-overlay');assert.strictEqual(HW.content({gap:36,headway:1.8,level:'ok',white:true},'detail').color,'#f4f7fb');assert.strictEqual(HW.content({gap:9,headway:0.7,level:'red',white:true},'detail').color,'#ff2b3a');
+// 6b (1.8.3, the user) its picture as before 1.7.64, a choice off at first: every step another picture, redrawn as it is chosen, and the button
+{const c0=settings({hudHeadway:'simple'}),c1=settings({hudHeadway:'simple',hudHeadwayLook:'old'});assert.deepStrictEqual([c0.hudHeadwayLook,c1.hudHeadwayLook,settings({hudHeadwayLook:'x'}).hudHeadwayLook],['new','old','new']);
+ const steps=[{gap:36,headway:1.8,closing:-6,level:'ok'},{gap:36,headway:1.8,closing:-6,level:'ok',white:true},{gap:20,headway:1.3,closing:-8,level:'amber'},{gap:9,headway:0.7,closing:-12,level:'red'},{gap:5,headway:null,closing:null,level:'ok'},{gap:8,headway:null,go:true}],seen=steps.map((v)=>{const o=HW.draw(Object.assign({old:true},v),'detail');assert(!same(o,HW.draw(v,'detail')));return Buffer.from(o.d).toString('base64');});
+ assert.strictEqual(new Set(seen).size,steps.length,'each step its own picture');
+ let up=0,last=null;const O=new HW.HeadwayOverlay({image(){return 1;},pixels(r,x,d){up++;last=Buffer.from(d);},set(){},drop(){}});
+ O.tick(steps[0],c0,'simple',false);const first=last;O.tick(steps[0],c1,'simple',false);assert.strictEqual(up,2);assert(!last.equals(first));O.tick(steps[0],c1,'simple',false);assert.strictEqual(up,2);O.tick(steps[0],c0,'simple',false);assert(last.equals(first),'back to the new one');
+ O.tick(steps[0],Object.assign({},c1,{hudHeadwayColor:'white'}),'simple',false);assert.strictEqual(up,4,'its usual colour too');}
 // 7 white cars: another picture, and the key follows the option
 const LL=R('lane-lines'),lv={left:{y:1.7,type:'dashed',color:'white'},right:{y:-1.05,type:'solid',color:'white'},levels:{left:'ok',right:'near'},lead:{gap:22,level:'ok',closing:-3,type:3},surface:'dark'};
 assert(!same(LL.draw(lv,112,84),LL.draw(Object.assign({cars:'white'},lv),112,84)));
 {const layers=new Map();let k=0,up=0;const client={image(o){layers.set(++k,o);return k;},pixels(){up++;},set(){},drop(){}};const O=new LL.LaneOverlay(client);
  const c1=Object.assign({},on,{hudLaneLines:'on'});O.tick(lv,c1,false,null);const n=up;assert(n>0);O.tick(lv,c1,false,null);assert.strictEqual(up,n,'the same: no new picture');O.tick(lv,Object.assign({},c1,{hudLaneCars:'grey'}),false,null);assert.strictEqual(up,n+1,'the cars\' colour redraws');}
 // favourites keep them; the settings screens have their buttons
-const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudWeatherStyle','hudWeatherTemp','hudLightStyle','hudTurnBlindColor','hudHeadwayColor','hudLaneCars'].forEach((k)=>assert(fav.includes(k),'favourite keeps '+k));
+const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudWeatherStyle','hudWeatherTemp','hudLightStyle','hudTurnBlindColor','hudHeadwayColor','hudHeadwayLook','hudLaneCars'].forEach((k)=>assert(fav.includes(k),'favourite keeps '+k));
 {const {Canvas}=R('kit/canvas'),spec=require(root+'/kit/app-spec.json'),values={};spec.settings.forEach((s)=>values[s.key]=s.default);
  const page=new UI.SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');
- [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['headway','headwaycolor-white'],['laneMore','lanecars-white']].forEach(([open,id])=>{
+ [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['headway','headwaycolor-white'],['headway','headway-old'],['laneMore','lanecars-white']].forEach(([open,id])=>{
   page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
   page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
- assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars],['glow','on','text','big','white','white','white','white']);}
+ assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars,values.hudHeadwayLook],['glow','on','text','big','white','white','white','white','old']);}
 // the distance steps (on by default) beside every arrow style; off draws without them, the exit as the user's sheet
 {const S=settings({});assert.strictEqual(S.navSteps,'on');assert.strictEqual(settings({navSteps:'off'}).navSteps,'off');assert.strictEqual(settings({navSteps:'x'}).navSteps,'on');
  const n2=Object.assign({},nav,{color:'orange'});['icon','drawn','glow'].forEach((st)=>assert(!same(N.drawSized(Object.assign({arrowStyle:st,steps:true},n2),240,112),N.drawSized(Object.assign({arrowStyle:st,steps:false},n2),240,112)),st+': the steps'));

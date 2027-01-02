@@ -85,6 +85,7 @@
 "hudHeadwayColor":"blue",
 "hudHeadwayDepart":"quick",
 "hudHeadwayHidden":false,
+"hudHeadwayLook":"new",
 "hudHeadwayOffsetX":0,
 "hudHeadwayOffsetY":0,
 "hudHeadwayScale":100,
