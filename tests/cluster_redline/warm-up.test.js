@@ -1,7 +1,7 @@
 'use strict';
 // 1.6.6 (the user): engine warm-up on the HUD, off by default. While the oil is under the warm temperature a badge, and
 // the rev bar's red zone and shift lights from the rpm advised; warm once, it stays warm for the drive; the engine off
-// for a minute starts a new one. The oil temperature asked for only while it is on.
+// for 5 minutes starts a new one. The oil temperature asked for only while it is on.
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const app = path.join(__dirname, '../../apps/cluster_redline');
 const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { settings } = require(app + '/policy'), { demand } = require(app + '/data-demand');
@@ -20,7 +20,7 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
   assert.strictEqual(w.tick(on, 80, true, 20), null, 'warm');
   assert.strictEqual(w.tick(on, 76, true, 30), null, 'a dip in the same drive: still warm');
   w.tick(on, 76, false, 40); assert.strictEqual(w.tick(on, 76, true, 40 + 30000), null, 'off for 30 s: the same drive');
-  w.tick(on, 50, false, 50000); w.tick(on, 50, false, 50000 + W.RESET_MS); assert.deepStrictEqual(w.tick(on, 50, true, 50000 + W.RESET_MS + 10), { oil: 50, target: 80, rpm: 3500 }, 'off a minute: a new drive');
+  w.tick(on, 50, false, 50000); w.tick(on, 50, false, 50000 + W.RESET_MS); assert.deepStrictEqual(w.tick(on, 50, true, 50000 + W.RESET_MS + 10), { oil: 50, target: 80, rpm: 3500 }, 'off 5 minutes: a new drive');
   const hot = new W.WarmUp(); assert.strictEqual(hot.tick(on, 85, true, 0), null, 'already warm at the start: no badge'); }
 // (1.7.2) 10 s only: the badge goes 10 s after it first showed, the red zone stays; again on a new drive
 { const c = settings({ hudWarm: 'on', hudWarmShow: '10s' }), w = new W.WarmUp(), v = { oil: 40, target: 80, rpm: 3500 }; assert.strictEqual(settings({}).hudWarmShow, '10s');
@@ -38,7 +38,7 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
   assert.deepStrictEqual(DC.WARM_PARTS.map((p) => p.key), ['Warm']); assert(DC.STRETCH.includes('hudWarm')); }
 // the worker: the state, the view handed to the screens, the badge, the status
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
-  assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at\) : null;/.test(src));
+  assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at, offWarm\) : null;/.test(src));
   assert(/controller\.tick\(at, WARM\.warmView\(config, warmNow\)\)/.test(src));
   assert(!/warmOverlay/.test(src), 'no badge of its own'); assert(/warm: warmNow/.test(src), '(1.7.11) in turn with the danger alerts'); }
 // the settings screen (with a built stage)

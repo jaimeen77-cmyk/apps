@@ -142,6 +142,7 @@ function start(ctx) {
     const arrangeBoxes=new (require('./arrange-boxes').ArrangeBoxes)(hudClient);
     const accOverlay=new (require('./acc-overlay').AccOverlay)(faintable(/^Acc$/)),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(faintable(/^Light$/));let accHudAt=-Infinity;let accLive=null;
     driverGreeting.setDir(ctx.dataDir);   // (1.8.1)
+    const { DriveStart } = require('./drive-start'), driveStart = new DriveStart(), warmStart = new DriveStart();
     const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,thenTurn=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
@@ -709,11 +710,13 @@ function start(ctx) {
               controller.aux.placeAlways = !!(pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav'); if (controller.aux.placeAlways && !controller.aux.place) controller.aux.place = require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga'; }
             fp('layouts');
             // (1.6.6) while the engine warms up: the red zone and the shift lights from the rpm advised (warm-hud.js warmView)
-            warmNow = live && config.appEnabled ? warmUp.tick(config, auxNow && auxNow.oil, engineOn, at) : null;
-            tpmsNow = live && config.appEnabled ? tpmsAlert.tick(config, auxNow && auxNow.tyrePressure, driveOn, at) : null;
-            iceNow = live && config.appEnabled ? iceAlert.tick(config, auxNow && auxNow.outside, auxNow && auxNow.tyreTemp, driveOn, at) : null;
+            // (1.8.11) switched off since, by Comfort's carOn (drive-start.js): an auto start-stop restart is not a new drive for the alerts
+            const carOn = comfortPower.known() ? comfortPower.carOn : null, offDrive = driveStart.tick(driveOn, carOn), offWarm = warmStart.tick(engineOn, carOn);
+            warmNow = live && config.appEnabled ? warmUp.tick(config, auxNow && auxNow.oil, engineOn, at, offWarm) : null;
+            tpmsNow = live && config.appEnabled ? tpmsAlert.tick(config, auxNow && auxNow.tyrePressure, driveOn, at, offDrive) : null;
+            iceNow = live && config.appEnabled ? iceAlert.tick(config, auxNow && auxNow.outside, auxNow && auxNow.tyreTemp, driveOn, at, offDrive) : null;
             restNow = live && config.appEnabled ? restAlert.tick(config, driveOn, at) : null;
-            batteryNow = live && config.appEnabled ? batteryAlert.tick(config, auxNow && auxNow.batteryCharge, driveOn, at) : null;
+            batteryNow = live && config.appEnabled ? batteryAlert.tick(config, auxNow && auxNow.batteryCharge, driveOn, at, offDrive) : null;
             dpfNow = live && config.appEnabled && D.isDiesel() ? dpfAlert.tick(config, engineOn ? dpf.state(at) : null, at) : null;
             // (1.6.44, the user) the cluster's Route & standstill (guide-face.js): the guidance, the shifts, and while standing the
             // light and the car ahead (these two as the last frame read them); the settings' chosen page while it is placed
@@ -1024,7 +1027,7 @@ function start(ctx) {
             if (config.planClearAt !== planStamp) { if (planStamp !== null) phonePlan.clear(); planStamp = config.planClearAt; }   // switched off in the settings: the kept list goes
             const drivingOff = typeof speedKmh === 'number' && speedKmh >= 10; if (drivingOff) driverGreeting.moving();
             // (1.5.111, the user) the goodbye, and (1.8.1) the hello, by Comfort's carOn when it is installed (comfort-power.js), else the engine's
-            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || collectionKey.brief || neededAux.has('gearbox') || neededAux.has('hvCharge') || hvBattery.busy || powerOn || neededAux.has('dpfSoot') || neededAux.has('dpfKm') || config.hudDpf === 'on' && D.isDiesel() || dpf.busy || blindOn || sidesOn));
+            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || collectionKey.brief || neededAux.has('gearbox') || neededAux.has('hvCharge') || hvBattery.busy || powerOn || ['hudTpms', 'hudIce', 'hudIceCold', 'hudWarm', 'hudBattery'].some((k) => config[k] === 'on') || neededAux.has('dpfSoot') || neededAux.has('dpfKm') || config.hudDpf === 'on' && D.isDiesel() || dpf.busy || blindOn || sidesOn));
             driverGreeting.power(comfortPower.known() ? comfortPower.carOn : null);
             // (1.8.1) after carOn, so a switch-on is known before its engine start
             driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);

@@ -7,7 +7,8 @@
 // Both at once: one badge of two lines. A change is taken once it has held HOLD_MS. Shown always, or ('10s') for SHOW_MS
 // once a drive. Only the values the HUD already reads (outside, tyres), the picture drawn again only when it changes.
 const D = require('./display-config');
-const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 60000, CLEAR_OVER = 1;
+const { ended } = require('./drive-start');
+const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 300000, CLEAR_OVER = 1;
 const BLUE = '#5ab8ff', AMBER = '#ffb020', CORNERS = ['FL', 'FR', 'RL', 'RR'];
 const ok = (v) => typeof v === 'number' && isFinite(v);
 /** The mean tyre temperature, whole °C, or null. */
@@ -22,8 +23,8 @@ class Flag {
 class IceAlert {
     constructor() { this.ice = new Flag(); this.cold = new Flag(); this.coldDone = false; this.offSince = null; this.firstAt = null; this.outside = null; this.tyre = null; }
     /** { ice: °C or null, cold: °C or null, iceLimit, coldLimit } while either shows, else null. */
-    tick(cfg, outside, tyres, engineOn, now) {
-        if (!engineOn) { if (this.offSince === null) this.offSince = now; else if (now - this.offSince >= RESET_MS) { this.firstAt = null; this.coldDone = false; this.cold = new Flag(); } return null; }
+    tick(cfg, outside, tyres, engineOn, now, off) {
+        if (!engineOn) { if (this.offSince === null) this.offSince = now; if (ended(off, this.offSince, now, RESET_MS)) { this.firstAt = null; this.coldDone = false; this.cold = new Flag(); } return null; }
         this.offSince = null;
         this.outside = ok(outside) ? outside : null; this.tyre = meanTyre(tyres);
         const lim = cfg.hudIceTemp || 3, cl = cfg.hudIceColdTemp || 15;

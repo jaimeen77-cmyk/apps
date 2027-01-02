@@ -6,7 +6,8 @@
 // HOLD_MS (a value at the limit going up and down a step); the picture is drawn again only when what it shows changes.
 // Shown always while low, or ('10s') for SHOW_MS once a drive; the engine off RESET_MS starts a new drive.
 const D = require('./display-config');
-const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 60000, AMBER = [255, 176, 32], RED = [255, 59, 59], GREY = [91, 100, 112];
+const { ended } = require('./drive-start');
+const DW = 270, DH = 96, HOLD_MS = 5000, SHOW_MS = 10000, RESET_MS = 300000, AMBER = [255, 176, 32], RED = [255, 59, 59], GREY = [91, 100, 112];
 const CORNERS = ['FL', 'FR', 'RL', 'RR'], NAMES = { FL: 'Front left', FR: 'Front right', RL: 'Rear left', RR: 'Rear right' };
 const BAR = { psi: 14.5038, bar: 1, kpa: 100 };
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');
@@ -18,8 +19,8 @@ const limitBar = (cfg) => (cfg.hudTpmsLow || 34) / (BAR[cfg.hudTpmsUnit] || BAR.
 class TpmsAlert {
     constructor() { this.low = []; this.cand = null; this.candAt = 0; this.offSince = null; this.firstAt = null; this.last = null; }
     /** { low: ['FL', ...], tyre, bar, unit, limit } while a tyre is low (and shown), else null. pressures: { FL: bar, ... } or null. */
-    tick(cfg, pressures, engineOn, now) {
-        if (!engineOn) { if (this.offSince === null) this.offSince = now; else if (now - this.offSince >= RESET_MS) { this.firstAt = null; } return null; }
+    tick(cfg, pressures, engineOn, now, off) {
+        if (!engineOn) { if (this.offSince === null) this.offSince = now; if (ended(off, this.offSince, now, RESET_MS)) { this.firstAt = null; } return null; }
         this.offSince = null;
         if (cfg.hudTpms !== 'on' || !pressures) return null;
         const lim = limitBar(cfg), p = {};

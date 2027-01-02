@@ -10,8 +10,8 @@
 // (1.7.11, the user: "put the HUD's alerts together, to take less of the screen") the engine warm-up (warm-hud.js) is one of them
 // too, in turn. Two in one badge, from three on in turn. A cut-in / pedestrian still shows alone, at once; the others wait, their 10 s kept for them (hold). The vehicle
 // alerts and the door-open warning keep places of their own (the user); beside(): next to the vehicle alert, not under it.
-const D = require('./display-config');
-const DW = 270, DH = 96, TURN_MS = 2000, SHOW_MS = 10000, REST_GAP_MS = 15 * 60000, REPEAT_MS = 30 * 60000, CHECK_MS = 60000, START_GAP_MS = 60000;
+const D = require('./display-config'), { ended } = require('./drive-start');
+const DW = 270, DH = 96, TURN_MS = 2000, SHOW_MS = 10000, REST_GAP_MS = 15 * 60000, REPEAT_MS = 30 * 60000, CHECK_MS = 60000, START_GAP_MS = 300000;
 const SAMPLE_ROAD = { kind: 'vru', type: 0, x: 12, y: -1.4, level: 'red', label: 'Pedestrian' };
 const TEAL = '#3fd0c0', RED = '#ff6b4a', ORANGE = '#ff9a1f', GREEN = '#4fd17a';
 class RestAlert {
@@ -35,10 +35,10 @@ class RestAlert {
 class BatteryAlert {
     constructor() { this.onAt = null; this.offSince = null; this.done = false; this.showUntil = null; this.value = null; this.pct = null; }
     /** { kind: 'battery', pct, limit } while shown, else null. charge: % or null. */
-    tick(cfg, charge, engineOn, now) {
+    tick(cfg, charge, engineOn, now, off) {
         if (typeof charge === 'number' && isFinite(charge)) this.value = charge;
         if (!engineOn) { if (this.offSince === null) this.offSince = now; return null; }
-        if (this.onAt === null || this.offSince !== null && now - this.offSince >= START_GAP_MS) { this.onAt = now; this.done = false; this.showUntil = null; }
+        if (this.onAt === null || this.offSince !== null && ended(off, this.offSince, now, START_GAP_MS)) { this.onAt = now; this.done = false; this.showUntil = null; }
         this.offSince = null;
         if (cfg.hudBattery !== 'on') return null;
         if (!this.done && now - this.onAt <= CHECK_MS && typeof charge === 'number' && isFinite(charge) && charge > 0) {
