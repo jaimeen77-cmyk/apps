@@ -15,7 +15,7 @@ const ITEMS={carAll:act('carAll','Car settings'),cgCar:act('cgCar','Car and unit
  carGap:act('carGap','Lead-car distance: correction and unit'),carPhone:act('carPhone','Phone link: on / off, weather, battery'),carLyrics:act('carLyrics','Lyrics timing and fetching'),carAcc:act('carAcc','Stock ACC area'),carRuns:act('carRuns','0-100 runs'),
  carNavs:act('carNavs','Turn zoom map: navigation app'),carCal:act('carCal','Turn zoom map: calibration')};
 // the choices, their words in the language now
-const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8','iDrive 8']]),clockZone:()=>pick('clockZone','Clock time',[['utc9','UTC+9 (Korea)'],['auto','Head unit time']]),musicUsbMore:()=>pick('musicUsbMore','Centre-box USB music',ONOFF),
+const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8','iDrive 8']]),clockZone:()=>pick('clockZone','Clock time',[['utc9','UTC+9 (Korea)'],['unit','Head unit time']]),musicUsbMore:()=>pick('musicUsbMore','Centre-box USB music',ONOFF),
  bcStart:()=>pick('bcStart','BC page at the app start',[['last','The last page'],['first','Page 1']]),
  clusterMusicNone:()=>pick('clusterMusicNone','Cluster music: a song without lyrics',[['fill','Whole cover'],['cover','Cover with the title'],['name','Title only']]),
  zoomMapRate:()=>pick('zoomMapRate','Turn zoom map: movement',[[15,'Light (15)'],[30,'Smooth (30)']])};
