@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.1: no greeting when auto start-stop starts the engine
+
+- **A car with the Comfort app** is greeted once each time it is switched on (carOn), at the first engine start: not again after a long auto start-stop stop, a door opened meanwhile, or the app started again.
+- Without Comfort nothing changes. Helper and phone app unchanged. Not yet checked in a car.
+
 ## 1.8.0: an older camera file is deleted by itself
 
 - A `speedcam.bin` uploaded to the car before was still used after the update. Now a file older than the app's data is deleted and the new data used.

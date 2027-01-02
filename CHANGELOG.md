@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.1 (the greeting by Comfort's carOn; phone app and helper unchanged)
+
+- The user: greeted again when the engine came back from auto start-stop with the accelerator. A car with IterioDev's Comfort goes by carOn, the others the way of now.
+- While carOn is known, the greeting comes once each time the car is switched on, at its first engine start. An auto start-stop restart is not greeted, however long the stop was and also after a door was opened (1.5.111 did this for the goodbye only). Switched off and on again within 10 minutes is greeted.
+- The app started again meanwhile does not greet again: a small file in its data folder (`greeted.json`), deleted when carOn goes off, not counted after another boot of the head unit or 12 hours.
+- Without Comfort, with its connection lost during the stop, or on a car where its carOn stays off: by the engine, as before (off 10 minutes or more, or a door opened meanwhile).
+- The start-up sweep and the trip summary keep their 10 minutes.
+- Tested on a PC, not yet in a car. Test: `greeting-caron`.
+
 ## HUD Redline 1.8.0 (an older speedcam file gives way to the app's data; phone app and helper unchanged)
 
 - The user: a `speedcam.bin` uploaded before went on being used after the app's own data was renewed (1.7.101); delete it and use the new data.
