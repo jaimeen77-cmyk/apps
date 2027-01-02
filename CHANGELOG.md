@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.4 (the blind spot warning's earlier picture to choose; phone app 1.66, helper 0.15.80)
+
+- The user: the earlier picture of the blind spot warning to choose as well, as the lead-car headway's in 1.8.3. The HUD turn signals screen has an **Earlier look** button beside the blind spot colour: on, the signs are drawn as before 1.7.61 (`paint` in `blind-spot-overlay.js`, setting `hudTurnBlindLook`). Off at first, so nothing changes until it is pressed.
+- The colour, amber and red, the place and the size work with both. Kept for each drive mode's and BC page's own screen, in favorites and in shared screens.
+- The two Blind spot colour buttons are narrower to make room for it.
+- Phone app 1.66: the same switch under the blind spot's settings, and its picture. Helper 0.15.80 carries it.
+- Tested on a PC, not yet in a car. Tests: `hud-looks`, `mode-details`, `phone-settings`.
+
 ## HUD Redline 1.8.3 (the lead-car headway's earlier picture to choose; phone app 1.65, helper 0.15.79)
 
 - The user: the earlier picture of the lead-car headway to choose as well. Its screen has an **Earlier look** button, as the designs have since 1.7.90: on, the badge is drawn as before 1.7.64 (`paintOld` in `headway-overlay.js`, setting `hudHeadwayLook`). Off at first, so nothing changes until it is pressed.

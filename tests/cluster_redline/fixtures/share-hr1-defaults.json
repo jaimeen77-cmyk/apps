@@ -86,6 +86,7 @@
 "hudHeadwayDepart":"quick",
 "hudHeadwayHidden":false,
 "hudHeadwayLook":"new",
+"hudTurnBlindLook":"new",
 "hudHeadwayOffsetX":0,
 "hudHeadwayOffsetY":0,
 "hudHeadwayScale":100,

@@ -44,9 +44,11 @@ function paint(cv,w,h,side,color,white){
  [4,7.5,11].forEach(r=>cv.arc(cx,cy,(r-1.1)*k,(r+1.1)*k,right?100:215,right?145:260,color));
 }
 // The sign on the HUD (the user's chosen mock-up): the two cars from above with light and shade (hud-art-lane.js), the other
-// one on its own light. paint() above stays for the first setup's small picture, whose canvas takes no pixels.
-function draw(w,h,side,color,white){
- const {Canvas}=require('./kit/canvas'),art=require('./hud-art'),{shine}=require('./lane-plus'),cv=new Canvas(w,h);cv.clear([0,0,0,0]);
+// one on its own light. paint() above is the picture as before 1.7.61: the Earlier look (1.8.4, the user), and the first
+// setup's small picture, whose canvas takes no pixels.
+function draw(w,h,side,color,white,old){
+ const {Canvas}=require('./kit/canvas'),cv=new Canvas(w,h);cv.clear([0,0,0,0]);if(old){paint(cv,w,h,side,color,white);return cv;}
+ const art=require('./hud-art'),{shine}=require('./lane-plus');
  const k=Math.min(w/W,h/H),right=side==='right',red=color===RED,X=x=>(right?x:W-x)*k,c=red?[255,52,63]:[255,154,31];
  const above=(name,mid,top,s)=>{const pw=108*s*k,ph=208*s*k;art.paint(cv,'lane/above-'+name+'-'+(pw<=22?20:pw<=44?40:80),X(mid)-pw/2,top*k,pw,ph);};
  for(let y=1;y<H-1;y+=12.5)cv.roundRect(X(29)-0.95*k,y*k,1.9*k,Math.min(7.5,H-1-y)*k,0.95*k,white?WHITE_LANE:[143,190,226,255]);
@@ -63,10 +65,10 @@ class BlindSpotOverlay{
    const s=preview?1:state?state[side]:0,warn=s===2||s===1&&(dir===side||dir==='both');
    const hidden=!preview&&(cfg.hudTurnBlindHidden||cfg[(side==='left'?'hudTurnBlindLeft':'hudTurnBlindRight')+'Hidden']);
    if(!s||hidden){this.hide(side);return;}
-   const g=rect(cfg,side),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},color=(warn?'red':'amber')+(cfg.hudTurnBlindColor==='white'?'/white':'');let l=this.layers[side];
+   const g=rect(cfg,side),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},color=(warn?'red':'amber')+(cfg.hudTurnBlindColor==='white'?'/white':'')+(cfg.hudTurnBlindLook==='old'?'/old':'');let l=this.layers[side];
    if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layers[side]=null;}
    if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return;l=this.layers[side]={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,color:null,visible:false};}
-   if(l.color!==color){const cv=draw(r.w,r.h,side,/^red/.test(color)?RED:AMBER,/white$/.test(color));this.client.pixels(l.ref,null,Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength));l.color=color;}
+   if(l.color!==color){const cv=draw(r.w,r.h,side,/^red/.test(color)?RED:AMBER,/\/white/.test(color),/\/old$/.test(color));this.client.pixels(l.ref,null,Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength));l.color=color;}
    if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
    if(!l.visible){this.client.set(l.ref,{visible:true});l.visible=true;}
   });
