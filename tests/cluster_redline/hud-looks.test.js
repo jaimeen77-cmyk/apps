@@ -45,6 +45,16 @@ const HW=R('headway-overlay');assert.strictEqual(HW.content({gap:36,headway:1.8,
  let up=0,last=null;const O=new HW.HeadwayOverlay({image(){return 1;},pixels(r,x,d){up++;last=Buffer.from(d);},set(){},drop(){}});
  O.tick(steps[0],c0,'simple',false);const first=last;O.tick(steps[0],c1,'simple',false);assert.strictEqual(up,2);assert(!last.equals(first));O.tick(steps[0],c1,'simple',false);assert.strictEqual(up,2);O.tick(steps[0],c0,'simple',false);assert(last.equals(first),'back to the new one');
  O.tick(steps[0],Object.assign({},c1,{hudHeadwayColor:'white'}),'simple',false);assert.strictEqual(up,4,'its usual colour too');}
+// 6b2 (1.8.9, the user) the lane picture's cars to choose: kept as chosen, each another picture in every step; the flat one
+// takes the step's colour itself, the 8-bit one keeps its violet
+{const looks=['new','old','flat','basic','plus','8bit'];assert.deepStrictEqual(looks.map(k=>settings({hudHeadwayLook:k}).hudHeadwayLook),looks);
+ const steps=[{gap:36,headway:1.8,level:'ok'},{gap:20,headway:1.3,level:'amber'},{gap:9,headway:0.7,level:'red'},{gap:8,headway:null,level:'ok',go:true}],seen=new Set();
+ const car=(im,f)=>{let n=0;for(let y=0;y<31*3;y++)for(let x=0;x<38*3;x++){const i=(y*im.w+x)*4;if(im.d[i+3]>250&&f(im.d[i],im.d[i+1],im.d[i+2]))n++;}return n;};
+ const amber=(r,g,b)=>r>225&&g>130&&g<170&&b<60,violet=(r,g,b)=>r===176&&g===95&&b===230;
+ looks.forEach(k=>['blue','white'].forEach(c=>steps.forEach(v=>{const im=HW.draw(HW.looked(v,{hudHeadwayLook:k,hudHeadwayColor:c}),'detail',336,180);seen.add(k+Buffer.from(im.d).toString('base64'));
+  if(v.level==='amber'){if(k==='flat')assert(car(im,amber)>1500,'the flat car turns amber');if(k==='8bit')assert(car(im,violet)>500&&car(im,amber)<300,'the 8-bit car stays violet');}})));
+ assert.strictEqual(seen.size,looks.length*5,'every car and step its own picture, white in the safe step only');
+ let up=0;const O=new HW.HeadwayOverlay({image(){return 1;},pixels(){up++;},set(){},drop(){}});looks.concat(looks).forEach(k=>O.tick(steps[0],settings({hudHeadway:'simple',hudHeadwayLook:k}),'simple',false));assert.strictEqual(up,12,'drawn again as another is chosen');}
 // 6c (1.8.4, the user) the blind spot sign as before 1.7.61, a choice off at first: each side, step and colour another picture
 {const B=R('blind-spot-overlay'),c0=settings({hudTurnBlindSpot:'on'}),c1=settings({hudTurnBlindSpot:'on',hudTurnBlindLook:'old'});assert.deepStrictEqual([c0.hudTurnBlindLook,c1.hudTurnBlindLook,settings({hudTurnBlindLook:'x'}).hudTurnBlindLook],['new','old','new']);
  const seen=[];['left','right'].forEach((s)=>[B.AMBER,B.RED].forEach((c)=>[false,true].forEach((w)=>{const o=B.draw(51,54,s,c,w,true);assert(!same(o,B.draw(51,54,s,c,w)));seen.push(Buffer.from(o.d).toString('base64'));})));assert.strictEqual(new Set(seen).size,8,'each its own picture');
@@ -70,7 +80,7 @@ assert(!same(LL.draw(lv,112,84),LL.draw(Object.assign({cars:'white'},lv),112,84)
 const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudWeatherStyle','hudWeatherTemp','hudLightStyle','hudTurnBlindColor','hudTurnBlindLook','hudHeadwayColor','hudHeadwayLook','hudLaneCars','hudCarAlertLook'].forEach((k)=>assert(fav.includes(k),'favourite keeps '+k));
 {const {Canvas}=R('kit/canvas'),spec=require(root+'/kit/app-spec.json'),values={};spec.settings.forEach((s)=>values[s.key]=s.default);
  const page=new UI.SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');
- [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['turn','blind-old'],['headway','headwaycolor-white'],['headway','headway-old'],['laneMore','lanecars-white'],['carAlerts','caralert-look-simple']].forEach(([open,id])=>{
+ [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['turn','blind-old'],['headwayCar','headwaycolor-white'],['headwayCar','headwaycar-old'],['laneMore','lanecars-white'],['carAlerts','caralert-look-simple']].forEach(([open,id])=>{
   page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
   page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
  assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars,values.hudHeadwayLook,values.hudTurnBlindLook,values.hudCarAlertLook],['glow','on','text','big','white','white','white','white','old','old','simple']);}

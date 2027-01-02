@@ -115,4 +115,4 @@ function draw(v, w, h, hold) {
     else if (v.lead && v.lead.go) words(cv, g.w, tr('Moving off'), GREEN, false);
     return cv;
 }
-module.exports = { draw, paint, GW, GW_WIDE, GH };
+module.exports = { draw, paint, GW, GW_WIDE, GH, SPRITE, VIOLET, WHITE, AMBER };

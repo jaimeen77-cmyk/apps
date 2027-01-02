@@ -48,13 +48,28 @@ function paintOld(cv,v,mode) {
     if(v.faint)faintParts(cv,v,38+cv.textWidth(c.big,size,bold)+5);
     return cv;
 }
+// (1.8.9, the user: choose the car) v.car: the lane picture's cars in the new picture's place. 'flat' (the white car) takes
+// the step's colour itself; 'basic', 'plus' and '8bit' keep their own, only the light under them and the figures take it.
+// Basic+ and 8-bit light their brake lamps in red, as on the lane picture.
+function paintCar(cv,v,rgb) {
+    const k=cv.k||1,art=require('./hud-art'),red=v.level==='red'&&!v.go,foot=32.6,cx=20;
+    if(v.car==='flat'){require('./lane-lines').whiteCar(cv,cx-17,foot-24,34,24,rgb);return;}
+    if(v.car==='8bit'){
+        const {SPRITE,VIOLET:g}=require('./lane-8bit'),m=SPRITE.near,U=Math.max(1,Math.round(2.6*k)),X=Math.round(cx*k-m[0].length*U/2),Y=Math.round(foot*k)-m.length*U;
+        const C={W:g[0],B:g[1],b:g[2],G:[18,38,63],g:[127,180,221],R:red?[255,74,74]:[224,36,48],r:[255,138,128],P:[243,246,250],K:[74,80,94],d:[42,48,60]};
+        m.forEach((l,j)=>{for(let i=0;i<l.length;i++)if(l[i]!=='.')cv.canvas.fillRect(X+i*U,Y+j*U,U,U,C[l[i]].concat([255]));});return;
+    }
+    const plus=v.car==='plus',w=plus?36:31,name=plus?'lane/car'+(red?'-brake':'')+'-'+(w*k<=44?40:80):'veh/car',sz=art.size(name),h=w*sz.h/sz.w;
+    art.paint(cv,name,cx-w/2,foot-h+(plus?0.8:0),w,h);
+}
 function paint(cv,v,mode) {
     if(v.old)return paintOld(cv,v,mode);
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
     // (1.7.64, the user's chosen mock-up) the car ahead with light and shade in the step's colour, on its own light
     const px=cv.canvas,k=cv.k||1,name=v.go?'go':v.level==='red'||v.level==='amber'?v.level:v.white?'white':'blue',iw=36;
     if(px&&px.d)require('./lane-plus').shine(px,20*k,32*k,22*k,9*k,name==='white'?[223,234,246]:rgb,0.95);
-    require('./hud-art').paint(cv,'lane/lead-'+name+'-'+(iw*k<=44?40:80),2,4.4,iw,iw*0.75);
+    if(v.car)paintCar(cv,v,name==='white'?[244,246,249]:rgb);
+    else require('./hud-art').paint(cv,'lane/lead-'+name+'-'+(iw*k<=44?40:80),2,4.4,iw,iw*0.75);
     if(v.level==='red'&&!v.go)[36,39.2].forEach((y,i)=>cv.roundRect(5+i*3,y,30-i*6,1.8,0.9,col));
     // (1.3.92) the thin figures' atlas held digits and units only, so a word went in the bold face; (1.5.95, the user:
     // "make the headway's text bolder") every line now in the bold face, drawn twice a little apart (bold-text.js, as
@@ -76,16 +91,18 @@ function paint(cv,v,mode) {
 function draw(v,mode,w,h,hold){const {ScaledCanvas}=require('./kit/canvas'),k=Math.min((w||W)/W,(h||H)/H),old=hold&&hold.cv;const cv=old&&old.k===k?old:new ScaledCanvas(W,H,k);if(hold)hold.cv=cv;cv.clear([0,0,0,0]);paint(cv,v,mode);return cv.canvas;}
 // the Position / size preview
 const SAMPLE={gap:36,headway:1.8,closing:-6,level:'ok'};
+/** A value with the usual colour (1.5.25) and the car (1.8.3, 1.8.9) chosen in cfg. */
+function looked(v,cfg){const look=cfg.hudHeadwayLook||'new';return Object.assign({},v,{white:cfg.hudHeadwayColor==='white',old:look==='old',car:look==='new'||look==='old'?null:look});}
 class HeadwayOverlay {
     constructor(client){this.client=client;this.layer=null;}
     // value: lead-vehicle read() or null; mode: 'simple' / 'detail'; preview: the sample, whatever the car says
     tick(value,cfg,mode,preview) {
-        const v0=preview?require('./faint').on()?Object.assign({faint:true,depart:cfg.hudHeadwayDepart!=='off'},SAMPLE):SAMPLE:value,v=v0&&(cfg.hudHeadwayColor==='white'||cfg.hudHeadwayLook==='old')?Object.assign({},v0,{white:cfg.hudHeadwayColor==='white',old:cfg.hudHeadwayLook==='old'}):v0;   // (1.5.25) Usual colour, (1.8.3) Earlier look
+        const v0=preview?require('./faint').on()?Object.assign({faint:true,depart:cfg.hudHeadwayDepart!=='off'},SAMPLE):SAMPLE:value,v=v0&&looked(v0,cfg);
         if(!v||(cfg.hudHeadwayHidden&&!preview)){this.hide();return false;}
         const g=require('./display-config').headwayRect(cfg),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h};let l=this.layer;
         if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
         if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return false;l=this.layer={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,visible:false};}
-        const c=content(v,mode),key=[v.old?'old':'',mode,c.big,c.dist,c.closing,c.color,v.faint?v.depart?'faint-go':'faint':''].join('/');
+        const c=content(v,mode),key=[v.old?'old':v.car||'',mode,c.big,c.dist,c.closing,c.color,v.faint?v.depart?'faint-go':'faint':''].join('/');
         if(l.key!==key){const im=draw(v,mode,r.w,r.h,l),px=l.px&&l.px.length===r.w*r.h*4?l.px.fill(0):(l.px=Buffer.alloc(r.w*r.h*4));
             for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
             this.client.pixels(l.ref,null,px);l.key=key;}
@@ -96,4 +113,4 @@ class HeadwayOverlay {
     hide(){const l=this.layer;if(l&&l.visible){this.client.set(l.ref,{visible:false});l.visible=false;}}
     close(){if(this.layer)this.client.drop(this.layer.ref);this.layer=null;}
 }
-module.exports={HeadwayOverlay,content,draw,paint,SAMPLE,COLORS,W,H};
+module.exports={HeadwayOverlay,looked,content,draw,paint,SAMPLE,COLORS,W,H};
