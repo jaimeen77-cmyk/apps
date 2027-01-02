@@ -53,7 +53,7 @@ function rows(E, f) {
         const on = D.laneModesOf(cfg.hudLaneModes).split(','); pick('표시할 주행 모드', 'hudLaneModes', [['sport', '스포츠'], ['comfort', '컴포트'], ['eco', '에코'], ['adaptive', '어댑티브']], { many: true, set: (m) => E.put({ hudLaneModes: D.laneModesOf((on.includes(m) ? on.filter((x) => x !== m) : on.concat(m)).join(',')) }) }); out[out.length - 1].list.forEach((x) => { x.on = on.includes(x.id); });
         pick('차선 색 (기본, 기본+)', 'hudLaneSurface', [['dark', '기본값'], ['green', '연두']]); pick('차 색 (기본, 기본+)', 'hudLaneCars', [['grey', '회색'], ['white', '흰색']]);
     }
-    if (f.key === 'Headway') { own('모양', 'hudHeadway'); look('앞차 출발 알림', 'hudHeadwayDepart'); colour('평소 색', 'hudHeadwayColor', { blue: '#3d9bff', white: '#f4f7fb' }); out.push({ type: 'switch', name: '구버전 그림', on: cfg.hudHeadwayLook === 'old', set: (on) => E.put({ hudHeadwayLook: on ? 'old' : 'new' }) }); }
+    if (f.key === 'Headway') { own('모양', 'hudHeadway'); look('앞차 출발 알림', 'hudHeadwayDepart'); colour('평소 색', 'hudHeadwayColor', { blue: '#3d9bff', white: '#f4f7fb' }); pick('차 고르기', 'hudHeadwayLook', [['new', '입체'], ['old', '구버전'], ['flat', '단색'], ['basic', '차선 기본'], ['plus', '차선 기본+'], ['8bit', '차선 8비트']]); }
     if (f.key === 'Light') { flip('초록불 출발 알림', 'hudLightGo'); pick('테두리', 'hudLightStyle', [['black', '검정'], ['white', '흰색']]); }
     if (f.key === 'CarAlert') {
         pick('모양', 'hudCarAlertLook', [['new', '기본'], ['simple', '간소화']]);

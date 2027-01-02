@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.9 (the lead-car headway's car to choose, the lane picture's cars too; phone app 1.69, helper 0.15.83)
+
+- The user, from mock-ups: the headway's **Earlier look** button (1.8.3) is **Choose the car** now, a screen of six picture cards in the order the user gave: Shaded (as before), Earlier, Single colour (the lane picture's white car), Lane Basic, Lane Basic+, Lane 8-bit. `hudHeadwayLook` is `new` / `old` / `flat` / `basic` / `plus` / `8bit`; what was chosen before stays.
+- Only the picture changes. Single colour takes the step's colour itself, as the first two do; the last three keep theirs, and the light under them, the figures and the bar turn. Basic+ and 8-bit light their brake lamps in red.
+- **Usual colour** (Blue / White) moved from the headway's screen onto that one; the headway's button says both.
+- Kept for each drive mode's and BC page's own screen, in favorites and in shared screens. Phone app 1.69 has the same choice and pictures; helper 0.15.83 carries it.
+- Tested on a PC, not yet in a car. Tests: `hud-looks`, `mode-details`, `apart-note`, `phone-settings`.
+
 ## HUD Redline 1.8.8 (the lane value check taken off; phone app and helper unchanged)
 
 - The user: the Lane value check (1.7.83) did its work and is gone from QR log collection, with the app's `lane-check.js`. Where it was on, the record stops; **Delete logs** still takes a nav-capture.log left behind.

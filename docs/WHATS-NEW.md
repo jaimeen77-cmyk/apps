@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.9: choose the car of the lead-car headway
+
+- The **Earlier look** button of Lead-car headway is **Choose the car** now: Shaded, Earlier, Single colour, Lane Basic, Lane Basic+ or Lane 8-bit, chosen from pictures. Only the picture changes.
+- The usual colour (Blue / White) is on the same screen. What was chosen before stays.
+- Also in the phone app 1.69, under the headway's settings. Not yet checked in a car.
+
 ## 1.8.8: the lane value check is gone
 
 - **Lane value check** is off the QR log collection screen. Its record showed that the lane a CarPlay navigation recommends does not reach the car.

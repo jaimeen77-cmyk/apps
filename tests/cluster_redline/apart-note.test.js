@@ -14,7 +14,7 @@ function look(f,text){p.open=null;p.sub=null;f();const cv=new Canvas(1600,520),T
  assert(n.x0>=80&&n.x1<=1540,'inside');return hits;}
 const open=o=>()=>{p.selectTab(3);p.open=o;},sub=s=>()=>{p.selectTab(0);p.sub=s;};
 const at={list:()=>p.selectTab(3),lamps:sub('hudLamps'),alerts:sub('hudAlerts')};
-['light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','turn','door','navMode','navDest','navColor','hudCutin','hudVru'].forEach(o=>{at[o]=open(o);});
+['light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','headwayCar','turn','door','navMode','navDest','navColor','hudCutin','hudVru'].forEach(o=>{at[o]=open(o);});
 Object.keys(at).forEach(k=>[null,EN].forEach(t=>assert.deepStrictEqual(look(at[k],t),[],k+(t?' en':' ko'))));
 // not where it does not apply
 assert.strictEqual(look(()=>p.selectTab(0)),null);assert.strictEqual(look(()=>p.selectTab(1)),null);assert.strictEqual(look(sub('cgCar')),null);
