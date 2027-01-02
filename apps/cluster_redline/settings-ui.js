@@ -850,7 +850,7 @@ class SettingsPage{
   cv.text('Select items on the next screen. Changes apply only after OK.',100,360,26,'#a8b6c8');
   // the Calm clock's colours (1.3.71): cool or warm, for both displays
   if(RL.style(cfg,this.display())==='calm'){const warm=cfg.calmTone==='warm';this.button(cv,targets,tr('Colours')+': '+tr(warm?'Warm':'Cool'),84,448,440,64,()=>{this.settings.set('calmTone',warm?'cool':'warm');this.changed();},false,'calm-tone');
-   cv.text(tr('Clock time')+': '+tr('in Car settings'),550,488,20,'#a8b6c8',{literal:true});cv.text(tr('Calm clock'),100,420,22,'#a8b6c8');}
+   this.carLink(cv,targets,'Clock time',544,448,500,64,'cgCar','clockZone');cv.text(tr('Calm clock'),100,420,22,'#a8b6c8');}
   this.backButton(cv,targets);
  }
  drawAuxSelect(cv,cfg,targets){
@@ -864,7 +864,7 @@ class SettingsPage{
   if(draft.items.includes('phoneCharge')&&(cfg.hudMsg!=='on'||phone&&typeof phone.battery!=='number'))cv.text(tr(cfg.hudMsg!=='on'?'Phone battery: turn Phone link on (Android phone app).':'Nothing from the phone yet: press 배터리 지금 보내기 in the phone app.'),100,424,24,'#ffd27a',{literal:true});
   else cv.text('Selection order sets the left and right positions.',100,424,24,'#a8b6c8');
   this.button(cv,targets,'OK',84,448,326,64,()=>this.commitAux(),draft.items.length>0,'ok');
-  if(draft.items.includes('clock'))cv.text(tr('Clock time')+': '+tr('in Car settings'),430,488,20,'#a8b6c8',{literal:true});
+  if(draft.items.includes('clock'))cv.text(tr('Clock time')+': '+tr('Car settings')+' › '+tr('Car and units'),430,488,20,'#a8b6c8',{literal:true});
   this.backButton(cv,targets);
  }
  preview(cv,cfg,x,y,width,display){

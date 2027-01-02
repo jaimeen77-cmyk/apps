@@ -10,6 +10,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: the other alerts alike. A danger alert that comes (tyre pressure, ice, cold tyres, warm-up, rest, battery, DPF) covers the ones already there, a vehicle alert and a message for 2 s, alone in the place; a vehicle alert that comes on a danger alert covers it the same way. Then all as before: in turn, beside each other. One back within 3 s is not new. A cut-in or a pedestrian goes before them all, and those covered get their 10 s in full (`Newest`, `only` in `danger-hud.js`).
 - The notes in the settings and the phone app say so. Tested on a PC, not yet in a car. Tests: `danger`, `road-danger`, `worker-car-alerts`, `faint-parts`.
 
+## HUD Redline 1.8.6 (the clock no longer goes to UTC after a reset or a favorite)
+
+- A cafe report: the clock layout showed UTC on the HUD while the car's own clock was right. In the Korean edition **Reset all settings**, loading a favorite saved without a clock time chosen, and importing a settings file wrote the default `clockZone: 'auto'`, which was read as "Head unit time" chosen by hand; the head unit's own clock runs in UTC.
+- `auto` now means the edition's own time: UTC+9 in the Korean edition, the head unit's in the English one. The head unit's time chosen by hand is kept as `unit`. Cars already showing UTC are right again after the update, with nothing to set.
+- The Calm clock's page has a button to Clock time in Car settings (it only said where it is), and the Clock readout's page says the way in full.
+- In the Korean edition, whoever chose Head unit time on purpose before 1.8.6 chooses it once more (Car settings → Car and units → Clock time). The English edition shows the head unit's time as before.
+- Tested on a PC, not yet in a car. Tests: `calm-clock-zone`, `redline-1-2-4`, `car-settings`. Phone app and helper unchanged.
+
 ## HUD Redline 1.8.5 (the speed and camera badge, simplified, to choose; phone app 1.67, helper 0.15.81)
 
 - The user: the speed and camera badge simplified, in the Asta Sans font, to choose beside the present one, and nothing else changed. Basic settings → Alerts → Vehicle alerts has **Look: Basic / Simplified** (`hudCarAlertLook` `new` / `simple`). Basic at first, drawn as before; `alert-draw.js` is not touched.

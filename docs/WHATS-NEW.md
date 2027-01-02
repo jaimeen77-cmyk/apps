@@ -28,6 +28,11 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - The other danger alerts and the vehicle alerts cover what was in the place for 2 s as well when they come; then they show in turn or beside each other as before.
 - The cluster's lane layout is as before. Not yet tried in a car.
 
+## 1.8.6: the clock no longer goes to UTC
+
+- In the Korean edition the clock on the HUD and the cluster went to UTC after a reset of all settings, a favorite or an imported settings file. Cars already showing UTC are right again after the update.
+- The choice is in **Basic settings → Car settings → Car and units → Clock time**. The English edition starts with the head unit's time, as before. Not yet tried in a car.
+
 ## 1.8.5: a simplified look for the vehicle alerts to choose
 
 - Basic settings → Alerts → Vehicle alerts has **Look: Basic / Simplified**. Basic at first, as it is now.
