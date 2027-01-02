@@ -23,32 +23,56 @@ function halfPath(cx, cy, hw, R, L1, s, v) {
     for (let x = hw - R; x >= 0; x -= 0.5) pts.push([cx + s * x, cy, 0, v]);
     return pts;
 }
+// (1.8.16) every sector's shape is worked out once and kept with the overlay: which pixels it covers and how much of each
+// (marks). Another colour then only blends it, as the canvas does (_blend), so the picture is the same to the pixel.
+// Working the shapes out again at each change took most of the radar's time and left the garbage of it. paint(sc): draws it
+// on sc, white; marks null (no hold): drawn straight.
+function stamp(cv, marks, id, c, paint) {
+    if (!marks) { paint(cv, c); return; }
+    let m = marks.get(id);
+    if (!m) {
+        const at = [], cov = [], to = Object.create(cv.canvas), sc = Object.create(cv), w = cv.canvas.w;
+        to._blend = (x, y, q, a) => { if (x >= 0 && y >= 0 && x < w && y < cv.canvas.h) { at.push((y * w + x) * 4); cov.push(a); } };
+        sc.canvas = to; paint(sc, [255, 255, 255, 255]); m = { at: Int32Array.from(at), cov: Float64Array.from(cov) }; marks.set(id, m);
+    }
+    const d = cv.canvas.d, n = m.at.length, r = c[0], g = c[1], b = c[2], A = c[3];
+    for (let j = 0; j < n; j++) {
+        const i = m.at[j], sa = (A / 255) * m.cov[j], da = d[i + 3] / 255, oa = sa + da * (1 - sa); if (oa <= 0) continue;
+        const k = da * (1 - sa); d[i] = (r * sa + d[i] * k) / oa; d[i + 1] = (g * sa + d[i + 1] * k) / oa; d[i + 2] = (b * sa + d[i + 2] * k) / oa; d[i + 3] = oa * 255;
+    }
+}
 // near (1.5.25, the user): the nearest distance when its sector glows (Nearest glow on), its band widened in its colour
-function bumper(cv, cx, cy, hw, R, L1, s, v, dist, near) {
+function pathOf(cx, cy, hw, R, L1, s, v) {
     const p = halfPath(cx, cy, hw, R, L1, s, v), L = [0];
     for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-    const T = L[L.length - 1], gap = 2;
+    return { p, L, T: L[L.length - 1] };
+}
+function bumper(cv, cx, cy, hw, R, L1, s, v, dist, near, marks) {
+    let path = null; const gap = 2, of = () => path || (path = pathOf(cx, cy, hw, R, L1, s, v)), half = 'b' + s + v;
     // one band of a sector as one shape (no seams): r0..r1 out from the bumper, a..b along it
-    const strip = (a, b, r0, r1, c) => { const q = p.filter((n, k) => L[k] >= a && L[k] <= b); if (q.length > 1) cv.fill(q.map((n) => [n[0] + n[2] * r1, n[1] + n[3] * r1]).concat(q.slice().reverse().map((n) => [n[0] + n[2] * r0, n[1] + n[3] * r0])), c); };
+    const strip = (i, out, r0, r1, c) => stamp(cv, marks, half + i + '|' + out + '|' + r0 + '|' + r1, c, (sc, col) => {
+        const { p, L, T } = of(), a = T * i / 4 + gap / 2 - out, b = T * (i + 1) / 4 - gap / 2 + out, q = p.filter((n, k) => L[k] >= a && L[k] <= b);
+        if (q.length > 1) sc.fill(q.map((n) => [n[0] + n[2] * r1, n[1] + n[3] * r1]).concat(q.slice().reverse().map((n) => [n[0] + n[2] * r0, n[1] + n[3] * r0])), col); });
     dist.forEach((dcm, i) => {
-        const b = bandOf(dcm, v < 0 ? 'front' : 'rear'), t0 = T * i / 4 + gap / 2, t1 = T * (i + 1) / 4 - gap / 2;
-        if (b) (near !== null && near !== undefined && dcm === near ? NEAREST : LIGHT).forEach(([g, a]) => strip(t0 - g, t1 + g, BANDS[b][0] - g, BANDS[b][1] + g, COL[b].concat([a])));
+        const b = bandOf(dcm, v < 0 ? 'front' : 'rear');
+        if (b) (near !== null && near !== undefined && dcm === near ? NEAREST : LIGHT).forEach(([g, a]) => strip(i, g, BANDS[b][0] - g, BANDS[b][1] + g, COL[b].concat([a])));
         ORDER.forEach((name) => {
             const [r0, r1] = BANDS[name], on = b === name;
-            strip(t0, t1, r0, r1, (on ? COL[name] : b && ORDER.indexOf(name) < ORDER.indexOf(b) ? tint(COL[b]) : DIM).concat([255]));
-            if (on) strip(t0, t1, r1 - 2.6, r1, EDGE[name].concat([255]));
+            strip(i, 0, r0, r1, (on ? COL[name] : b && ORDER.indexOf(name) < ORDER.indexOf(b) ? tint(COL[b]) : DIM).concat([255]));
+            if (on) strip(i, 0, r1 - 2.6, r1, EDGE[name].concat([255]));
         });
     });
 }
-function side(cv, x, top, h, dir, dist, near) {
+function side(cv, x, top, h, dir, dist, near, marks) {
     const step = h / dist.length, bw = 9, gap = 3;
+    const bar = (bx, by, w, hh, r, c) => stamp(cv, marks, 's' + bx + '|' + by + '|' + w + '|' + hh, c, (sc, col) => sc.roundRect(bx, by, w, hh, r, col));
     dist.forEach((d, i) => {
         const b = bandOf(d, 'side'), y = top + i * step + 1.5, hh = step - 3;
-        if (b) { const k = ['near', 'mid', 'far'].indexOf(b), xx = dir < 0 ? x - 3 - (k + 1) * bw - k * gap : x + 3 + k * (bw + gap); (near !== null && near !== undefined && d === near ? [[7, 40], [4.5, 70], [2.5, 110]] : [[4.5, 26], [2.5, 46]]).forEach(([g, a]) => cv.roundRect(xx - g, y - g, bw + 2 * g, hh + 2 * g, 2.5 + g, COL[b].concat([a]))); }
+        if (b) { const k = ['near', 'mid', 'far'].indexOf(b), xx = dir < 0 ? x - 3 - (k + 1) * bw - k * gap : x + 3 + k * (bw + gap); (near !== null && near !== undefined && d === near ? [[7, 40], [4.5, 70], [2.5, 110]] : [[4.5, 26], [2.5, 46]]).forEach(([g, a]) => bar(xx - g, y - g, bw + 2 * g, hh + 2 * g, 2.5 + g, COL[b].concat([a]))); }
         ['near', 'mid', 'far'].forEach((name, k) => {
             const xx = dir < 0 ? x - 3 - (k + 1) * bw - k * gap : x + 3 + k * (bw + gap);
-            cv.roundRect(xx, y, bw, hh, 2.5, (b === name ? COL[name] : b && k > ['near', 'mid', 'far'].indexOf(b) ? tint(COL[b]) : DIM).concat([255]));
-            if (b === name) cv.roundRect(dir < 0 ? xx + 0.8 : xx + bw - 3.2, y + 1, 2.4, hh - 2, 1.2, EDGE[name].concat([255]));
+            bar(xx, y, bw, hh, 2.5, (b === name ? COL[name] : b && k > ['near', 'mid', 'far'].indexOf(b) ? tint(COL[b]) : DIM).concat([255]));
+            if (b === name) bar(dir < 0 ? xx + 0.8 : xx + bw - 3.2, y + 1, 2.4, hh - 2, 1.2, EDGE[name].concat([255]));
         });
     });
 }
@@ -70,15 +94,16 @@ function drawSized(v, w, h, hold) {
     // (1.8.13) while parking mostly the nearest distance alone changes: the car and the sectors are drawn again only when a
     // sector's colour changes, else put back as they were (the whole picture each time, with its shapes, took 12-16 % of a
     // core in the car, and the garbage of it as much again)
-    const bk = bodyKey(v, near), kept = hold && hold.body && hold.bodyK === k && hold.body.length === cv.canvas.d.length ? hold.body : null;
+    if (hold && hold.marksK !== k) { hold.marks = new Map(); hold.marksK = k; }
+    const marks = hold ? hold.marks : null, bk = bodyKey(v, near), kept = hold && hold.body && hold.bodyK === k && hold.body.length === cv.canvas.d.length ? hold.body : null;
     if (kept && hold.bodyKey === bk) cv.canvas.d.set(kept);
     else {
     cv.clear([0, 0, 0, 0]);
     cv.canvas.blit(car(Math.round(CAR_W * k), Math.round(CAR_H * k)), Math.round((cx - CAR_W / 2) * k), Math.round(TOP * k));
-    bumper(cv, cx, by1, hw, R, L1, -1, 1, v.rear.slice(0, 4), near); bumper(cv, cx, by1, hw, R, L1, 1, 1, v.rear.slice(4, 8), near);
-    bumper(cv, cx, by0, hw, R, L1, -1, -1, v.front.slice(0, 4), near); bumper(cv, cx, by0, hw, R, L1, 1, -1, v.front.slice(4, 8), near);
+    bumper(cv, cx, by1, hw, R, L1, -1, 1, v.rear.slice(0, 4), near, marks); bumper(cv, cx, by1, hw, R, L1, 1, 1, v.rear.slice(4, 8), near, marks);
+    bumper(cv, cx, by0, hw, R, L1, -1, -1, v.front.slice(0, 4), near, marks); bumper(cv, cx, by0, hw, R, L1, 1, -1, v.front.slice(4, 8), near, marks);
     const sideTop = by0 + R + L1 + 4, sideH = by1 - by0 - 2 * (R + L1 + 4);
-    side(cv, cx - hw, sideTop, sideH, -1, v.left, near); side(cv, cx + hw, sideTop, sideH, 1, v.right, near);
+    side(cv, cx - hw, sideTop, sideH, -1, v.left, near, marks); side(cv, cx + hw, sideTop, sideH, 1, v.right, near, marks);
     if (hold) { if (kept) kept.set(cv.canvas.d); else hold.body = new Uint8Array(cv.canvas.d); hold.bodyK = k; hold.bodyKey = bk; }
     }
     // the nearest in the colour of the side it is on (a front one with the front's limits)
