@@ -63,7 +63,9 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  ov.tick({gap:36.2,headway:1.81,closing:-6.2,level:'ok'},cfg,'detail',false);assert.strictEqual(up,1,'the same on the HUD: not redrawn');
  ov.tick(null,cfg,'detail',false);assert.strictEqual(l.visible,false);ov.tick(null,cfg,'detail',true);assert.strictEqual(l.visible,true,'preview');ov.close();Module._load=orig;
  assert.deepStrictEqual(content({gap:36,headway:1.8,closing:-6,level:'red'},'detail'),{big:'1.8s',dist:'36 m',closing:'-6 km/h',color:'#ff2b3a'});
- assert.deepStrictEqual(content({gap:36,headway:1.3,closing:-6,level:'amber'},'simple'),{big:'36 m',dist:null,closing:null,color:'#ff9a1f'},'(1.8.10, the user) simple: the distance only, no seconds, in the colour of the time gap');
+ assert.deepStrictEqual(content({gap:36,headway:1.3,closing:-6,level:'amber'},'simple'),{big:null,dist:'36 m',closing:null,color:'#ff9a1f'},'(1.8.10, the user) simple: the distance only, no seconds');
+ if(process.argv[2]){const at=(v)=>{const im=require(path.join(path.resolve(process.argv[2]),'source/javascript/headway-overlay')).draw(v,'simple',224,120);let a=im.w,b=0;for(let i=3;i<im.d.length;i+=4)if(im.d[i]>40){const x=(i>>2)%im.w;a=Math.min(a,x);b=Math.max(b,x);}return [a,b];};
+  [{gap:36,headway:1.8,level:'ok'},{gap:8,headway:0.7,level:'red'},{gap:6,headway:null,level:'ok'},{gap:36,headway:1.8,level:'ok',old:true},{gap:36,headway:1.8,level:'ok',car:'plus'}].forEach(v=>{const [a,b]=at(v);assert(b-a<110&&Math.abs(a+b-224)<12,'simple: narrow and in the middle '+a+'-'+b);});}
  assert.deepStrictEqual(content({gap:6,headway:null,closing:null,level:'ok'},'detail'),{big:'6 m',dist:null,closing:null,color:'#3ec8f5'},'slow: the distance big');
  if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),O=require(path.join(dir,'headway-overlay'));
   // 1.3.92: a word in the big place ("Moving off") in the bold face (the thin one has digits and units only: "Mig")

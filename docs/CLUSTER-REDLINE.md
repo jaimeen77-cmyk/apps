@@ -390,7 +390,7 @@ What the picture shows:
 
 | Row | Choices | What it does |
 |---|---|---|
-| Lead-car headway | Off (default) / Simple (the distance only, from 1.8.10) / Detailed (time gap + distance + closing or opening speed) | The gap to the car ahead in a small badge. Its colours and bar follow the time gap in both. |
+| Lead-car headway | Off (default) / Simple (the distance only, from 1.8.10) / Detailed (time gap + distance + closing or opening speed) | The gap to the car ahead in a small badge. Its colours follow the time gap in both. |
 | Distance correction (Car settings) | − / +, 0 to -3 m in 0.5 m steps, **-2.0 m** by default | Taken off the distance shown: the car measures from a sensor behind the windscreen, so uncorrected it shows about 2 m right behind a car. The time gap and colours use the corrected distance; never below 0 m. |
 | Radar distance unit (gap; Car settings) | Auto / 1 m / 1/2 m / 1/4 m / 1/8 m, **Auto** by default | How the radar's coarse distance (gap) is read (1.6.38). Auto: 1/8 m on a car that has ever sent gapX (the fine distance), else 1/4 m (ID 6.5 cars and others). That the car sent gapX is kept, so it holds from the next start too. Check the distance in brackets after gap on the "From the car" line against the real one; set what is left with the distance correction. 1 m is the reading up to 1.6.37. |
 | Moving-off alert | each press: Off / Quicker (1 m, 0.2 s) / **Quick** (1.5 m, 0.3 s, default) / Relaxed (3 m, 0.5 s) | Standing behind a car that moves off: a green **Go** for 3 s. |
@@ -398,7 +398,7 @@ What the picture shows:
 
 ![Headway badge](../screenshots/cluster_redline/manual/hud-headway-en.jpg)
 
-- **The bar** (1.7.64; not in the earlier look) is as long as the gap: full from 2.4 s, and below 12 km/h by the distance, full from 40 m.
+- **The bar** (Detailed; not with the Earlier car; in Simple a line as wide as the car changes only its colour) is as long as the gap: full from 2.4 s, and below 12 km/h by the distance, full from 40 m.
 - **Colours** only while closing in: fast (5 km/h or more) under 1.0 s red, under 1.5 s amber; slowly under 1.0 s amber; the same speed cyan. Below 12 km/h only the distance, large.
 - **Moving-off alert**: standing (under 1 km/h) for 1 s or more with a car within 20 m, it comes when the car ahead has moved off that far from its nearest (or a car within 12 m is gone). Once per stop; not in P or when you move first. With lane lines on, the car ahead turns green with an arrow.
 - **Where the car ahead comes from**: the lead-car helper (the front camera's objects and the radar) first; else the radar (ACC) service the car gives apps, the camera's object list, the driving assistance display. The bottom lines show each one and the raw values before correction; `This car does not give the car ahead to apps` when nothing comes.
