@@ -270,7 +270,8 @@ What the last three mean also stands at the top right of the HUD display setting
 
 - The greetings need **settings per driver on**.
 - While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
-- An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
+- **With Comfort installed** (1.8.1): greeted once each time the car is switched on (carOn), at the first engine start. An auto start-stop restart is not greeted, whatever the length of the stop and the doors.
+- **Without Comfort**: an engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The name is read from the car's BMW driver profile: of its two name fields, the one with the whole name (1.6.60), or the two together when each holds a part (1.6.121). A profile with only a family name shows just that.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
