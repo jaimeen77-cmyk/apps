@@ -124,7 +124,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.79**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.80**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
 4. Open the app: **v1.7.97** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
@@ -491,6 +491,7 @@ Since 1.7.58. Basic settings → HUD lamps → **On the hour**.
 | Style | Default arrow / `<<< >>>` / `< >` | `<<< >>>` lights from the inside out. |
 | Colour | Green / Blue / Orange | |
 | Blind spot warning | On / Off (default) | When a mirror lamp lights, a car from above under that side's arrow; red with the turn signal on towards it. Read by diagnostics while the engine runs (an eDrive car on electricity too, 1.6.92). |
+| Blind spot: Earlier look (1.8.4) | **Off** (default) / On | On: the picture from before it was drawn anew in 1.7.61 (flat cars in one colour). Place, size and colours are the same. A drive mode or BC page with its own screen has its own choice. Also in the phone app 1.66, under the blind spot's settings. |
 
 | Default arrow | `<<< >>>` | `< >` |
 |---|---|---|

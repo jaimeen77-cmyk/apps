@@ -2185,7 +2185,9 @@ class SettingsPage{
   Object.keys(D.TURN_COLORS).forEach((k,i)=>{const x=84+i*490;this.button(cv,local,tr(TURN_COLOR_LABELS[k]),x,320,464,64,()=>set('hudTurnColor',k),cfg.hudTurnColor===k,'turn-color-'+k);cv.fillRect(x+20,320+52,424,5,D.TURN_COLORS[k]);});
   // (1.5.25) the blind spot sign's colour (ours and the lane); its note moved down beside the status
   cv.text(tr('Blind spot colour'),100,428,22,'#f3f5f7',{literal:true});
-  [['white','White'],['blue','Blue']].forEach((o,i)=>this.button(cv,local,tr(o[1]),300+i*252,392,240,48,()=>set('hudTurnBlindColor',o[0]),cfg.hudTurnBlindColor===o[0],'blindcolor-'+o[0]));
+  [['white','White'],['blue','Blue']].forEach((o,i)=>this.button(cv,local,tr(o[1]),300+i*132,392,124,48,()=>set('hudTurnBlindColor',o[0]),cfg.hudTurnBlindColor===o[0],'blindcolor-'+o[0]));
+  // (1.8.4, the user) its picture as before 1.7.61
+  {const old=cfg.hudTurnBlindLook==='old';this.button(cv,local,tr('Earlier look')+': '+tr(old?'On':'Off'),564,392,244,48,()=>set('hudTurnBlindLook',old?'new':'old'),old,'blind-old');}
   cv.text(tr('Shown on the HUD whenever a turn signal or the hazards flash; not in a mode on the stock display.'),560,476,17,'#91a1b6',{literal:true});
   // the blind spot warning (the door mirror lamps, read from the car while the engine runs); its signs are placed in
   // the same Position / size as the arrows, as parts of their own

@@ -61,7 +61,7 @@ function rows(E, f) {
     }
     if (f.key === 'Weather') { own('나오는 때', 'hudWeather'); pick('모양', 'hudWeatherStyle', [['box', '네모 상자'], ['text', '글자만']], { set: (id) => E.put(Object.assign(id === 'box' && cfg.hudBadgeBox === 'off' ? Box.weather(cfg, 'on') : {}, { hudWeatherStyle: id })) }); if (cfg.hudBadgeBox === 'off') out[out.length - 1].list.forEach((x) => { x.on = x.id === 'text'; }); pick('기온 글자', 'hudWeatherTemp', [['same', '같은 크기'], ['big', '더 크게']]); }
     if (f.key === 'Turn') { pick('모양', 'hudTurnStyle', [['arrow', '화살표'], ['chevron3', '<<<  >>>'], ['chevron', '<  >']]); colour('색', 'hudTurnColor', D.TURN_COLORS); }
-    if (f.key === 'Blind') colour('색', 'hudTurnBlindColor', { blue: '#3d9bff', white: '#f4f7fb' });
+    if (f.key === 'Blind') { colour('색', 'hudTurnBlindColor', { blue: '#3d9bff', white: '#f4f7fb' }); out.push({ type: 'switch', name: '구버전 그림', on: cfg.hudTurnBlindLook === 'old', set: (on) => E.put({ hudTurnBlindLook: on ? 'old' : 'new' }) }); }
     E.sides(f).forEach((s) => out.push({ type: 'switch', name: /Left$/.test(s.key) ? '왼쪽' : '오른쪽', on: s.on, set: (on) => E.toggle(s.id, on) }));
     if (f.key === 'Direction') { pick('나오는 주행 모드', 'navDisplayMode', [['all', '모든 모드'], ['excludeSport', '스포츠 빼고']]); pick('화살표 모양', 'navArrowStyle', [['icon', '3D'], ['drawn', '기본'], ['glow', '글로우']]); colour('화살표 색', 'navColor', D.NAV_COLORS); flip('거리 칸', 'navSteps'); flip('가까우면 빨강', 'navNear');
         const ON = [['on', '켜짐'], ['off', '꺼짐']]; pick('다다음 안내', 'navThen', ON); pick('경로 재탐색 알림', 'navReroute', ON); }
