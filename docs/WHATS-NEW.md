@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.10: Simple headway shows the distance only
+
+- Lead-car headway on **Simple** shows only the distance, large, without the seconds. For the seconds choose **Detailed**, which is as before.
+- The colours, the bar and the moving-off alert stay. The phone app 1.70 draws it the same. Not yet checked in a car.
+
 ## 1.8.9: choose the car of the lead-car headway
 
 - The **Earlier look** button of Lead-car headway is **Choose the car** now: Shaded, Earlier, Single colour, Lane Basic, Lane Basic+ or Lane 8-bit, chosen from pictures. Only the picture changes.

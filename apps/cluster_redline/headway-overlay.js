@@ -15,8 +15,8 @@ function content(v,mode) {
     // (1.5.25, the user) Usual colour white: the safe step white, amber and red as before
     const color=v.level!=='red'&&v.level!=='amber'&&v.white?WHITE:COLORS[v.level]||COLORS.ok,gap=Math.round(v.gap)+' m';
     const closing=mode==='detail'&&v.closing!==null&&Math.abs(v.closing)>=0.5?fmtClosing(v.closing):null;
-    // below 12 km/h there is no time gap: the distance takes the big place
-    return v.headway!==null?{big:v.headway.toFixed(1)+'s',dist:gap,closing,color}:{big:gap,dist:null,closing,color};
+    // below 12 km/h there is no time gap: the distance takes the big place; (1.8.10, the user) in Simple always, no seconds
+    return v.headway!==null&&mode==='detail'?{big:v.headway.toFixed(1)+'s',dist:gap,closing,color}:{big:gap,dist:null,closing,color};
 }
 // The car ahead seen from behind in the colour step, the time gap
 // beside it; the gap as a bar under them, then the distance and the
