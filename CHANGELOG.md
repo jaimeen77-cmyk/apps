@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.8 (the lane value check taken off; phone app and helper unchanged)
+
+- The user: the Lane value check (1.7.83) did its work and is gone from QR log collection, with the app's `lane-check.js`. Where it was on, the record stops; **Delete logs** still takes a nav-capture.log left behind.
+- What it found, in a log of a CarPlay drive (2027-01-02): each of the 1319 lane values read to its last byte has nothing that tells the lanes that fit the route apart. The recommended index was the rightmost of them in all 20 scenes with more than one, and `LaneGuiding.laneGuiding` stayed empty while CarPlay guided. The lane CarPlay recommends does not reach the car, so its lanes stay lit alike (1.7.82); the car's own navigation keeps the tile.
+- The helper's lanes-only capture stays in it, asked by nobody. Tests: `lane-check`, `electric-check`, `worker`, `worker-navigation`.
+
 ## HUD Redline 1.8.6 (the clock no longer goes to UTC after a reset or a favorite)
 
 - A cafe report: the clock layout showed UTC on the HUD while the car's own clock was right. In the Korean edition **Reset all settings**, loading a favorite saved without a clock time chosen, and importing a settings file wrote the default `clockZone: 'auto'`, which was read as "Head unit time" chosen by hand; the head unit's own clock runs in UTC.

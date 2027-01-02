@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.8: the lane value check is gone
+
+- **Lane value check** is off the QR log collection screen. Its record showed that the lane a CarPlay navigation recommends does not reach the car.
+- With CarPlay all lanes that fit the route stay lit alike, as before; the recommended lane is marked with the car's own navigation only.
+- **Delete logs** takes a record left over. The lead-car helper and the phone app are unchanged.
+
 ## 1.8.6: the clock no longer goes to UTC
 
 - In the Korean edition the clock on the HUD and the cluster went to UTC after a reset of all settings, a favorite or an imported settings file. Cars already showing UTC are right again after the update.
