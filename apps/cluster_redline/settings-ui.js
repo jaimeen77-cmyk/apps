@@ -470,7 +470,7 @@ class SettingsPage{
   else if(item.key==='hudDoorAlert')this.open='door';
   else if(item.key==='overlap')this.open='overlap';
   else if(item.key==='evening')this.open='evening';
-  else if(item.key==='phoneApp'){this.shareIndex=0;this.settings.set('msgPageUntil',Date.now()+30*60000);this.open='phoneApp';}
+  else if(item.key==='phoneApp'){this.shareIndex=0;this.settings.set('msgPageUntil',Date.now()+30*60000);this.choice=this.config().hudMsg==='on'?1:0;this.open='phoneApp';}
   else if(item.key==='setupHelper'){this.openHelper(false);return;}
   else if(item.key==='driverProfiles')this.open='driver';
   else if(item.key==='navDisplayMode')this.open='navMode';
@@ -1411,7 +1411,8 @@ class SettingsPage{
  drawMsg(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on';
   cv.text(tr('Phone link'),100,126,32,'#ef4050',{literal:true});
-  this.carLink(cv,local,on?'On / off, QR, weather, battery':'Phone link is off. Switch it on',84,146,640,56,'cgSound','carPhone');
+  if(on||this.bcEdit)this.carLink(cv,local,on?'QR, weather, battery':'Phone link is off. Switch it on',84,146,640,56,'cgSound','carPhone');
+  else this.button(cv,local,tr('Phone link is off. Switch it on')+' ›',84,146,640,56,()=>this.carGo(null,'phoneApp'),false,'go-phoneApp',22);
   this.button(cv,local,tr('Test message'),740,146,250,56,()=>{if(!on)return;if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');set('msgTestAt',Date.now());},false,'msg-test');
   cv.text(tr('Shown on the HUD'),100,232,20,'#f3f5f7',{literal:true});
   // (1.7.74) the link itself, its QR, the weather and the battery: Car settings (settings-car.js drawCarPhone)
@@ -1435,15 +1436,17 @@ class SettingsPage{
   this.drawQr(cv,APP_URL,226,192,235);
   ['Scan it with the phone\'s camera','Open the file and install it','Over the phone\'s own internet','Android 8.0 or later'].forEach((t,i)=>line(t,364,228+i*40,20,i<2?'#f3f5f7':'#91a1b6'));
   line('2. Link it to the car',680,178,26,'#ffffff',{font:'bold'});
+  // (1.8.15, the user) Phone link's own Off / On here, no longer under Car settings; Off forgets the schedule kept from the phone
+  line('Phone link',1164,180,20,'#f3f5f7',{align:'right'});
+  [['off','Off'],['on','On']].forEach((q,i)=>this.button(cv,local,tr(q[1]),1180+i*174,150,166,50,()=>{if(q[0]==='off'&&on)this.settings.set('planClearAt',Date.now());this.settings.set('hudMsg',q[0]);this.changed();},on===(q[0]==='on'),'msg-'+q[0]));
   let why='';
-  if(!on){line('Phone link is off. Switch it on to see the QR and the digits.',680,232,22,'#f3f5f7');
-   this.button(cv,local,tr('Switch Phone link on'),680,262,420,70,()=>{this.settings.set('hudMsg','on');this.changed();},false,'app-link');}
+  if(!on)line('Phone link is off. Switch it on to see the QR and the digits.',680,262,22,'#f3f5f7');
   else{why=this.pageQr(cv,local,'msg#k='+(m&&m.key||''),'msg',ready,null,{cx:792,y:192,max:205});
    if(!why&&!m)why=tr('Lead-car helper 0.15.0 needed (update the app in the Store)');
-   ['Connect the phone to the car\'s Wi-Fi','Scan the QR, press the second button there'].forEach((t,i)=>line(t,924,212+i*32,20,'#f3f5f7'));
+   ['Connect the phone to the car\'s Wi-Fi','Scan the QR, press the second button there'].forEach((t,i)=>line(t,924,236+i*30,20,'#f3f5f7'));
    const dg=!why&&ready&&m.digits;
-   if(dg){line(dg.paired?'Phone registered':dg.code?'No QR? Find the car in the phone app, then type':'Wrong too often: open this screen again',924,298,19,dg.paired?'#5fcf86':'#c1cddd');
-    if(dg.code)cv.text(dg.code.slice(0,3)+' '+dg.code.slice(3),924,364,56,'#ffffff',{literal:true,font:'bold'});}
+   if(dg){line(dg.paired?'Phone registered':dg.code?'No QR? Find the car in the phone app, then type':'Wrong too often: open this screen again',924,310,19,dg.paired?'#5fcf86':'#c1cddd');
+    if(dg.code)cv.text(dg.code.slice(0,3)+' '+dg.code.slice(3),924,370,56,'#ffffff',{literal:true,font:'bold'});}
    if(!why)line('This QR hands out the app too (no internet needed)',924,412,18,'#91a1b6');}
   const heard=on&&this.phoneHeard();
   if(on)cv.text(why||tr(heard?'Phone connected':'Waiting for the phone'),100,488,21,heard&&!why?'#5fcf86':'#ffad45',lit);

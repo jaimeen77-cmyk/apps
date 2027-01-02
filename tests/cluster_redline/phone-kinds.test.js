@@ -25,7 +25,7 @@ function make(o) {
 }
 // Phone link off: none of them is on; one switched on comes alone, two come together
 {
-    const off = P.settings({}); assert(['Kakao', 'Sms', 'Tel'].every((k) => !AB.featureOn(off, part(k)))); const r = AB.switched(off, part('Sms'), true, {}); assert.deepStrictEqual([r.values.hudMsg, of(r.values)], ['on', 'off,on,off']);
+    const off = P.settings({ hudMsg: 'off' }); assert(['Kakao', 'Sms', 'Tel'].every((k) => !AB.featureOn(off, part(k)))); const r = AB.switched(off, part('Sms'), true, {}); assert.deepStrictEqual([r.values.hudMsg, of(r.values)], ['on', 'off,on,off']);
     const c = make({ hudMsg: 'off' }); M.step(c.p, 'place', 'hud', 'mode-common'); c.flip('Kakao', 'Tel'); assert.strictEqual(c.v.hudMsg, 'on'); assert.strictEqual(of(P.settings(c.v)), 'on,off,on');
 }
 // a drive mode: only that one there, named and marked; the common screen and the other modes stay, and (1.7.26) are not followed later

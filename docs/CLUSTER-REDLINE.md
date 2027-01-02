@@ -124,7 +124,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.84**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.85**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
 4. Open the app: **v1.7.97** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
@@ -230,7 +230,7 @@ What the car has only one of is in one place: **Basic settings → Car settings*
 |---|---|
 | Car and units | vehicle type, power and torque unit, shift alert ([4-4](#4-4-vehicle-type-and-units)), lead-car distance correction and unit ([headway](#lead-car-headway)), iDrive version (the order of the BC pages), clock time |
 | App and driver | app operation, settings per driver ([4-1](#4-1-settings-per-driver-and-greetings)), evening mode ([4-7](#4-7-evening-mode)) |
-| Sounds, phone, music | alert sounds ([alert sounds](#alert-sounds)), phone link on / off, QR, weather, battery ([4-7-1](#4-7-1-phone-link-android)), centre-box USB music, lyrics timing |
+| Sounds, phone, music | alert sounds ([alert sounds](#alert-sounds)), the phone link's weather, battery and QR ([4-7-1](#4-7-1-phone-link-android)), centre-box USB music, lyrics timing |
 | HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); a song without lyrics on the cluster (with the cluster's menu on) |
 | Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration and movement |
 
@@ -844,7 +844,7 @@ Since 1.6.29. Basic → Car settings → App and driver → **Evening mode** (in
 
 ### 4-7-1. Phone link (Android)
 
-(1.6.65, helper 0.15.0) An Android phone's **KakaoTalk, text messages, calls, weather and battery** on the HUD. Off by default; called Messages · calls before 1.6.83. Five buttons switch each on or off; only the weather is off at first.
+(1.6.65, helper 0.15.0) An Android phone's **KakaoTalk, text messages, calls, weather and battery** on the HUD. On from the start since 1.8.15 (off before); a car where it was switched off stays off. Called Messages · calls before 1.6.83. Five buttons switch each on or off; only the weather is off at first.
 
 ![A message on the HUD](../screenshots/whats-new/1.6.88/message-en.jpg)
 
@@ -853,7 +853,7 @@ The pictures are drawn by the app's own code, with example names and texts.
 **Once**
 
 1. Connect the phone to the car's Wi-Fi (hotspot).
-2. **Basic -> Android app download** (1.7.43): press **Switch Phone link on** and scan the QR on the right. **Basic -> Car settings -> Sounds, phone, music -> Phone link -> On** shows the same one. To get only the app first, over the phone's own internet, scan the QR on the left.
+2. **Basic -> Android app download** (1.7.43): scan the QR on the right. **Phone link Off / On** at the top right of that screen (1.8.15) switches the link. **Basic -> Car settings -> Sounds, phone, music -> Phone link** shows the same QR. To get only the app first, over the phone's own internet, scan the QR on the left.
 
    ![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
 
@@ -1037,7 +1037,7 @@ This is for HUD Redline 1.6.99 and HUD Message app 1.13 or later. The pictures a
 | HUD Redline 1.6.99 or later | the top right of the car app |
 | Lead-car helper 0.15.15 or later | updated in the Store together with HUD Redline |
 | HUD Message app 1.13 or later (Android) | the phone app's **연결** (Connection) tab |
-| The phone connected to the car | connect the phone to the car's Wi-Fi and switch on **Phone link** in the car |
+| The phone connected to the car | connect the phone to the car's Wi-Fi with **Phone link** on in the car (on from the start since 1.8.15) |
 | BC mode | **HUD display setting**: press the drive mode you use and choose **BC mode** |
 
 Installing the phone app and connecting it for the first time is in the [installation guide](INSTALL-HUD-REDLINE.md#step-4-install-the-hud-message-app-android-phone). Making and saving screens works without the car. The connection is needed only when you press **From phone**.

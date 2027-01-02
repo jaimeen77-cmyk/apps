@@ -11,10 +11,10 @@ const KO={
  'Car, app, sounds, HUD, turn zoom map':'차량 · 앱 · 소리 · HUD · 확대지도', 'Car settings':'차량 설정','Car and units':'차량 · 단위','App and driver':'앱 · 운전자','Sounds, phone, music':'소리 · 전화기 · 음악','HUD and cluster':'HUD · 계기판','Cameras and turn zoom map':'카메라 · 확대지도',
  'One for the car':'전역','Common + own':'공통+개별','Each its own':'개별','The same in every drive mode and BC page':'모든 모드와 BC 화면에 똑같이 적용돼요',
  'One in the car: the same in every drive mode and BC page':'차에 하나만 있어요. 모든 모드와 BC 화면에 똑같이 적용돼요','The common one, and a drive mode or BC page set apart keeps its own':'모든 모드 공통으로 쓰고, 따로 꾸민 모드와 BC 화면은 각자 다르게 둘 수 있어요','Each drive mode and BC page has its own (HUD and cluster display setting)':'모드와 BC 화면마다 따로 있어요 (HUD · 계기판 표시 설정)',
- 'Lead-car distance: correction and unit':'앞차 거리 보정 · 단위','Phone link: on / off, weather, battery':'전화기 연동 · 날씨 · 폰 배터리','Lyrics timing and fetching':'가사 시간 맞춤 (모든 노래)','0-100 runs':'제로백 기록','Turn zoom map: navigation app':'확대지도 · 내비 선택','Turn zoom map: calibration':'확대지도 · 칼리브레이션','Turn zoom map: movement':'확대지도 · 지도 움직임',
+ 'Lead-car distance: correction and unit':'앞차 거리 보정 · 단위','Phone link: weather, battery, QR':'전화기 연동: 날씨 · 폰 배터리 · QR','Lyrics timing and fetching':'가사 시간 맞춤 (모든 노래)','0-100 runs':'제로백 기록','Turn zoom map: navigation app':'확대지도 · 내비 선택','Turn zoom map: calibration':'확대지도 · 칼리브레이션','Turn zoom map: movement':'확대지도 · 지도 움직임',
  'Centre-box USB music':'센터박스 USB 음악','BC page at the app start':'앱 시작할 때 BC 화면','The last page':'마지막 화면부터','Page 1':'1번부터','Applies to: this screen only':'적용: 이 화면만','Applies to: all modes common':'적용: 모든 모드 공통','Cluster music: a song without lyrics':'계기판 음악 · 가사 없는 노래','Cover with the title':'앨범과 제목','Navigation app':'내비 선택','Zoom and place for each app':'내비마다 배율 · 위치','Check required':'확인 필요',
  'The BC pages and their order follow it.':'BC 화면의 종류와 순서가 이 값을 따라요.','For the clock on the HUD and the cluster, and the 0-100 runs.':'HUD와 계기판의 시계, 제로백 기록의 시간에 쓰여요.','Turn it on if the music from the USB inside the centre box does not show.':'센터박스 안 USB 음악이 안 나오면 켜세요.','The helper reads 3 more USB places, then keeps the one with the song (about 7-20 MB).':'도우미가 USB 자리 3곳을 더 읽고, 곡이 나온 곳만 남겨요 (메모리 약 7~20 MB).','Only where the next start of the app begins.':'앱이 다음에 켜질 때 어느 화면부터 셀지만 정해요.',
- 'in Car settings':'차량 설정에서','Correction and unit':'보정 · 단위','On / off, QR, weather, battery':'켜기 · QR · 날씨 · 폰 배터리','Phone link is off. Switch it on':'연동이 꺼져 있어요. 켜기','App, calibration, movement':'내비 · 칼리브레이션 · 지도 움직임','Taken from the phone':'폰에서 받을 것 (누르면 켜지고 꺼집니다)','KakaoTalk, texts, calls: in HUD lamps':'카톡 · 문자 · 전화는 HUD 표시등에서',
+ 'in Car settings':'차량 설정에서','Correction and unit':'보정 · 단위','QR, weather, battery':'QR · 날씨 · 폰 배터리','Phone link is off. Switch it on':'연동이 꺼져 있어요. 켜기','App, calibration, movement':'내비 · 칼리브레이션 · 지도 움직임','Taken from the phone':'폰에서 받을 것 (누르면 켜지고 꺼집니다)','KakaoTalk, texts, calls: in HUD lamps':'카톡 · 문자 · 전화는 HUD 표시등에서',
  'The app you guide with on each connection: the map is cut out with that app\'s calibration.':'연결마다 길안내에 쓰는 내비예요. 그 내비의 칼리브레이션 값으로 지도를 잘라내요.',
  // (1.7.46) zoom-map.js, settings-ui.js: the turn zoom map
  'Turn zoom map':'확대지도',
@@ -77,7 +77,7 @@ const KO={
  'Needs Phone link on (Car settings) and the phone app 1.4':'차량 설정의 전화기 연동을 켜고 폰 앱 1.4가 필요합니다','Nothing from the phone yet (app 1.4, calendar allowed)':'아직 폰에서 받은 일정이 없습니다 (앱 1.4, 캘린더 허용)',
  // (1.6.65) phone-message.js
  'Received':'받은 메시지',
- 'Android app download':'안드로이드 앱 다운로드','Download the APK · link it to the car':'APK 받기 · 차량 연동','1. Download the app':'1. 앱 받기 (APK)','2. Link it to the car':'2. 차량 연동','Scan it with the phone\'s camera':'폰 카메라로 QR을 찍으세요','Open the file and install it':'받은 파일을 열어 설치하세요','Over the phone\'s own internet':'폰 인터넷으로 받습니다','Android 8.0 or later':'안드로이드 8.0 이상','Phone link is off. Switch it on to see the QR and the digits.':'전화기 연동이 꺼져 있습니다. 켜면 QR과 숫자가 나옵니다.','Switch Phone link on':'전화기 연동 켜기','Connect the phone to the car\'s Wi-Fi':'폰을 차 Wi-Fi에 연결하세요','Scan the QR, press the second button there':'QR을 찍고 \'설치한 앱에 연결하기\'를 누르세요','This QR hands out the app too (no internet needed)':'인터넷이 없으면 이 QR로도 앱을 받을 수 있습니다','Waiting for the phone':'폰 연결을 기다리는 중',
+ 'Android app download':'안드로이드 앱 다운로드','Download the APK · link it to the car':'APK 받기 · 차량 연동','1. Download the app':'1. 앱 받기 (APK)','2. Link it to the car':'2. 차량 연동','Scan it with the phone\'s camera':'폰 카메라로 QR을 찍으세요','Open the file and install it':'받은 파일을 열어 설치하세요','Over the phone\'s own internet':'폰 인터넷으로 받습니다','Android 8.0 or later':'안드로이드 8.0 이상','Phone link is off. Switch it on to see the QR and the digits.':'전화기 연동이 꺼져 있습니다. 켜면 QR과 숫자가 나옵니다.','Connect the phone to the car\'s Wi-Fi':'폰을 차 Wi-Fi에 연결하세요','Scan the QR, press the second button there':'QR을 찍고 \'설치한 앱에 연결하기\'를 누르세요','This QR hands out the app too (no internet needed)':'인터넷이 없으면 이 QR로도 앱을 받을 수 있습니다','Waiting for the phone':'폰 연결을 기다리는 중',
  'Phone link':'전화기 연동','As set now':'지금 설정대로','Phone battery':'폰 배터리','Shown on the HUD':'HUD에 띄울 것 (누르면 켜지고 꺼집니다)','Phone connected':'폰 연결됨','no weather yet':'날씨 아직 없음','just now':'방금','Cloudy':'흐림','Rain ahead':'비 소식','Snow ahead':'눈 소식','soon':'곧 시작','in about 1 hour':'1시간쯤 뒤','{n} % left':'{n}% 남음','From the phone while it is connected':'폰이 연결되면 폰에서 받음',
  'Weather: now, rain and snow ahead. The car\'s rough place goes to Open-Meteo. Battery: once at 15 %':'날씨: 지금 날씨와 비·눈 소식. 차의 대략 위치가 Open-Meteo로 나갑니다. 배터리: 15%에서 한 번 알림',
  'Android: connect the phone to the car\'s Wi-Fi, scan the QR, install the app, press Connect':'안드로이드폰을 차 Wi-Fi에 연결하고 QR을 찍어 앱을 설치한 뒤 연결하기를 누르세요',
@@ -85,7 +85,7 @@ const KO={
  'Android phones only: KakaoTalk, text messages, who calls.':'안드로이드폰 전용입니다. 카톡, 문자, 전화 온 사람이 HUD에 뜹니다.',
  '2. Scan the QR, install the app, then press Connect on the page':'2. QR을 찍어 앱을 설치하고, 그 페이지에서 연결하기를 누르세요',
  'Right roller: press to open, turn to scroll, press to close, hold to reply.':'핸들 오른쪽 롤러: 누르면 열림, 돌리면 글 이동, 다시 누르면 닫힘, 길게 누르면 답장',
- 'Turn it on to see the QR.':'켜면 QR이 나옵니다.',
+ 
  'Lead-car helper 0.15.0 needed (update the app in the Store)':'앞차 도우미 0.15.0이 필요합니다(Store에서 앱 업데이트)',
  'not paired':'연결 안 된 폰',
  'Roller':'롤러',
