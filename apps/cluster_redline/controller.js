@@ -256,7 +256,7 @@ class Controller {
         if (this.previous && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (!this.previous && !this.ownsUpload && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if(painter.createCache){if(!this.renderCache)this.renderCache=painter.createCache();Object.defineProperty(d,'renderCache',{value:this.renderCache,enumerable:false});}
-        const pt = typeof process !== 'undefined' && process.cpuUsage ? { c: process.cpuUsage() } : null;   // (1.5.75) a repaint's CPU and count (work-meter.js)
+        let pt = null; try { pt = typeof process !== 'undefined' && process.cpuUsage ? require('./work-meter').start() : null; } catch (e) {}   // (1.5.75) a repaint's CPU and count (work-meter.js)
         // (1.5.100) the repaint by stage while the probe log is on ('rp:' parts): draw, compare, send, copy
         let rp = () => {}; try { rp = require('./work-meter').laps(require('./repaint-why').isOn(), 'rp:'); } catch (e) {}
         const canvas = painter.draw(d), source=canvas.d; rp('draw');

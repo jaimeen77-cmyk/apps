@@ -5,13 +5,16 @@
 // cover is the kit, the car's signals and the threads. Sent with the memory report while the probe log is on.
 // (1.5.75; probe-12: 'frame' 65 % of a core while the app's whole CPU was 20 %, the head unit busy at 97 %) the parts in
 // CPU time (process.cpuUsage), not clock time, which counted the time the app waited for a free core; and how many times.
-let ms = {}, n = {}, prev = null;
+let ms = {}, n = {}, prev = null, on = true;
+// (1.8.13) only the probe log reads it: with that off nothing is measured (reading the CPU time at every car signal, frame
+// and repaint was itself about a twentieth of the app's work on a PC)
+function setOn(v) { v = !!v; if (v === on) return; on = v; ms = {}; n = {}; prev = null; }
 /** A mark to measure from: {c: process.cpuUsage()}, or null without a process (the settings screen's test box). */
-function start() { try { return { c: process.cpuUsage() }; } catch (e) { return null; } }
-/** Adds the CPU (or, for a process.hrtime() mark, the clock time) since t0 to the part name, once more. */
-function add(name, t0) { if (!t0) return; try { let v;
+function start() { if (!on) return null; try { return { c: process.cpuUsage() }; } catch (e) { return null; } }
+/** (also: the same time under a second name.) Adds the CPU (or, for a process.hrtime() mark, the clock time) since t0 to the part name, once more. */
+function add(name, t0, also) { if (!t0) return; try { let v;
     if (t0.c) { const c = process.cpuUsage(); v = (c.user - t0.c.user + c.system - t0.c.system) / 1000; } else { const d = process.hrtime(t0); v = d[0] * 1e3 + d[1] / 1e6; }
-    ms[name] = (ms[name] || 0) + v; n[name] = (n[name] || 0) + 1; } catch (e) {} }
+    (also ? [name, also] : [name]).forEach((k) => { ms[k] = (ms[k] || 0) + v; n[k] = (n[k] || 0) + 1; }); } catch (e) {} }
 // (1.5.82, probe-4: the JS thread steady at 18-25 %, the jumps all in the other threads, 30-59 %, with the app 20-40 MB
 // bigger for a moment) V8's collections watched (perf_hooks, Node 8.5+): the minor and the major ones, how many and how
 // long the JS thread stood for them, from the first report on (the probe log on)
@@ -37,4 +40,4 @@ function take() {
     const parts = Object.keys(ms).map((k) => [k, Math.round(ms[k] * 10) / 10, n[k] || 0]); ms = {}; n = {};
     return { cpu, parts };
 }
-module.exports = { start, add, count, laps, take };
+module.exports = { setOn, start, add, count, laps, take };

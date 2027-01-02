@@ -70,7 +70,9 @@ function key(s,d){
   values.push(configToken(c,d));
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */
   const k=d==='hud'&&NO_RPM.indexOf(c.hudDesign)>=0&&typeof s.rpm==='number'?Object.assign({},s,{rpm:s.rpm>=c.maxRpm-50?c.maxRpm:0}):s;
-  D.partsFor(d,c).forEach(p=>{if(!D.partHidden(c,d,p.key))values.push(partKey(k,d,p.key));});
+  /* (1.8.13) the default design's readouts are not on a Redline layout, which has its own in its key below: theirs repainted it once more, a moment later, for the same picture */
+  const own=!c[d+'Design']||c[d+'Design']==='own';
+  D.partsFor(d,c).forEach(p=>{if((own||!/^(?:RlRead[A-D]|Aux(?:Left|Right))$/.test(p.key))&&!D.partHidden(c,d,p.key))values.push(partKey(k,d,p.key));});
   /* (1.5.73, the user: no RPM gauge on the screen, still the CPU) a Redline layout switched off (its RPM gauge row hidden) draws nothing: its rpm repainted the display for nothing */
   if(c[d+'Design']&&c[d+'Design']!=='own'&&!c[d+'RpmGaugeHidden'])values.push(['redline',require('./redline-hud').key(k,d)]);
  }

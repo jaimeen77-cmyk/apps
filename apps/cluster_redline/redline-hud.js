@@ -67,7 +67,9 @@ function readouts(state,d){
   else if(id==='avgSpeed')value=isNum(v.avgSpeed)?String(Math.round(v.avgSpeed)):'--';
   else if(id==='tripTime')value=isNum(v.tripTime)?Math.floor(v.tripTime/60)+':'+String(v.tripTime%60).padStart(2,'0'):'--:--';
   // a gauge's fraction and ends, for layouts that draw bars in gauge mode (Sport dial)
-  let frac=null,lo=null,hi=null,unit='';try{const m=AD().metric(state,id);unit=m.unit||'';if(isNum(m.value)&&isNum(m.maximum)&&m.maximum>(m.minimum||0)){lo=m.minimum||0;hi=m.maximum;frac=Math.max(0,Math.min(1,(m.value-lo)/(hi-lo)));}}catch(e){}
+  // (1.8.13) read only where a bar or a meter is drawn, in steps of 1/400 as the app's own layout has it (aux-draw.js): a value
+  // that moved less than what is shown repainted the whole display up to 12 times a second
+  let frac=null,lo=null,hi=null,unit='';try{const m=AD().metric(state,id);unit=m.unit||'';if((a.mode==='gauges'||style(cfg,d)==='vu')&&isNum(m.value)&&isNum(m.maximum)&&m.maximum>(m.minimum||0)){lo=m.minimum||0;hi=m.maximum;frac=AD().step(Math.max(0,Math.min(1,(m.value-lo)/(hi-lo))));}}catch(e){}
   return {id,label:label(id),value,tone,gauge:a.mode==='gauges',frac,lo,hi,unit};
  });
 }
@@ -360,17 +362,19 @@ function placed(state,layout,d,face0){
 // (1.6.44) Route & standstill: the revs count only while driving, in the steps its bottom line draws
 const guideRevs=f=>{const G=require('./guide-face');return G.moving(f.guide)?G.revs(f):null;};
 const musicKey=f=>f.opts.style==='music'?f.music:null;
+// (1.8.13) Music and No layout draw no readouts: theirs repaint nothing
+const readsKey=f=>['music','none'].includes(f.opts.style)?null:f.readouts;
 // (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
 const tyreKey=f=>f.opts.style!=='tyres'?[]:['FL','FR','RL','RR'].map(w=>{const t=(f.tyres.temp||{})[w],b=(f.tyres.bar||{})[w];return [isNum(t)?Math.round(t):null,isNum(b)?Math.round(b*14.5038):null];});
 const MODE_COLOUR=['calm','music','aux','compass'];
 const lanesKey=(f,id)=>{const all=id==='lanes',on=k=>all||id===k;return JSON.stringify([id,on('pic')?f.lanes.id:0,on('speed')?[f.speed,!!f.lanes.sample]:0,on('gear')?[f.d.gear,f.d.stage,f.mode]:0,all?f.readouts:/^read/.test(id)?f.readouts['ABCD'.indexOf(id[4])]||null:0,language()]);};   // what one place, or all, repaints for
-function key(state,d){const f=frame(state,0,d);if(f.lanes)return lanesKey(f,'lanes');if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.old,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),f.ev,MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie,tyreKey(f)]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
+function key(state,d){const f=frame(state,0,d);if(f.lanes)return lanesKey(f,'lanes');if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.old,f.d,f.shift,f.redline,f.max,f.cue,f.blink,readsKey(f),f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),f.ev,MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie,tyreKey(f)]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.
 const GEAR_FOLLOWS_REVS=['ramp','classic'],gearByRevs=f=>GEAR_FOLLOWS_REVS.includes(f.opts.style)||f.old&&f.opts.style==='sportdial';   // (the earlier Sport dial's gear flashes at the change point)
 function keys(state,d){
- const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.old,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f),f.nixie].concat(f.ev?[f.ev]:[]));
+ const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.old,f.d,f.shift,f.redline,f.max,f.cue,f.blink,readsKey(f),f.mode,f.drive,f.tone,f.eco,musicKey(f),f.nixie].concat(f.ev?[f.ev]:[]));
  const base=[st,f.old,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone,f.nixie],memo={};
  return id=>{if(memo[id])return memo[id];let v;
   if(id==='mark')v='mark';   // always the same picture
