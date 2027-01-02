@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.11: the start's alerts do not come again at auto start-stop
+
+- **On a car with the Comfort app** the tyre pressure, ice, cold tyres, warm-up and low battery alerts come again only after the car was switched off and on (carOn). Before, an auto start-stop stop of over a minute counted as a new drive.
+- Without Comfort nothing changes. Helper and phone app unchanged. Not yet checked in a car.
+
 ## 1.8.10: Simple headway shows the distance only
 
 - Lead-car headway on **Simple** has no seconds: the car in the middle, a line as wide as the car and the distance under it. The line's colour, not its length, says how close; too close, there are three red lines, each longer than the one above. **Moving off** is drawn as in Detailed, the word to the right of the car. For the seconds choose **Detailed**, which is as before.

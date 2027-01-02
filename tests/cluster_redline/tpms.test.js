@@ -46,7 +46,7 @@ assert.strictEqual(T.shown(2.3, 'psi'), '33'); assert.strictEqual(T.shown(2.3, '
   assert(DC.STRETCH.includes('hudTpms')); }
 // the worker: the alert, the badge, the warm-up badge giving way
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
-  assert(/tpmsNow = live && config\.appEnabled \? tpmsAlert\.tick\(config, auxNow && auxNow\.tyrePressure, driveOn, at\) : null;/.test(src));
+  assert(/tpmsNow = live && config\.appEnabled \? tpmsAlert\.tick\(config, auxNow && auxNow\.tyrePressure, driveOn, at, offDrive\) : null;/.test(src));
   assert(/tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow, dpf: dpfNow \}/.test(src), '(1.6.8) in the danger alerts'); }
 // the settings screen (with a built stage)
 if (process.argv[2]) {

@@ -8,6 +8,7 @@
 // RESET_MS starts a new drive.
 // (1.7.2, the user) hudWarmShow '10s': the badge for SHOW_MS a drive, from when it first shows; the red zone stays until warm.
 // (1.7.11, the user) the badge is one of the danger alerts (danger-hud.js): in their place, size and look, in turn with them.
+const { ended } = require('./drive-start');
 const DW = 270, DH = 96, RESET_MS = 60000, SHOW_MS = 10000, BLUE = [61, 139, 255];
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');
 class WarmUp {
@@ -15,8 +16,8 @@ class WarmUp {
     /** The badge shows now. */
     seen(now) { if (this.firstAt === null) this.firstAt = now; }
     /** { oil, target, rpm } while warming up, else null; done: true with it once the badge has had its 10 s. oil: °C or null; engineOn: the engine runs now. */
-    tick(cfg, oil, engineOn, now) {
-        if (!engineOn) { if (this.offSince === null) this.offSince = now; else if (now - this.offSince >= RESET_MS) { this.warm = false; this.firstAt = null; } return null; }
+    tick(cfg, oil, engineOn, now, off) {
+        if (!engineOn) { if (this.offSince === null) this.offSince = now; if (ended(off, this.offSince, now, RESET_MS)) { this.warm = false; this.firstAt = null; } return null; }
         this.offSince = null;
         if (cfg.hudWarm !== 'on' || typeof oil !== 'number' || !isFinite(oil)) return null;
         const target = cfg.hudWarmOil || 80;

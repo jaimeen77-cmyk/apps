@@ -38,7 +38,7 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
   assert.deepStrictEqual(DC.WARM_PARTS.map((p) => p.key), ['Warm']); assert(DC.STRETCH.includes('hudWarm')); }
 // the worker: the state, the view handed to the screens, the badge, the status
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
-  assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at\) : null;/.test(src));
+  assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at, offWarm\) : null;/.test(src));
   assert(/controller\.tick\(at, WARM\.warmView\(config, warmNow\)\)/.test(src));
   assert(!/warmOverlay/.test(src), 'no badge of its own'); assert(/warm: warmNow/.test(src), '(1.7.11) in turn with the danger alerts'); }
 // the settings screen (with a built stage)
