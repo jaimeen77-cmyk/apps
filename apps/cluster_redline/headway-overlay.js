@@ -8,13 +8,15 @@
 const W=112,H=60;
 const COLORS={red:'#ff2b3a',amber:'#ff9a1f',ok:'#3ec8f5'},WHITE='#f4f7fb',DIST='#a9c4e6',CLOSE='#f5a742',AWAY='#a9c4e6';
 const fmtClosing=(k)=>{const r=Math.round(k);return (r>0?'+':r<0?'-':'')+Math.abs(r)+' km/h';};
-/** What the badge shows: { big (with its unit), dist, closing, color } (mode: 'simple' or 'detail'). */
+/** What the badge shows: { big (with its unit), dist, closing, color } (mode: 'simple' or 'detail'). (1.8.10, the user)
+ *  Simple has no seconds and so nothing beside the car: the distance under a line. 'Moving off' is the same picture in both. */
 function content(v,mode) {
     // the car ahead pulling away (lead-departure.js, 1.3.87): 'Moving off' in green, the distance under it
     if(v.go)return {big:require('./strings').tr('Moving off'),dist:Math.round(v.gap||0)+' m',closing:null,color:'#3ddc6a'};
     // (1.5.25, the user) Usual colour white: the safe step white, amber and red as before
     const color=v.level!=='red'&&v.level!=='amber'&&v.white?WHITE:COLORS[v.level]||COLORS.ok,gap=Math.round(v.gap)+' m';
     const closing=mode==='detail'&&v.closing!==null&&Math.abs(v.closing)>=0.5?fmtClosing(v.closing):null;
+    if(mode!=='detail')return {big:null,dist:gap,closing:null,color};
     // below 12 km/h there is no time gap: the distance takes the big place
     return v.headway!==null?{big:v.headway.toFixed(1)+'s',dist:gap,closing,color}:{big:gap,dist:null,closing,color};
 }
@@ -26,17 +28,28 @@ const RGB={red:[255,52,58],amber:[255,154,31],ok:[62,200,245]};
 // place then; beside it here, a word a line, as both could not be read) and the two bars under a car too close
 function faintParts(cv,v,x) {
     const a=Math.round(255*require('./faint').ALPHA),o={font:'bold',literal:true};
-    [36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,RGB.red.concat([a])));
+    if(x!==80)[36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,RGB.red.concat([a])));   // (80: Simple, which has none)
     if(!v.depart)return;
     const words=require('./strings').tr('Moving off').split(' ');let size=14;
     while(size>7&&Math.max(...words.map(t=>cv.textWidth(t,size,o)))>W-x)size-=0.5;
     words.forEach((t,i)=>cv.text(t,x,31-(words.length-1-i)*(size+1),size,[61,220,106,a],o));
 }
+// (1.8.10, the user) Simple: the car in the middle (DX further right), a line as wide as the car, always whole, whose colour
+// says how close (three in the red step, each longer than the one above), and the distance under it
+const DX=36,LINE={new:34,old:21,flat:36,basic:30,plus:34,'8bit':33};
+function under(cv,c,v) {
+    const n=LINE[v.old?'old':v.car||'new'];(v.level==='red'?[[34,0.45,2],[38,0.72,2],[42,1,2]]:[[40,1,2.4]]).forEach(([y,p,h])=>cv.roundRect((W-n*p)/2,y,n*p,h,h/2,c.color));
+    const o={font:'bold',literal:true};let size=16;while(size>9&&cv.textWidth(c.dist,size,o)>W-4)size--;
+    require('./bold-text').text(cv,c.dist,(W-cv.textWidth(c.dist,size,o))/2,58,size,'#eef2f6',o);
+    if(v.faint)faintParts(cv,v,80);
+    return cv;
+}
 // (1.8.3, the user: the earlier picture to choose too) as before 1.7.64: the car cut from the user's reference picture, its
 // glow included, and a thin rule with a short stroke of the colour in the bar's place
 function paintOld(cv,v,mode) {
-    const c=content(v,mode),col=c.color,art=require('./hud-art'),name=v.level==='red'||v.level==='amber'?v.level:'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w;
-    art.paint(cv,name,0,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:name==='ok'&&v.white?{tint:'#ffffff'}:undefined);
+    const c=content(v,mode),col=c.color,art=require('./hud-art'),name=v.level==='red'||v.level==='amber'?v.level:'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w,one=mode!=='detail'&&!v.go,dx=one?DX+3:0;
+    art.paint(cv,name,dx,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:name==='ok'&&v.white?{tint:'#ffffff'}:undefined);
+    if(one)return under(cv,c,v);
     if(v.level==='red')[36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,col));
     const B=require('./bold-text'),bold={font:'bold',literal:true};
     let size=30;while(size>14&&cv.textWidth(c.big,size,bold)>W-40)size--;
@@ -51,8 +64,8 @@ function paintOld(cv,v,mode) {
 // (1.8.9, the user: choose the car) v.car: the lane picture's cars in the new picture's place. 'flat' (the white car) takes
 // the step's colour itself; 'basic', 'plus' and '8bit' keep their own, only the light under them and the figures take it.
 // Basic+ and 8-bit light their brake lamps in red, as on the lane picture.
-function paintCar(cv,v,rgb) {
-    const k=cv.k||1,art=require('./hud-art'),red=v.level==='red'&&!v.go,foot=32.6,cx=20;
+function paintCar(cv,v,rgb,dx) {
+    const k=cv.k||1,art=require('./hud-art'),red=v.level==='red'&&!v.go,foot=32.6,cx=20+dx;
     if(v.car==='flat'){require('./lane-lines').whiteCar(cv,cx-17,foot-24,34,24,rgb);return;}
     if(v.car==='8bit'){
         const {SPRITE,VIOLET:g}=require('./lane-8bit'),m=SPRITE.near,U=Math.max(1,Math.round(2.6*k)),X=Math.round(cx*k-m[0].length*U/2),Y=Math.round(foot*k)-m.length*U;
@@ -66,10 +79,11 @@ function paint(cv,v,mode) {
     if(v.old)return paintOld(cv,v,mode);
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
     // (1.7.64, the user's chosen mock-up) the car ahead with light and shade in the step's colour, on its own light
-    const px=cv.canvas,k=cv.k||1,name=v.go?'go':v.level==='red'||v.level==='amber'?v.level:v.white?'white':'blue',iw=36;
-    if(px&&px.d)require('./lane-plus').shine(px,20*k,32*k,22*k,9*k,name==='white'?[223,234,246]:rgb,0.95);
-    if(v.car)paintCar(cv,v,name==='white'?[244,246,249]:rgb);
-    else require('./hud-art').paint(cv,'lane/lead-'+name+'-'+(iw*k<=44?40:80),2,4.4,iw,iw*0.75);
+    const px=cv.canvas,k=cv.k||1,name=v.go?'go':v.level==='red'||v.level==='amber'?v.level:v.white?'white':'blue',iw=36,one=mode!=='detail'&&!v.go,dx=one?DX:0;
+    if(px&&px.d)require('./lane-plus').shine(px,(20+dx)*k,32*k,22*k,9*k,name==='white'?[223,234,246]:rgb,0.95);
+    if(v.car)paintCar(cv,v,name==='white'?[244,246,249]:rgb,dx);
+    else require('./hud-art').paint(cv,'lane/lead-'+name+'-'+(iw*k<=44?40:80),2+dx,4.4,iw,iw*0.75);
+    if(one)return under(cv,c,v);
     if(v.level==='red'&&!v.go)[36,39.2].forEach((y,i)=>cv.roundRect(5+i*3,y,30-i*6,1.8,0.9,col));
     // (1.3.92) the thin figures' atlas held digits and units only, so a word went in the bold face; (1.5.95, the user:
     // "make the headway's text bolder") every line now in the bold face, drawn twice a little apart (bold-text.js, as

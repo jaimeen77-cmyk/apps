@@ -124,8 +124,9 @@ function picture(cv,key,im,x,y){
 }
 // (1.8.9) the lead-car headway with each car, in the usual colour chosen, for its cards
 const HEADWAY_CARS=[['new','Shaded'],['old','Earlier'],['flat','Single colour'],['basic','Lane Basic'],['plus','Lane Basic+'],['8bit','Lane 8-bit']],HEADWAY_PICS={};
-function headwayPic(look,cfg){const key=look+'|'+cfg.hudHeadwayColor;
- if(HEADWAY_PICS[key]===undefined){let im=null;try{const H=require('./headway-overlay');im=H.draw(H.looked({gap:36,headway:1.8,closing:null,level:'ok'},{hudHeadwayColor:cfg.hudHeadwayColor,hudHeadwayLook:look}),'simple',204,109);const d=Uint8ClampedArray.from(im.d);for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;d[i]*=a;d[i+1]*=a;d[i+2]*=a;d[i+3]=255;}im={d,w:im.w,h:im.h};}catch(e){}HEADWAY_PICS[key]=im;}
+function headwayKey(look,cfg){return look+'|'+cfg.hudHeadwayColor+(cfg.hudHeadway==='detail'?'|detail':'');}
+function headwayPic(look,cfg){const key=headwayKey(look,cfg);
+ if(HEADWAY_PICS[key]===undefined){let im=null;try{const H=require('./headway-overlay');im=H.draw(H.looked({gap:36,headway:1.8,closing:null,level:'ok'},{hudHeadwayColor:cfg.hudHeadwayColor,hudHeadwayLook:look}),cfg.hudHeadway==='detail'?'detail':'simple',204,109);const d=Uint8ClampedArray.from(im.d);for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;d[i]*=a;d[i+1]*=a;d[i+2]*=a;d[i+3]=255;}im={d,w:im.w,h:im.h};}catch(e){}HEADWAY_PICS[key]=im;}
  return HEADWAY_PICS[key];}
 // the cluster's Lane lines layout as a picture, for its card and its screen's menu
 const laneKey=cfg=>[cfg.clusterAuxConfig,require('./strings').language(),cfg.clusterLaneLook,D.sidesOn(cfg),cfg.hudLaneSurface,cfg.hudLaneCars,cfg.hudLaneClosing].join('|'),FACE_PICS=new Map();
@@ -1065,7 +1066,7 @@ class SettingsPage{
   cv.text(tr('Lead-car headway'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['simple','Simple'],['detail','Detailed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*340,146,326,64,()=>set('hudHeadway',o[0]),cfg.hudHeadway===o[0],'headway-'+o[0]));
   this.carLink(cv,local,'Correction and unit',1110,146,424,64,'cgCar','carGap');
-  cv.text(tr('The car ahead as the radar measures it: time gap at your speed and distance (Detailed: closing speed too).'),100,252,21,'#c1cddd',{literal:true});
+  cv.text(tr('The car ahead as the radar measures it. Simple: the distance only. Detailed: the time gap at your speed, the distance and the closing speed.'),100,252,21,'#c1cddd',{literal:true});
   cv.text(tr('Standing behind a car that moves off: Moving off in green for 3 s.'),330,122,18,'#3ddc6a',{literal:true});
   // (1.5.25) the safe step's colour: blue (as before) or white; amber and red stay. Bottom left, clear of the car's values
   // (1.6.63) HUD lamps' own row; the drive modes are still the lane lines' (display-config inChosenModes)
@@ -1108,7 +1109,7 @@ class SettingsPage{
   cv.text(tr('Lead-car headway')+' · '+tr('Choose the car'),100,126,32,'#ef4050',{literal:true});
   HEADWAY_CARS.forEach(([k,l],i)=>{const x=84+i*243;
    this.button(cv,local,'',x,146,233,226,()=>set('hudHeadwayLook',k),cfg.hudHeadwayLook===k,'headwaycar-'+k);
-   cv.fillRect(x+10,160,213,144,'#020305');const im=headwayPic(k,cfg);if(im)picture(cv,'headway|'+k+'|'+cfg.hudHeadwayColor,im,x+15,178);
+   cv.fillRect(x+10,160,213,144,'#020305');const im=headwayPic(k,cfg);if(im)picture(cv,'headway|'+headwayKey(k,cfg),im,x+15,178);
    cv.text(tr(l),x+116,350,26,'#f3f5f7',{align:'center',font:'bold',literal:true});});
   cv.text(tr('Only the picture changes. The car of the Lane lines stays as chosen there.'),100,404,20,'#c1cddd',{literal:true});
   cv.text(tr('The first three cars turn amber, red and green themselves; the last three keep their colour, and the light under them, the figures and the bar turn.'),100,430,17,'#91a1b6',{literal:true});

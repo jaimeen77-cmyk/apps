@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.10 (the lead-car headway's Simple shows the distance only; phone app 1.70, helper 0.15.84)
+
+- The user: no seconds in **Simple**. The car stands in the middle, a line exactly as wide as the car is under it and the distance under that, at any speed. The line is always whole: its colour alone (with the car's and its light's) says how close, and the red step has three lines, each longer than the one above, the last as wide as the car; **Moving off** is drawn as in Detailed, the word to the right of the car. **Detailed** is as before: time gap, distance, closing speed.
+- When the colours change and when Moving off comes are the same in both: they still go by the time gap. The Choose the car cards show what the chosen one shows.
+- Phone app 1.70 draws it the same; helper 0.15.84 carries it. Tested on a PC, not yet in a car. Tests: `headway`, `hud-looks`.
+
 ## HUD Redline 1.8.9 (the lead-car headway's car to choose, the lane picture's cars too; phone app 1.69, helper 0.15.83)
 
 - The user, from mock-ups: the headway's **Earlier look** button (1.8.3) is **Choose the car** now, a screen of six picture cards in the order the user gave: Shaded (as before), Earlier, Single colour (the lane picture's white car), Lane Basic, Lane Basic+, Lane 8-bit. `hudHeadwayLook` is `new` / `old` / `flat` / `basic` / `plus` / `8bit`; what was chosen before stays.
