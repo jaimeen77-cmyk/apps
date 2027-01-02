@@ -1,4 +1,5 @@
 'use strict';
+let nixieMod=null;const nixie=()=>nixieMod||(nixieMod=require('./nixie'));   // (1.8.12) found once, not at every frame
 const D=require('./display-config'),{alertState}=require('./shift-alert');
 function alertKey(s){const a=alertState(s);return [a.lit,a.stage,a.dark];}
 // (1.5.107, probe-4) what each item shows (aux-draw.js look: its text, its bar to 1/400), not its raw value: the car's
@@ -22,8 +23,8 @@ function auxiliary(s,d,side,index){
 }
 function partKey(s,d,name,sub){
  const c=s.config,style=c[d+'AlertStyle'];let value=[];
- const NX=d==='hud'?require('./nixie').look(s):null;   // (1.6.105) the figures' look
- const OLD=require('./display-config').oldOn(c,d);   // (1.7.90) the earlier look: no revs in its round alert
+ const NX=d==='hud'?nixie().look(s):null;   // (1.6.105) the figures' look
+ const OLD=D.oldOn(c,d);   // (1.7.90) the earlier look: no revs in its round alert
  if(name==='RpmGauge')value=[c.maxRpm,c.redlineRpm,sub==='track'||sub==='ticks'?null:s.rpm].concat(!s.ev?[]:sub==='track'||sub==='ticks'?['ev']:['ev',s.ev.f,!!s.ev.regen]);
  else if(name==='RpmValue')value=s.ev?['ev',!!s.ev.regen]:[Math.round(s.rpm/10)*10,!!s.shift,NX];
  else if(name==='Alert')value=[c[d+'AlertHidden']?null:d==='cluster'&&style==='circle'&&!OLD?alertKey(s).concat(s.ev?['ev',s.ev.f,!!s.ev.regen]:Math.round(s.rpm/40)):s.ev?null:alertKey(s)];

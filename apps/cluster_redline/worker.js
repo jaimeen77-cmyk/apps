@@ -54,7 +54,7 @@ let wm_ = null, rw_ = null, bcf_ = null; const WM_ = () => wm_ || (wm_ = require
 function mono() { const p = process.hrtime(); return p[0] * 1000 + p[1] / 1000000; }
 function supportedRenderer() { return renderer.inspect(undefined, fs).compatible; }
 function start(ctx) {
-    let latest = null;
+    let latest = null, latestOf = null;   // (1.8.12, the user: the CPU) the status is put together when it is read, no more than twice a second
     const collectors=new DemandSignals(ctx.signals),log = ctx.log, signals = collectors.signals;
     // (1.6.43) the HUD overlays draw through hudClient: all of them hidden while the greeting / briefing shows (overlay-hold.js)
     const client = require('./small-hud').fit(new ClusterRender('cluster-redline')), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client, controller = new Outputs(client, painter, hudPainter);
@@ -375,7 +375,7 @@ function start(ctx) {
         process.removeListener('exit', stop);
         if (ctx.app && ctx.app.removeListener) ctx.app.removeListener('shutdown', stop);
         subs.forEach((s) => { try { s.shutdown(); } catch (e) {} });
-        latest = { at: new Date().toISOString(), reason: 'stopped', requested: false, layerState: 'hidden' };
+        latestOf = null; latest = { at: new Date().toISOString(), reason: 'stopped', requested: false, layerState: 'hidden' };
     }
     // (1.5.32, the user: the HUD turn signal stutters; draw it right) the flash's on / off is applied at its own moment by a
     // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
@@ -1094,8 +1094,9 @@ function start(ctx) {
             { const sl = shareHelper.last, sm = config.hudMsg === 'on' && shareHelper.state === 'connected' && sl && sl.share && sl.share.msg; lyricsWay.there(sm && sm.lyrics || null, sm && shareHelper.lastAt !== null ? at - shareHelper.lastAt : Infinity); phoneScreens.tick(at, sm && sm.screens || null, sm && shareHelper.lastAt !== null ? at - shareHelper.lastAt : Infinity, derived && derived.sc && derived.sc.hud || config, !!client.smallHud, !!client.connected, (k) => ctx.settings.get(k), D.isDiesel()); }
             if (at - lastStatus >= 500) {
                 lastStatus = at;
-                latest = ({
-                    at: new Date().toISOString(), appVersion: ctx.spec && ctx.spec.version || 'unknown', requested: !!state.requested, layerState: state.layerState || 'hidden',
+                const stamp = new Date().toISOString();
+                latestOf = () => ({
+                    at: stamp, appVersion: ctx.spec && ctx.spec.version || 'unknown', requested: !!state.requested, layerState: state.layerState || 'hidden',
                     reason: state.reason, mode: state.mode, modeRaw: state.modeRaw, modeGuess: !!state.modeGuess, rpm: state.rpm, shift: state.shift, engineStopped: !!state.engineStopped,
                     gear: state.gear, torqueNm: state.torqueNm, powerPS: state.powerPS, powerEstimated: true,
                     targetName: state.targetName, targetState: state.targetState, targetHolder: state.targetHolder, targetReason: state.targetReason,
@@ -1132,6 +1133,6 @@ function start(ctx) {
     process.once('exit', stop);
     tick();
     // the status is kept in memory for the settings screen (no file is written: the app keeps no logs)
-    return { controller: controller, stop: stop, status: () => latest };
+    return { controller: controller, stop: stop, status: () => { const make = latestOf; if (make) { latestOf = null; try { latest = make(); } catch (e) { reportError('status', e.message || e); } } return latest; } };
 }
 module.exports = { start, supportedRenderer, CDS, FES, MODE_FIELD, VEHICLE_INFO };

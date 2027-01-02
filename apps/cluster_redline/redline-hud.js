@@ -6,7 +6,10 @@
 // Redline's learning, shift grades, downshift cue and peak hold are not part of this port.
 // The drawing modules need the kit; they load on first use so host tests can load the settings UI without it.
 let drawing=null;const kit=()=>drawing||(drawing={DRAW:require('./rl-hud-draw'),Canvas:require('./kit/canvas').Canvas});
-const {shiftSpec}=require('./shift-alert'),{auxConfig,NO_SCALE}=require('./display-config'),{gauges}=require('./units'),{language}=require('./strings');
+// (1.8.12, the user: the CPU) what a repaint asks for dozens of times, looked up once (an inline require resolves its path each time)
+const DC=require('./display-config');let auxDraw=null,nixieMod=null,evMod=null;
+const AD=()=>auxDraw||(auxDraw=require('./aux-draw')),NX=()=>nixieMod||(nixieMod=require('./nixie')),EP=()=>evMod||(evMod=require('./electric-power'));
+const {shiftSpec}=require('./shift-alert'),{auxConfig,NO_SCALE}=DC,{gauges}=require('./units'),{language}=require('./strings');
 // The Redline app's layouts (Minimal and Split wings not offered: Standard with parts hidden covers them),
 // then Cluster Redline's own six (rl-hud-x.js, a taller 400x176 image).
 const STYLES=['standard','digital','vfd','vector','arc','ramp','dial','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','aux','car','eco','fuel','music','arnav','guide','lanes','none'],TALL=['lanes','guide','arnav','eco','fuel','music','compass','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic','aux'];
@@ -47,7 +50,7 @@ function readouts(state,d){
  return a.items.filter(id=>!(NO_SCALE.includes(id)&&a.mode==='gauges'&&VERTICAL_GAUGES.includes(style(cfg,d)))).slice(0,4).map(id=>{
   let value='--',tone='text';
   if(id==='torque'||id==='power'){const x=g[id];value=x&&isNum(x.value)?String(Math.round(x.value)):'--';}
-  else if(id==='gear')value=require('./aux-draw').gearText(state.gear);
+  else if(id==='gear')value=AD().gearText(state.gear);
   else if(id==='clock'){value=typeof v.clock==='string'?v.clock:'--:--';if(v.hour&&v.clock)tone='hour';}   // (1.7.58) on the hour (hour-chime.js)
   else if(id==='oil'||id==='outside'||id==='coolant'||id==='gearbox'){if(isNum(v[id])){value=Math.round(v[id])+'°';const t=v[id];
    // cold / hot: oil under 70 / over 130, coolant (1.3.106) under 60 / over 115, gearbox oil under 50 / over 120
@@ -64,7 +67,7 @@ function readouts(state,d){
   else if(id==='avgSpeed')value=isNum(v.avgSpeed)?String(Math.round(v.avgSpeed)):'--';
   else if(id==='tripTime')value=isNum(v.tripTime)?Math.floor(v.tripTime/60)+':'+String(v.tripTime%60).padStart(2,'0'):'--:--';
   // a gauge's fraction and ends, for layouts that draw bars in gauge mode (Sport dial)
-  let frac=null,lo=null,hi=null,unit='';try{const m=require('./aux-draw').metric(state,id);unit=m.unit||'';if(isNum(m.value)&&isNum(m.maximum)&&m.maximum>(m.minimum||0)){lo=m.minimum||0;hi=m.maximum;frac=Math.max(0,Math.min(1,(m.value-lo)/(hi-lo)));}}catch(e){}
+  let frac=null,lo=null,hi=null,unit='';try{const m=AD().metric(state,id);unit=m.unit||'';if(isNum(m.value)&&isNum(m.maximum)&&m.maximum>(m.minimum||0)){lo=m.minimum||0;hi=m.maximum;frac=Math.max(0,Math.min(1,(m.value-lo)/(hi-lo)));}}catch(e){}
   return {id,label:label(id),value,tone,gauge:a.mode==='gauges',frac,lo,hi,unit};
  });
 }
@@ -117,7 +120,7 @@ function guideOf(state){const g=(state.aux||{}).guide||require('./guide-face').s
 // and numbers; the dials with a needle keep it at 0, and "EV" stands wherever an rpm number does
 const EV_BAR=['standard','digital','arc','ramp','dial','logger','rings','ribbon','hexagon','sporthud','car','mypic'];
 function frame(state,now,d){
- const f=frameOf(state,now,d),ev=require('./electric-power').lookOf(state.ev);if(!ev)return f;
+ const f=frameOf(state,now,d),ev=EP().lookOf(state.ev);if(!ev)return f;
  f.d.word=ev.word;f.ev=Object.assign(ev,{bar:EV_BAR.includes(f.opts.style)});
  f.shift=f.redline=f.max;f.blink=true;f.cue={from:1e9,yellow:1e9,red:1e9,at:2e9,shift:false,limiter:false};if(f.ev.bar)f.d.rpm=ev.f*f.max;else f.redline=state.config.redlineRpm;
  return f;
@@ -126,10 +129,10 @@ function frameOf(state,now,d){
  const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.gear),on=spec.active||!!state.shift,OFF=1e9,g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;
  return {d:{rpm,gear:g.gear,stage:g.stage},shift:on?spec.shift:cfg.redlineRpm,redline:cfg.redlineRpm,max:cfg.maxRpm,blink,
-  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:onHour(style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,state),nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg','lanes'].includes(style(cfg,d))&&!(style(cfg,d)==='calm'&&d!=='cluster'&&require('./display-config').partHidden(cfg,'hud','RlSpeed'))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',old:isOld(cfg,d),nixie:d==='cluster'?null:require('./nixie').look(state),
+  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:onHour(style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,state),nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg','lanes'].includes(style(cfg,d))&&!(style(cfg,d)==='calm'&&d!=='cluster'&&DC.partHidden(cfg,'hud','RlSpeed'))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',old:isOld(cfg,d),nixie:d==='cluster'?null:NX().look(state),
   eco:ecoOf(state),guide:style(cfg,d)==='guide'?guideOf(state):null,lanes:style(cfg,d)==='lanes'?require('./cluster-lanes').of(state):null,music:musicOf(state,d),cover:((state.aux||{}).music||{}).cover||null,opts:{style:style(cfg,d)||'standard',palette:'colour',gear:true,rpm:true,bar:true,lights:true,gt3:true,dim:true,lightStyle:'gt3',clearLabels:false}};
 }
-function paint(target,state,k,ox,oy,now,d){if(style(state.config,d)==='none')return;const {DRAW}=kit();const f=frame(state,now,d),D=require('./display-config'),to=DRAW.scaled(target,k,ox||0,oy||0),all=elements(state.config,d),on=all.filter(e=>!D.partHidden(state.config,d||'hud',e.key));
+function paint(target,state,k,ox,oy,now,d){if(style(state.config,d)==='none')return;const {DRAW}=kit();const f=frame(state,now,d),D=DC,to=DRAW.scaled(target,k,ox||0,oy||0),all=elements(state.config,d),on=all.filter(e=>!D.partHidden(state.config,d||'hud',e.key));
  if(on.length===all.length)DRAW.drawLayer(to,f);else on.forEach(e=>{f.only=e.id;DRAW.drawLayer(to,f);});}   // (1.7.80) with parts switched off: the others, one by one, as the display draws them
 function drawSized(state,w,h){const {Canvas}=kit(),cv=new Canvas(Math.max(1,Math.round(w||IW)),Math.max(1,Math.round(h||heightOf(style(state&&state.config)))));cv.clear([0,0,0,0]);if(state&&state.config)paint(cv,state,(w||IW)/IW);return cv;}
 function draw(state){return drawSized(state,IW);}
@@ -168,7 +171,7 @@ const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:1
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={lanes:{scale:136},guide:{scale:125},tyres:{scale:130},hexagon:{scale:115},classic:{scale:118},compass:{scale:114}};   // (1.7.84) the last three: as tall as they were
 // (1.7.90, the user: some like the earlier drawings better) their sizes and places, where they were other than now
-const isOld=(cfg,d)=>require('./display-config').oldOn(cfg,d||'hud');
+const isOld=(cfg,d)=>DC.oldOn(cfg,d||'hud');
 const OLD_HUD={logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},   // gauge mode: one tall box each side
  sporthud:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},gg:{y:17,scale:86},eco:{y:18,scale:86},fuel:{y:18,scale:86}};
@@ -231,7 +234,7 @@ function readoutCount(cfg,d){const a=auxConfig(cfg[(d||'hud')+'AuxConfig']);retu
 // The elements the chosen layout draws with the chosen readouts: [{id, key}].
 function elements(cfg,d){
  const st=style(cfg,d);if(!st)return [];const n=readoutCount(cfg,d);
- return ELEMENTS[st].filter(id=>id==='read'?n>0:/^read[A-D]$/.test(id)?'ABCD'.indexOf(id[4])<n:true).concat(require('./display-config').markOn(cfg,d||'hud')?['mark']:[]).map(id=>({id,key:PART[id]}));
+ return ELEMENTS[st].filter(id=>id==='read'?n>0:/^read[A-D]$/.test(id)?'ABCD'.indexOf(id[4])<n:true).concat(DC.markOn(cfg,d||'hud')?['mark']:[]).map(id=>({id,key:PART[id]}));
 }
 // (1.6.84, the user: the readouts are 1 to 4) the layouts that draw their readouts as one group (id 'read'): each one also
 // has its own move, size and hide on top of the group's. Untouched they stay the one tile they were (placed()).
@@ -279,7 +282,18 @@ const MARK_AT={standard:{x:2,y:106},wings:{x:2,y:0,w:44,h:14},digital:{x:2,y:108
 const FINE_MARK=['standard','digital','dial','ribbon','hexagon','classic','compass'];   // (1.7.84) drawn by rl-hud-fine.js: the same place on the cluster
 const MARK_AT_HUD={standard:{x:2,y:128},digital:{x:2,y:128},dial:{x:2,y:130},compass:{x:172,y:140},ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:310,y:138},needle:{x:328,y:68},rings:{x:205,y:142},ribbon:{x:342,y:52},hexagon:{x:172,y:146},classic:{x:172,y:142},sporthud:{x:262,y:75},
  tyres:{x:236,y:145},calm:{x:338,y:10},aux:{x:338,y:16},gg:{x:310,y:143},eco:{x:2,y:28},fuel:{x:4,y:28},music:{x:382,y:26}};
+// (1.8.12, the user: the CPU) asked about ten times a repaint, each time with a whole frame made only to find the answer kept
+// below. Found first by the settings it depends on, and nothing else: not the rpm or any value. AR navigation (its units)
+// and Animation (its picture) go on as before.
+const boundsNear=new Map();
 function bounds(state,id,d){
+ const cfg=state.config,p=(d||'hud')==='hud'?'hud':'cluster',st=style(cfg,d),aux=cfg[p+'AuxConfig'];
+ if(id==='mark'||!st||st==='arnav'||st==='car'||st==='mypic'||aux!==undefined&&typeof aux!=='string')return boundsOf(state,id,d);
+ const k=id+'|'+p+'|'+st+'|'+cfg.maxRpm+'|'+cfg.redlineRpm+'|'+isOld(cfg,d)+'|'+DC.isDiesel()+'|'+language()+'|'+aux;let r=boundsNear.get(k);
+ if(r===undefined){r=boundsOf(state,id,d);if(boundsNear.size>400)boundsNear.clear();boundsNear.set(k,r);}
+ return r;
+}
+function boundsOf(state,id,d){
  if(id==='mark'){const st=style(state.config,d),old=isOld(state.config,d);return Object.assign({},MARK,MARK_AT[st]||{},d==='cluster'&&(old||!FINE_MARK.includes(st))?{}:old&&OLD_MARK_HUD[st]||MARK_AT_HUD[st]||{});}
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true,ev:null}),0,d);
  f.d=Object.assign({},f.d,{rpm:f.max,gear:8,stage:'D'});f.mode='M';f.blink=true;f.cue=Object.assign({},f.cue,{shift:true});
@@ -288,7 +302,7 @@ function bounds(state,id,d){
  if(boundsCache.has(k))return boundsCache.get(k);
  const cv=bboxCanvas();kit().DRAW.drawLayer(cv,f);
  const b=cv.b,r=b.x1>b.x0?{x:Math.floor(b.x0)-2,y:Math.floor(b.y0)-2,w:Math.ceil(b.x1-b.x0)+4,h:Math.ceil(b.y1-b.y0)+4}:null;
- if(boundsCache.size>200)boundsCache.clear();boundsCache.set(k,r);return r;
+ if(boundsCache.size>200){boundsCache.clear();boundsNear.clear();}boundsCache.set(k,r);return r;
 }
 // Where an element lands on the HUD: the whole layout's place (rect), then the element's own move and
 // size (in the image's units, sized uniformly round its centre).
@@ -330,7 +344,7 @@ function clampTo(r,face){if(!face)return r;const w=Math.min(r.w,face.w),h=Math.m
 function placed(state,layout,d,face0){
  const cfg=state.config,p=d||'hud',face=room(face0,d||'hud'),band=safe(face0,d||'hud'),wholeMoved=!!(cfg[p+'RpmGaugeOffsetX']||cfg[p+'RpmGaugeOffsetY']||hudBase(cfg,p).y);
  // Unmoved, an element stays in the default band; moved, anywhere on the HUD picture.
- const list=elements(cfg,d).filter(e=>!require('./display-config').partHidden(cfg,p,e.key)).map(e=>({e,b:bounds(state,e.id,d)})).filter(v=>v.b);
+ const list=elements(cfg,d).filter(e=>!DC.partHidden(cfg,p,e.key)).map(e=>({e,b:bounds(state,e.id,d)})).filter(v=>v.b);
  // Readouts enlarged by the layout's default grow apart from their group centre, so they do not overlap.
  // (centre: from the layout's middle, so one readout alone keeps its side, as Hexagon's gauge boxes)
  const reads=list.filter(v=>/^RlRead/.test(v.e.key)),mid=hudBase(cfg,p).centre,f=reads.length>1||mid&&reads.length?baseScale(cfg,p,'RlRead')/100:1;
@@ -390,4 +404,4 @@ function pictureBox(state,d){
  const X=require('./rl-hud-x'),k=e.r.w/e.b.w,ky=e.r.h/e.b.h;   // (1.4.13: width and height each their own)
  return (c.v={x:e.r.x+(X.CAR.x*X.S-e.b.x)*k,y:e.r.y+(X.CAR.y*X.S-e.b.y)*ky,w:X.CAR.w*X.S*k,h:X.CAR.h*X.S*ky});
 }
-module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,labelOf,members,parts,partAt,bounds,partRect,partPainter,nodes,placed};
+module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,labelOf,members,parts,partAt,bounds,boundsOf,partRect,partPainter,nodes,placed};
