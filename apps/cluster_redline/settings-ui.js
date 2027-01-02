@@ -735,7 +735,7 @@ class SettingsPage{
    // (1.6.8) Danger alerts: in turn every 2 s in one place, its Position / size
    if(this.sub==='hudDanger'){cv.text(tr('One place for all. A cut-in or a pedestrian shows at once, alone; the others two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
     // (1.6.119, the user) a small note: where the two show
-    cv.text(tr('Cut-in, Pedestrian / cyclist: with the lane lines off they show as an alert badge; with them on, on the lane picture.'),100,434,18,'#ffad45',{literal:true});
+    cv.text(tr('Cut-in, Pedestrian / cyclist: always here, also with the lane lines on. For up to 2 s it covers what is in this place.'),100,434,18,'#ffad45',{literal:true});
     this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.fitText(cv,tr(OVERLAP_AT),454,488,19,'#a8b6c8',736);}
    this.backButton(cv,targets);}
   if(this.tab===0&&!this.sub)this.scopeLegend(cv);
@@ -1272,8 +1272,8 @@ class SettingsPage{
   this.soundRow(cv,local,cfg,item.sound,214,56,!on);
   cv.text(tr('Show'),100,314,24,'#f3f5f7',{literal:true});cv.text(tr('Up to 2 s'),420,314,24,'#f3f5f7',{literal:true});
   cv.text(tr('Lead-car helper')+': '+(!x?tr('waiting for the background app'):x.helper==='connected'?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)')),100,350,20,'#ffad45',{literal:true});
-  cv.text(tr('With the lane lines off it shows as an alert badge; with them on, on the lane picture.'),100,380,17,'#a8b6c8',{literal:true});
-  cv.text(tr('Off: no badge, nothing on the lane picture and no sound.'),100,404,17,'#a8b6c8',{literal:true});
+  cv.text(tr('Always in the place of the danger alerts, also with the lane lines on; it covers what is there.'),100,380,17,'#a8b6c8',{literal:true});
+  cv.text(tr('Off: no badge and no sound.'),100,404,17,'#a8b6c8',{literal:true});
   cv.text(tr('From what the front camera sees: it can miss one or warn wrongly.'),100,428,17,'#a8b6c8',{literal:true});
   this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.roadReturn=item.key;this.openLayout('features','Danger');},false,'road-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

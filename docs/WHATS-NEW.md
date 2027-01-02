@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.7: a cut-in or a pedestrian always in the danger alerts' place
+
+- The cut-in and pedestrian / cyclist warnings always show as a badge in the danger alerts' place, also with the lane lines on. Before, they came on the lane picture, or beside a vehicle alert that was on the place.
+- A vehicle alert or a phone message there is covered for up to 2 s and comes back after. The parking radar still comes first.
+- The cluster's lane layout is as before. Not yet tried in a car.
+
 ## 1.8.5: a simplified look for the vehicle alerts to choose
 
 - Basic settings → Alerts → Vehicle alerts has **Look: Basic / Simplified**. Basic at first, as it is now.

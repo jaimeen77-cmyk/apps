@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.7 (a cut-in or a pedestrian always in the danger alerts' place; phone app 1.68, helper 0.15.82)
+
+- The user saw a cut-in away from the danger alerts' place while driving, and chose that it always shows there, covering what is there for its 2 s. Before, it was on the lane picture with the lane lines on, and beside a vehicle alert that was on the place.
+- Now the badge comes in the danger alerts' place with the lane lines on too, and does not step aside. A vehicle alert or a phone message under it is not seen for that time (2 s at most) and comes back after; what the vehicle alert hides stays hidden. The parking radar still comes first.
+- The HUD's lane picture no longer marks the cut-in, unless the badge cannot show (the parking radar on its place). The cluster's lane layout marks it as before. The other danger alerts still step beside a vehicle alert.
+- The notes in the settings and the phone app say so. Tested on a PC, not yet in a car. Tests: `road-danger`, `faint-parts`.
+
 ## HUD Redline 1.8.5 (the speed and camera badge, simplified, to choose; phone app 1.67, helper 0.15.81)
 
 - The user: the speed and camera badge simplified, in the Asta Sans font, to choose beside the present one, and nothing else changed. Basic settings → Alerts → Vehicle alerts has **Look: Basic / Simplified** (`hudCarAlertLook` `new` / `simple`). Basic at first, drawn as before; `alert-draw.js` is not touched.
