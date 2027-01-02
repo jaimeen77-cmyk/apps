@@ -6,6 +6,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user ended the MSA work. `apps/msa_check`, its Store package and its test are gone; what the car showed is in `docs/START-STOP-INVESTIGATION.ko.md`. A copy installed on a car stays until it is removed there.
 
+## HUD Redline 1.8.15 (Phone link on from the start; helper 0.15.85, phone app unchanged)
+
+- The user: cafe readers get stuck at linking the phone; Phone link is on from the start. `hudMsg` is `on` unless it was switched off (`display-config.js`): a car where Off was pressed stays off, one where it was never touched comes on. The phone is still registered once with the QR or the digits, and the key still shows on that screen only. The page on port 18889 (private addresses only) and the roller's reader now run on every car with the helper.
+- The user: Phone link's Off / On on the Android app download screen (`drawPhoneApp`), no longer under Car settings > Phone link, which keeps the weather, the battery, the QR and the digits; while the link is off, both Phone link screens lead there. The controller starts on what is set.
+- Helper 0.15.85: the page's firewall rule was made once, when the page opened. It is now looked for every 30 s and made again when it is gone, and the rule's changes wait for each other: a page closed and opened again at once could lose the new rule to the old one's removal (`share.js`). Whether a car really drops the rule is not known; `message.log` says so when it happens.
+- Tested on a PC with the real phone app code over a virtual Wi-Fi, not yet in a car. Tests: `phone-auto`.
+
 ## HUD Redline 1.8.13 (less memory on a BC press, less CPU; phone app and helper unchanged)
 
 - A car's log (1.8.12): ten BC presses in about ten seconds took the app from 215 to 233 MB and it was closed and started again; the HUD was drawn again up to 12 times a second for readouts whose shown value had not changed; the parking radar took 12-16 % of a core.
