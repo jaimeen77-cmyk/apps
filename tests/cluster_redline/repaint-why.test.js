@@ -13,13 +13,13 @@ const st=(o)=>Object.assign({config:settings({hudDesign:'rl-arnav'}),rpm:2000,ge
  assert.deepStrictEqual(RW.why(null,b),['first']);assert.deepStrictEqual(RW.why(b,b),['same key']);
  const c=RS.key(st({config:settings({hudNavColor:'red',navColor:'red'}),rpm:2000}),'hud');assert(RW.why(a,c).length>=1);}
 // the Redline layout's values by name
-{const x=JSON.stringify([{a:1},['redline',JSON.stringify(['m',{rpm:2000,gear:'3',stage:'D'},0,6500,7000,{},true,[],'S',null,null,40,'c',null,null,null,null,null])]]);
- const y=JSON.stringify([{a:1},['redline',JSON.stringify(['m',{rpm:2100,gear:'3',stage:'D'},0,6500,7000,{},true,[],'S',null,null,41,'c',null,null,null,null,null])]]);
+{const x=JSON.stringify([{a:1},['redline',JSON.stringify(['m',false,{rpm:2000,gear:'3',stage:'D'},0,6500,7000,{},true,[],'S',null,null,40,'c',null,null,null,null,null])]]);
+ const y=JSON.stringify([{a:1},['redline',JSON.stringify(['m',false,{rpm:2100,gear:'3',stage:'D'},0,6500,7000,{},true,[],'S',null,null,41,'c',null,null,null,null,null])]]);
  assert.deepStrictEqual(RW.why(x,y),['rpm','speed']);
- const z=JSON.stringify([{a:2},['redline',JSON.stringify(['m',{rpm:2000,gear:'3',stage:'D'},0,6500,7000,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:3,kml:10},null])],['ar','k']]);
+ const z=JSON.stringify([{a:2},['redline',JSON.stringify(['m',false,{rpm:2000,gear:'3',stage:'D'},0,6500,7000,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:3,kml:10},null])],['ar','k']]);
  assert.deepStrictEqual(RW.why(x,z),['settings','eco','ar shown']);
- const e1=JSON.stringify([['redline',JSON.stringify(['m',{},0,0,0,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:3,kml:10},{title:'a',time:{pos:1000}}])]]),
-  e2=JSON.stringify([['redline',JSON.stringify(['m',{},0,0,0,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:4,kml:10},{title:'a',time:{pos:2000}}])]]);
+ const e1=JSON.stringify([['redline',JSON.stringify(['m',false,{},0,0,0,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:3,kml:10},{title:'a',time:{pos:1000}}])]]),
+  e2=JSON.stringify([['redline',JSON.stringify(['m',false,{},0,0,0,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:4,kml:10},{title:'a',time:{pos:2000}}])]]);
  assert.deepStrictEqual(RW.why(e1,e2),['eco.pedal','music.time']);
  assert.deepStrictEqual(RW.why(JSON.stringify([['Direction',1]]),JSON.stringify([['Direction',2],['Text',1]])),['Direction','Text shown']);
  assert.deepStrictEqual(RW.why('a|b','a|c'),['other'],'another painter\'s key');

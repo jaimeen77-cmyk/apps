@@ -6,6 +6,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user ended the MSA work. `apps/msa_check`, its Store package and its test are gone; what the car showed is in `docs/START-STOP-INVESTIGATION.ko.md`. A copy installed on a car stays until it is removed there.
 
+## HUD Redline 1.8.13 (less memory on a BC press, less CPU; phone app and helper unchanged)
+
+- A car's log (1.8.12): ten BC presses in about ten seconds took the app from 215 to 233 MB and it was closed and started again; the HUD was drawn again up to 12 times a second for readouts whose shown value had not changed; the parking radar took 12-16 % of a core.
+- Memory over 200 MB was collected at most once a minute when a collection had not helped. Now also at once when it rose 10 MB within 10 s, at most every 5 s (`alloc-watch.js`).
+- A Redline layout is drawn again when a readout's text, colour or bar changes, not at each change of its value. Bars move in steps of 1/400 as in the app's own layout. Music and No layout draw no readouts, so theirs repaint nothing. The default design's readouts no longer repaint a Redline layout a second time (`redline-hud.js`, `render-state.js`).
+- The parking radar keeps its car and sectors and draws only the distance again while no sector changes its colour (`pdc-draw.js`).
+- The CPU time of the app's parts is measured only with the probe log on (`work-meter.js`); a saved drive-mode setup is read once, not at every frame. The probe log called a changed readout "mode": its names are right again (`repaint-why.js`).
+- HUD AR navigation with text readouts: a number that changed was drawn only once something else did; now at once (`render-state.js`).
+- On a PC (Node 8.16.2): twelve BC presses peak 23 to 30 MB lower (with the 200 MB line moved down to where a PC gets); 150 frames of slowly changing boost and oil are drawn 32 times instead of 150; a new distance on the radar takes 0.7 ms instead of 9.8. With readouts as text, every design's picture is the same as before, pixel for pixel; with gauges only the edge of a bar differs by less than a pixel. Not measured in a car. Test: `quiet-repaints`.
+
 ## HUD Redline 1.8.12 (less CPU, nothing else changed; phone app and helper unchanged)
 
 - The user: less CPU from mistakes in the code, no feature made worse. Three things worked out again and again are not any more:

@@ -4,10 +4,10 @@
 // Usage: node render-key.test.js <built cluster_redline stage>
 const assert=require('assert'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const R=require(root+'/render-state'),D=require(root+'/display-config'),{settings}=require(root+'/policy');
-// the key as 1.5.32 made it
+// the key as 1.5.32 made it (1.8.13: a Redline layout without the default design's readouts, which it does not draw)
 function oldKey(s,d){const c=s.config,face=s.renderRpm!==false,values=[];
  if(face){const config={};Object.keys(c).sort().forEach(k=>{if(k.indexOf(d)===0&&!(d==='hud'&&/^hud(?:Nav|Text|Lanes|Navigation)/.test(k)))config[k]=c[k];});values.push(config);
-  D.partsFor(d,c).forEach(p=>{if(!c[d+p.key+'Hidden'])values.push(R.partKey(s,d,p.key));});if(c[d+'Design']&&c[d+'Design']!=='own')values.push(['redline',require(root+'/redline-hud').key(s,d)]);}
+  D.partsFor(d,c).forEach(p=>{if(!c[d+p.key+'Hidden']&&!(c[d+'Design']!=='own'&&/^(RlRead[A-D]|Aux(Left|Right))$/.test(p.key)))values.push(R.partKey(s,d,p.key));});if(c[d+'Design']&&c[d+'Design']!=='own')values.push(['redline',require(root+'/redline-hud').key(s,d)]);}
  if(d==='hud')D.NAV_PARTS.forEach(p=>{const n=R.navKey(s,p.key);if(n)values.push([p.key,n,D.navRect(c,p.key)]);});
  if(d==='hud'&&s.avoid)values.push(['avoid',s.avoid.x,s.avoid.y,s.avoid.w,s.avoid.h]);return JSON.stringify(values);}
 for(const raw of [{hudDesign:'rl-standard',clusterDesign:'own'},{hudDesign:'own',clusterDesign:'rl-car',hudAnimation:'on'},{hudDesign:'rl-digital',navDisplayMode:'all'}])

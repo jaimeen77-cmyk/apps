@@ -24,7 +24,7 @@ class DemandSignals{
   g.wanted.filter(f=>f!=='*').forEach(f=>{g.reads[f]={pending:false,last:this.now};handlers[f]=v=>{
    if(this.closed||g.closed||generation!==g.generation)return;if(g.reads[f])g.reads[f].last=this.now;g.revision[f]=(g.revision[f]||0)+1;this.heard(g,f,v);
    /* (1.5.78, the user: the CPU still up now and then; probe: not the frame) each car signal's handler measured, by interface (work-meter.js) */
-   const W=meter(),t=W&&W.start();g.handlers[f](v);if(t){W.add('signals',t);W.add('sig:'+String(g.iface).split('.').pop(),t);}
+   const W=meter(),t=W&&W.start();g.handlers[f](v);if(t){W.add('signals',t,'sig:'+String(g.iface).split('.').pop());}
   };});
   let opened;try{opened=this.source.watch(g.iface,g.instance,handlers,g.log,{});}catch(e){opened=Promise.reject(e);}
   Promise.resolve(opened).then(s=>{

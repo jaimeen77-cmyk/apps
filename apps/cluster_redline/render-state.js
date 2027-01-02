@@ -59,18 +59,20 @@ const CONFIG_IDS=new Map();let configSeq=0;
 function configToken(c,d){let m=CONFIG_KEYS.get(c);if(!m){m={};CONFIG_KEYS.set(c,m);}const t=d+'#';if(m[t]===undefined){const text=configKey(c,d);let id=CONFIG_IDS.get(text);if(id===undefined){if(CONFIG_IDS.size>=64)CONFIG_IDS.clear();id=++configSeq;CONFIG_IDS.set(text,id);}m[t]=CONFIG_MARK+id;}return m[t];}
 function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
- // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its arrow: the
+ // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm or gear, only its arrow and (1.5.112) text readouts: the
  // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
  // (1.6.17) the cluster's Music layout (cover-fill.js): the cover alone, so a song's time or a new song with the same picture repaints nothing
  if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)],['reads',require('./cover-fill').readKey(require('./cover-fill').reads(s))]);const w=require('./cover-fill').wordsKey(s);if(w)values.push(['words',w]);}
  // (1.6.44) Route & standstill: only what its page shows (standing, the revs repaint nothing)
  else if(face&&d==='cluster'&&(c.clusterDesign==='rl-guide'||c.clusterDesign==='rl-lanes')){values.push(configToken(c,d));if(!c.clusterRpmGaugeHidden)values.push(['redline',require('./redline-hud').key(s,d)]);}
- else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash]);}
+ else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,c.hudRpmGaugeHidden?0:require('./redline-hud').readouts(s,d)]);}   // (1.8.13) its text readouts too: a new number waited for something else to change
  else if(face){
   values.push(configToken(c,d));
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */
   const k=d==='hud'&&NO_RPM.indexOf(c.hudDesign)>=0&&typeof s.rpm==='number'?Object.assign({},s,{rpm:s.rpm>=c.maxRpm-50?c.maxRpm:0}):s;
-  D.partsFor(d,c).forEach(p=>{if(!D.partHidden(c,d,p.key))values.push(partKey(k,d,p.key));});
+  /* (1.8.13) the default design's readouts are not on a Redline layout, which has its own in its key below: theirs repainted it once more, a moment later, for the same picture */
+  const own=!c[d+'Design']||c[d+'Design']==='own';
+  D.partsFor(d,c).forEach(p=>{if((own||!/^(?:RlRead[A-D]|Aux(?:Left|Right))$/.test(p.key))&&!D.partHidden(c,d,p.key))values.push(partKey(k,d,p.key));});
   /* (1.5.73, the user: no RPM gauge on the screen, still the CPU) a Redline layout switched off (its RPM gauge row hidden) draws nothing: its rpm repainted the display for nothing */
   if(c[d+'Design']&&c[d+'Design']!=='own'&&!c[d+'RpmGaugeHidden'])values.push(['redline',require('./redline-hud').key(k,d)]);
  }

@@ -423,7 +423,8 @@ function rpmOutput(cfg,name,mode){return modeEntry(cfg,dispOf(name),mode).out===
 // the policy's 'all' (shown at once) or 'sport' (Sport modes only, after the mode has held for a second): as the older
 // rows had it while the setup is not saved (Sport by its own row: 'sport'); a saved setup decides every mode itself
 function allOutput(cfg,name,mode){if(!rpmOutput(cfg,name,mode))return false;if(!sportMode(mode))return true;const d=dispOf(name);
- let saved=null;try{saved=JSON.parse(cfg[d+'ModeSetup']||'null');}catch(e){}if(saved&&saved.sport&&saved.sport.out)return true;return cfg['all'+capOf(d)+'Output']==='redline';}
+ const saved=savedSetup(cfg,d);   /* (1.8.13) read once per text, not at every frame */
+ if(saved&&saved.sport&&saved.sport.out)return true;return cfg['all'+capOf(d)+'Output']==='redline';}
 function rpmOutputPossible(cfg,name){const all=modeSetup(cfg,dispOf(name));return MODE_GROUPS.some(g=>all[g].out!=='stock'&&all[g].out!=='comfort');}
 // BC mode (1.3.42 the cluster, 1.3.48 the HUD; 'Cluster' when not given)
 function bcModeNow(cfg,mode,name){return modeEntry(cfg,dispOf(name||'Cluster'),mode).out==='bc';}

@@ -144,4 +144,4 @@ function drawAux(cv,state,display,geometry){
   }));
  });
 }
-module.exports={gearText,drawAux,metric,valueY,look,STEPS};
+module.exports={gearText,drawAux,metric,valueY,look,STEPS,step};

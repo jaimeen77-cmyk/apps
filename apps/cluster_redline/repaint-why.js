@@ -7,7 +7,8 @@ let on = false;
 function setOn(v) { on = !!v; }
 function isOn() { return on; }
 // the Redline layout's frame key (redline-hud.js key), by name
-const RL = ['style', 'rpm', 'shift', 'redline', 'max', 'cue', 'blink', 'readouts', 'mode', 'clock', 'car', 'speed', 'tone', 'nav', 'gg', 'heading', 'eco', 'music'];
+// (1.8.13) 'old' was added to the key after the style: every name after it was one off (readouts read as mode)
+const RL = ['style', 'old', 'rpm', 'shift', 'redline', 'max', 'cue', 'blink', 'readouts', 'mode', 'clock', 'car', 'speed', 'tone', 'nav', 'gg', 'heading', 'eco', 'music', 'ev', 'drive', 'nixie', 'tyres'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function parse(k) { if (typeof k !== 'string') return null; try { return JSON.parse(k); } catch (e) { return null; } }
 // what in one element of the key changed: its name, and for the Redline layout which of its values

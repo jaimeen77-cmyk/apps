@@ -143,7 +143,17 @@ const HIGH_RSS = 200 * 1048576, HIGH_MIN_MS = 20000;
 // HIGH_BACK_MS, not GC_MS: a full collection and the pools made again every 3 s for nothing
 const HIGH_BACK_MS = 60000;   // (1.5.92) 60 s (was 30)
 let highs = 0, highRss = null, highAt = -Infinity;
+// (1.8.13, the user's car: ten BC presses in ten seconds, 215 to 232 MB, and the car closed the app) each page's first
+// drawing leaves garbage, and over the line the next collection waited up to 60 s: now one at once when the rss rose JUMP
+// within JUMP_MS, JUMP_MIN_MS after the last collection at the soonest (a full one stops the app for about 0.2 s in the car)
+const JUMP = 10 * 1048576, JUMP_MS = 10000, JUMP_MIN_MS = 5000;
+let jumps = 0, seenRss = [];
+function jumped(now, rss) {
+    seenRss = seenRss.filter((a) => now - a.at <= JUMP_MS && a.at >= gcAt); seenRss.push({ at: now, rss });
+    return rss >= HIGH_RSS && now - gcAt >= JUMP_MIN_MS && rss - Math.min.apply(null, seenRss.map((a) => a.rss)) >= JUMP;
+}
 function idle(now, open, v8, vm, rss, trim) {
+    if (typeof rss === 'number' && jumped(now, rss)) { jumps++; highRss = rss; highAt = now; idleAt = now; return relieve(now, v8, vm); }
     if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS && now - highAt >= HIGH_MIN_MS && !(highRss !== null && rss > highRss - 10 * 1048576 && now - highAt < HIGH_BACK_MS)) {
         highs++; highRss = rss; highAt = now; try { if (trim) trim(); } catch (e) {} idleAt = now; return relieve(now, v8, vm); }
     // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
@@ -177,4 +187,4 @@ function kept() {
     return out;
 }
 
-module.exports = { keepCode, V8_KEEP, tuned: () => tuned, HIGH_BACK_MS, HIGH_RSS, HIGH_MIN_MS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { keepCode, V8_KEEP, tuned: () => tuned, HIGH_BACK_MS, HIGH_RSS, HIGH_MIN_MS, highs: () => highs, jumps: () => jumps, JUMP, JUMP_MS, JUMP_MIN_MS, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

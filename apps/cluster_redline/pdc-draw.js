@@ -63,15 +63,24 @@ function drawSized(v, w, h, hold) {
     const { Canvas, ScaledCanvas } = require('./kit/canvas');
     const W1 = Math.max(1, w), H1 = Math.max(1, h), k = Math.min(w / DW, h / DH);
     const out = hold && hold.out && hold.out.w === W1 && hold.out.h === H1 ? hold.out : new Canvas(W1, H1); out.clear([0, 0, 0, 0]);
-    const cv = hold && hold.cv && hold.cv.k === k ? hold.cv : new ScaledCanvas(DW, DH, k); cv.clear([0, 0, 0, 0]);
+    const cv = hold && hold.cv && hold.cv.k === k ? hold.cv : new ScaledCanvas(DW, DH, k);
     if (hold) { hold.out = out; hold.cv = cv; }
     const cx = DW / 2, hw = Math.round(CAR_W * 0.236), R = Math.round(CAR_W * 0.1), L1 = 2, by0 = TOP + CAR_H * 0.071, by1 = TOP + CAR_H * 0.918;
-    cv.canvas.blit(car(Math.round(CAR_W * k), Math.round(CAR_H * k)), Math.round((cx - CAR_W / 2) * k), Math.round(TOP * k));
     const near = v.glow && typeof v.m === 'number' ? v.m : null;
+    // (1.8.13) while parking mostly the nearest distance alone changes: the car and the sectors are drawn again only when a
+    // sector's colour changes, else put back as they were (the whole picture each time, with its shapes, took 12-16 % of a
+    // core in the car, and the garbage of it as much again)
+    const bk = bodyKey(v, near), kept = hold && hold.body && hold.bodyK === k && hold.body.length === cv.canvas.d.length ? hold.body : null;
+    if (kept && hold.bodyKey === bk) cv.canvas.d.set(kept);
+    else {
+    cv.clear([0, 0, 0, 0]);
+    cv.canvas.blit(car(Math.round(CAR_W * k), Math.round(CAR_H * k)), Math.round((cx - CAR_W / 2) * k), Math.round(TOP * k));
     bumper(cv, cx, by1, hw, R, L1, -1, 1, v.rear.slice(0, 4), near); bumper(cv, cx, by1, hw, R, L1, 1, 1, v.rear.slice(4, 8), near);
     bumper(cv, cx, by0, hw, R, L1, -1, -1, v.front.slice(0, 4), near); bumper(cv, cx, by0, hw, R, L1, 1, -1, v.front.slice(4, 8), near);
     const sideTop = by0 + R + L1 + 4, sideH = by1 - by0 - 2 * (R + L1 + 4);
     side(cv, cx - hw, sideTop, sideH, -1, v.left, near); side(cv, cx + hw, sideTop, sideH, 1, v.right, near);
+    if (hold) { if (kept) kept.set(cv.canvas.d); else hold.body = new Uint8Array(cv.canvas.d); hold.bodyK = k; hold.bodyKey = bk; }
+    }
     // the nearest in the colour of the side it is on (a front one with the front's limits)
     const has = (a) => typeof v.m === 'number' && (a || []).indexOf(v.m) >= 0, b = bandOf(v.m, has(v.front) ? 'front' : has(v.rear) ? 'rear' : 'side');
     if (b) {
@@ -82,6 +91,8 @@ function drawSized(v, w, h, hold) {
     out.blit(cv.canvas, Math.round((w - cv.canvas.w) / 2), Math.round((h - cv.canvas.h) / 2));
     return out;
 }
+// what the car and the sectors around it show: each sector's band, and with Nearest glow which ones are the nearest
+const bodyKey = (v, near) => [[v.front, 'front'], [v.rear, 'rear'], [v.left, 'side'], [v.right, 'side']].map(([a, f]) => (a || []).map((d) => { const b = bandOf(d, f); return b ? b[0] + (near !== null && d === near ? '*' : '') : '-'; }).join('')).join('|');
 // what is drawn: each sector's band, the nearest, the gear
 function key(v) { if (!v) return ''; const s = (a, f) => (a || []).map((d) => { const b = bandOf(d, f); return b ? b[0] : '-'; }).join(''); return [s(v.front, 'front'), s(v.rear, 'rear'), s(v.left, 'side'), s(v.right, 'side'), typeof v.m === 'number' && bandOf(v.m) ? v.m : '', v.gear || '', v.glow ? 'g' : ''].join('|'); }
 const F = 253, E = 254;
