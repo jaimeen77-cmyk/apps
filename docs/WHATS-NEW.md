@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.14: the parking radar uses less CPU
+
+- Each sector's shape is worked out once and then only coloured. The picture is the same. Measured on a PC, not yet in a car.
+
 ## 1.8.13: less memory when BC is pressed again and again
 
 - When presses of BC make the memory jump, it is cleared at once. Before, that could wait up to a minute, and the app was sometimes started again meanwhile.

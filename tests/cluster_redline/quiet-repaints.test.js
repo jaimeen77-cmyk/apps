@@ -27,6 +27,12 @@ assert(kept>drawn,'most small moves repaint nothing: '+kept+' kept, '+drawn+' dr
 {const D=require(J+'pdc-draw'),far=[253,253,253,253,253,253];for(const [w,h] of [[240,264],[300,330],[151,166]]){const hold={};let n=7;const rnd=()=>{n=(n*48271)%2147483647;return n/2147483647;};
   for(let i=0;i<60;i++){const near=30+Math.floor(rnd()*6)*(i%3?1:25),v={front:[253,253,near,90,80,254,253,253],rear:[253,120,60+(i>>3)*9,253,near,253,253,253],left:i%20>14?[40,253,253,253,253,70]:far,right:far,m:near,gear:'RDN'[i%3],glow:i%2===1};
    assert(pic(D.drawSized(v,w,h,hold)).equals(pic(D.drawSized(v,w,h))),'radar '+w+' '+i);}}}
+// (1.8.14) the sectors' shapes worked out once: any colours after any others, the same picture; let go when it hides
+{const D=require(J+'pdc-draw');let n=3;const rnd=()=>(n=n*48271%2147483647)/2147483647,pick=k=>Array.from({length:k},()=>[253,254,30,55,70,90,120,149,200][Math.floor(rnd()*9)]);
+ for(const [w,h] of [[240,264],[151,166],[300,200]]){const hold={};let size=0;for(let i=0;i<60;i++){const v={front:pick(8),rear:pick(8),left:pick(6),right:pick(6),gear:'RDN'[i%3],glow:i%2===1},near=[].concat(v.front,v.rear,v.left,v.right).filter(x=>x<253);v.m=near.length?Math.min(...near):null;
+   assert(pic(D.drawSized(v,w,h,hold)).equals(pic(D.drawSized(v,w,h))),'sectors '+w+' '+i);}
+  size=hold.marks.size;assert(size>100&&size<500,'a bounded number of shapes: '+size);}
+ const {PdcOverlay}=require(J+'pdc-overlay'),o=new PdcOverlay({image:()=>1,pixels(){},set(){},drop(){}}),c=P.settings({hudPdc:'on'});o.tick(D.SAMPLE,c);assert(o.layer.marks.size>0);o.tick(null,c);assert(!o.layer.marks&&!o.layer.body,'let go');o.tick(D.SAMPLE,c);assert(o.layer.visible);}
 // memory: a jump over the line is collected at once, a slow rise waits as before
 {const aw=require(J+'alloc-watch'),MB=1048576;let gcs=0;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{gcs++;}};let t=1e7;
  const idle=rss=>aw.idle(t,false,V8,VM,rss*MB);idle(214);const n0=gcs;

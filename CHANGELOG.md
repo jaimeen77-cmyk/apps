@@ -6,6 +6,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user ended the MSA work. `apps/msa_check`, its Store package and its test are gone; what the car showed is in `docs/START-STOP-INVESTIGATION.ko.md`. A copy installed on a car stays until it is removed there.
 
+## HUD Redline 1.8.14 (the parking radar: less CPU, the same picture; phone app and helper unchanged)
+
+- In the car 1.8.13 left the radar at 13 to 15 % of a core: while parking the sectors change colour often, and each change worked out every sector's shape again. Each shape is now worked out once while the radar shows and only coloured after that (`pdc-draw.js` `stamp`); let go when it hides (about 1 MB).
+- On a PC (Node 8.16.2), a simulated 30 s parking: 331 ms of drawing instead of 800 (1.8.12: 1545), a third of the garbage collections. 900 pictures with random distances in six sizes are the same as 1.8.13's, pixel for pixel. Not measured in a car. Test: `quiet-repaints`.
+
 ## HUD Redline 1.8.13 (less memory on a BC press, less CPU; phone app and helper unchanged)
 
 - A car's log (1.8.12): ten BC presses in about ten seconds took the app from 215 to 233 MB and it was closed and started again; the HUD was drawn again up to 12 times a second for readouts whose shown value had not changed; the parking radar took 12-16 % of a core.
