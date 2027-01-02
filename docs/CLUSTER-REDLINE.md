@@ -124,7 +124,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.81**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.82**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
 4. Open the app: **v1.7.97** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
@@ -363,7 +363,7 @@ What the picture shows:
 - **Lane warning**: near a line for 0.7 s its half turns amber (from 30 km/h), over it red; with the turn signal towards it, cyan (a lane change, no warning).
 - **The car ahead**: the kind the camera reports (car, truck, motorbike, bicycle, pedestrian) at its distance, the headway colour on the road under it; its distance and closing speed at the top right (**More settings** can turn the speed off, 1.6.102).
 - **Our car** is an M3 from behind. With the turn signal on, its rear lamp on that side flashes amber in the car's own rhythm (both with the hazards).
-- **Cut-in**: a car coming into our lane drawn in the warning colour with an arrow, and `Cut-in` with its distance in a top corner. **Pedestrian / cyclist** the same way. Tuned on recorded scenes to cut wrong warnings.
+- **Cut-in**, **Pedestrian / cyclist**: since 1.8.7 always in the danger alerts' place, not on this picture. Only when they cannot show there (the parking radar on it) are they on this picture, in the warning colour with an arrow and the distance. Tuned on recorded scenes to cut wrong warnings.
 - No lines seen for 1.2 s hides the picture. The bottom lines of More settings show the helper's connection, what was received, the lines seen, each line's distance, type and margin, and the lane width.
 - **It needs the lead-car helper.**
 
@@ -564,7 +564,8 @@ Basic → Alerts → **Danger alerts** has seven. Tap a row to open its screen; 
 
 ![Danger alerts taking turns](../screenshots/cluster_redline/manual/hud-danger-turns-en.gif)
 
-- **Cut-in**, **Pedestrian / cyclist** (1.6.119, both on by default): with the lane lines off a badge here (the road user, how far, from which side); with them on, on the lane picture. While the lane picture does not show, as in a drive mode not chosen, the badge comes. Off: no badge, nothing on the lane picture and no sound. It shows for up to 2 s. While one shows it comes alone, before the other danger alerts. The sound is off by default and set on the same screen. Needs the lead-car helper.
+- On a **vehicle alert** (1.8.7): that one keeps the place all the time it shows; a danger alert that comes meanwhile shows over it **for 2 s**, then the vehicle alert again. Among the danger alerts, and among the vehicle alerts (speeding, school zone, camera), the one that comes covers the others for 2 s, then they show in turn. One whose time is over while covered does not come back. An alert set to **Not hidden** under Overlap and border does not cover.
+- **Cut-in**, **Pedestrian / cyclist** (1.6.119, both on by default): always a badge here (the road user, how far, from which side), also with the lane lines on (1.8.7). It covers a vehicle alert or a message in this place meanwhile. Off: no badge and no sound. It shows for up to 2 s. While one shows it comes alone, before the other danger alerts. The sound is off by default and set on the same screen. Needs the lead-car helper.
 - They all use **one place** on the HUD. One alone is a large badge; **two at once are two lines of one badge**; **from three on they
   come two at a time, in turn every 2 s**, dots in the badge saying which (1.7.11, above).
 - A cut-in, pedestrian or cyclist does not wait for a turn to end: it shows **at once, alone**. Then the turn cut short goes on, with the time
@@ -1516,7 +1517,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 | Moving-off alert | Lead-car headway | quick | 3 s when the car ahead moves off |
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |
 | Side lanes | Lane lines → Side lanes | off | with the lane picture |
-| Cut-in, pedestrian / cyclist | Alerts → Danger alerts | on | with a warning (a badge with the lane lines off, else on the lane picture) |
+| Cut-in, pedestrian / cyclist | Alerts → Danger alerts | on | with a warning (a badge in the danger alerts' place) |
 | Traffic light | Nav display setting → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |

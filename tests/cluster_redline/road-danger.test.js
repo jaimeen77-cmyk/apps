@@ -23,12 +23,17 @@ const cross = (a) => { let hit = null; for (let i = 0; i < 14; i++) { const h = 
 // the danger alerts' switch in the HUD arrangement
 { const p = { key: 'Danger', kind: 'danger', prefix: 'hudDanger' }, off = B.switched(settings({}), p, false, {}); assert.deepStrictEqual([off.values.hudCutin, off.values.hudVru], ['off', 'off']);
   const on = B.switched(settings(off.values), p, true, off.was); assert.deepStrictEqual([on.values.hudCutin, on.values.hudVru, on.values.hudRest], ['on', 'on', 'off'], 'as they were'); }
-// the worker: the lane picture first, else the badge, alone
+// the worker: the badge, in the danger alerts' place, the lane picture only when it cannot show (1.8.7; run in worker-car-alerts)
 { const s = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/laneLines\.sync\(lanesOn \|\| laneFaceOn \|\| lightOn \|\| roadWanted\)/.test(s)); assert(/const roadOn = roadWanted;/.test(s));
+  assert(/alert: roadUp \|\| roadLost \? null : roadNow, bend/.test(s)); assert(/const risk = !!\(roadHit \|\| pdcUp \|\| msgUnder/.test(s));
   assert(/const laneShows = !!lanesNow && !config\.hudLaneLinesHidden && !accOver\(D\.laneRect\(config\)\);/.test(s)); }
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), GB = require(js + '/danger-hud'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config'), P = require(js + '/policy');
+  // (1.8.7, the user) a vehicle alert covered by it: not seen for that time, still counted as shown; no new picture sent for it
+  { const { AlertOverlay } = require(js + '/alert-overlay'), set = []; let up = 0; const o = new AlertOverlay({ image: () => 1, pixels: () => { up++; }, set: (r, v) => set.push(v), drop() {} }), c = P.settings({}), v = { speeding: { limit: 50 }, speed: 63 };
+    assert(o.tick(c, v).shown); assert.deepStrictEqual(set.pop(), { visible: true }); assert(o.tick(c, v, true).shown); assert.deepStrictEqual(set.pop(), { visible: false }); o.tick(c, v, true); assert.strictEqual(set.length, 0);
+    o.tick(c, v, false); assert.deepStrictEqual(set.pop(), { visible: true }); assert.strictEqual(up, 1); o.tick(c, v, true); set.length = 0; o.tick(c, null, false); assert.strictEqual(set.length, 0); }
   { let up = 0; const client = { image: () => 1, pixels: () => { up++; }, set() {}, drop() {} }, ov = new GB.DangerOverlay(client), c = P.settings({}), it = (x) => [{ kind: 'road', v: { kind: 'vru', type: 0, x, y: -1.4, level: 'red', label: 'Pedestrian' } }];
     assert(ov.tick(it(12), c, false, 0)); ov.tick(it(12.3), c, false, 100); assert.strictEqual(up, 1, 'the same metre: not drawn again'); ov.tick(it(10.9), c, false, 200); assert.strictEqual(up, 2);
     [0, 1, 2, 3, 4].forEach((type) => { const im = GB.drawRoad({ kind: type > 2 ? 'cutin' : 'vru', type, x: 9, y: 2, level: 'amber', label: 'Cut-in' }, 270, 96); assert(im.w === 270); }); }

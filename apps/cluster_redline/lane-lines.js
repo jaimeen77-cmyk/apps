@@ -302,7 +302,7 @@ class LaneOverlay {
         let v = preview ? { left: { y: 1.7, type: 'dashed', color: 'white', margin: 0.75 }, right: { y: -1.05, type: 'solid', color: 'white', margin: 0.1 }, levels: { left: 'ok', right: 'near' }, lead: { gap: 22, level: 'ok', closing: -3, type: 3 } } : value;
         // (1.4.46) the preview with the lanes beside ours when they are on: a car ahead on the left, one beside us on the right
         if (preview && v && cfg.hudLaneLines === 'on' && cfg.hudLaneSides === 'on') v = Object.assign({}, v, { wide: true, others: [{ x: 14, y: 3.4, type: 3 }], blind: { left: 0, right: 1 } });
-        if (preview && v && require('./faint').on()) v = Object.assign({}, v, { faint: { depart: cfg.hudHeadwayDepart !== 'off', alert: cfg.hudCutin !== 'off' ? { type: 3, x: 12, y: -1.2, level: 'amber', label: 'Cut-in' } : cfg.hudVru !== 'off' ? { type: 0, x: 12, y: -1.2, level: 'amber', label: 'Pedestrian' } : null } });
+        if (preview && v && require('./faint').on()) v = Object.assign({}, v, { faint: { depart: cfg.hudHeadwayDepart !== 'off', alert: null } });   // (1.8.7) a cut-in / pedestrian shows in the danger alerts' place
         if (!v || (cfg.hudLaneLines !== 'on' && !preview) || (cfg.hudLaneLinesHidden && !preview)) { this.hide(); return false; }   // (1.5.95) its own Hide selected
         const g = require('./display-config').laneRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }

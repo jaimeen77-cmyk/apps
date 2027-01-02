@@ -22,7 +22,7 @@ const hw=o=>more(F.without(()=>show(...all[0].slice(0,3),o)),show(...all[0].slic
 // the lane picture, every look, with and without the lanes beside ours
 const lane=(v,c)=>v.tick(null,c,true,null,0);
 for(const hudLaneLook of ['basic','plus','8bit'])for(const hudLaneSides of ['on','off']){const o=x=>Object.assign({hudLaneLook,hudLaneSides},x),d=x=>more(F.without(()=>show('lane-lines','LaneOverlay',lane,o(x))),show('lane-lines','LaneOverlay',lane,o(x)));
- const n=d({});assert(n>100,hudLaneLook);assert(d({hudCutin:'off',hudVru:'off'})<n);assert(d({hudCutin:'off'})>d({hudCutin:'off',hudVru:'off'}),'a pedestrian in its place');}
+ const n=d({});assert(n>100,hudLaneLook);assert.strictEqual(d({hudCutin:'off',hudVru:'off'}),n,'(1.8.7) no cut-in on it: in the danger alerts place');}
 // driving: no faint part though the preview flag of a value is set by nobody
 {const c=new Client(),v=new(R('lane-lines').LaneOverlay)(c),val={left:{y:1.7,type:'dashed',color:'white'},right:{y:-1.05,type:'solid',color:'white'},levels:{left:'ok',right:'ok'},lead:{gap:22,level:'ok',closing:-3,type:3}};v.tick(val,cfg(),false,null,0);const a=c.l[0].b;F.without(()=>{const c2=new Client(),w=new(R('lane-lines').LaneOverlay)(c2);w.tick(val,cfg(),false,null,0);assert(c2.l[0].b.equals(a));});}
 console.log('PASS: what shows only at times is faint in the Position / size preview, not while driving nor in a saved picture');
