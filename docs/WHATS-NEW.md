@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.3: the lead-car headway's earlier look to choose
+
+- The Lead-car headway screen has an **Earlier look: Off / On** button. On, the badge is drawn as before it was drawn anew in 1.7.64. Off at first.
+- Its usual colour, place and size stay. A drive mode or BC page with its own screen has its own choice.
+- The phone app 1.65 has the same switch under the headway's settings. Not yet checked in a car.
+
 ## 1.8.2: Map on cluster is on from the start
 
 - A drive mode set to **Stock** in CLUSTER display setting now starts with Map on cluster **On**. It started Off, so the map was not seen.

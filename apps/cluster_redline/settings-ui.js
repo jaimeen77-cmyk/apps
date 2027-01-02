@@ -1064,7 +1064,9 @@ class SettingsPage{
   // (1.6.63) HUD lamps' own row; the drive modes are still the lane lines' (display-config inChosenModes)
   cv.text(tr('Drive modes: as chosen in Lane lines, More settings'),100,444,16,'#ffad45',{literal:true});
   cv.text(tr('Usual colour'),100,490,22,'#f3f5f7',{literal:true});
-  [['blue','Blue'],['white','White']].forEach((o,i)=>this.button(cv,local,tr(o[1]),260+i*212,452,200,56,()=>set('hudHeadwayColor',o[0]),cfg.hudHeadwayColor===o[0],'headwaycolor-'+o[0]));
+  [['blue','Blue'],['white','White']].forEach((o,i)=>this.button(cv,local,tr(o[1]),220+i*132,452,124,56,()=>set('hudHeadwayColor',o[0]),cfg.hudHeadwayColor===o[0],'headwaycolor-'+o[0]));
+  // (1.8.3, the user) the picture as before 1.7.64
+  {const old=cfg.hudHeadwayLook==='old';this.button(cv,local,tr('Earlier look')+': '+tr(old?'On':'Off'),496,452,284,56,()=>set('hudHeadwayLook',old?'new':'old'),old,'headway-old');}
   {const hh=this.liveState&&this.liveState.headway;
    if(hh&&hh.unsupported)cv.text(tr('Neither the radar nor the Drive assist view is offered to apps on this car (the cluster gets them directly): the badge cannot show here.'),100,284,19,'#ffad45',{literal:true});
    // (1.3.107) two lines: one ran off the screen's right edge; split at the first ' · ' (Korean) or '; ' (English)
