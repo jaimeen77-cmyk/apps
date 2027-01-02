@@ -35,4 +35,6 @@ Get-Content -Raw .\tools\inspect-start-stop.js | ssh -T -i "C:\path\car_key" roo
 - **읽기**: `Efficiencytainment`(46342)의 `backchannelDrivingmodeDxp`(notifier만)에 `statusMSAAvailability`, `statusMSASetting`. `CDS2.statusPushButtonMSA2`(getter, notifier).
 - **M 전용으로 보이는 것**: `misc.MDrive`(46367)의 `mDriveThree`, `operationMConfigurationMDrive`.
 
-정의만 확인했고 차가 지원하는지는 모릅니다. 읽기만 하는 `apps/msa_check`로 먼저 확인합니다. 쓰기는 그 결과를 본 뒤 사용자에게 따로 묻고 시험합니다.
+확인용 앱 `msa_check` 0.1.0(읽기만, PR #490)을 차에서 본 결과: `statusMSAAvailability`와 `statusMSASetting`은 3(빈 값)이라 위 제어 후보는 지원되지 않는 것으로 보입니다(추정). `statusPushButtonMSA2`는 버튼이 아니라 시동만 따라갑니다. 쓰기는 시험한 적이 없습니다.
+
+2027-01-02: 사용자가 여기서 접기로 했고 `msa_check`를 스토어와 저장소에서 뺐습니다. 코드는 커밋 5d9e0a76에 있습니다.

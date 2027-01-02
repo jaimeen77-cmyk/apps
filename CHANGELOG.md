@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## MSA value check removed from the Store
+
+- The user ended the MSA work. `apps/msa_check`, its Store package and its test are gone; what the car showed is in `docs/START-STOP-INVESTIGATION.ko.md`. A copy installed on a car stays until it is removed there.
+
 ## HUD Redline 1.8.12 (less CPU, nothing else changed; phone app and helper unchanged)
 
 - The user: less CPU from mistakes in the code, no feature made worse. Three things worked out again and again are not any more:
