@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.8.8: the lane value check is gone
+
+- **Lane value check** is off the QR log collection screen. Its record showed that the lane a CarPlay navigation recommends does not reach the car.
+- With CarPlay all lanes that fit the route stay lit alike, as before; the recommended lane is marked with the car's own navigation only.
+- **Delete logs** takes a record left over. The lead-car helper and the phone app are unchanged.
+
 ## 1.8.7: a vehicle alert on top where alerts overlap, and a cut-in always in the danger alerts' place
 
 - Where they overlap, a vehicle alert (speeding, school zone, camera) keeps its place all the time it shows. A danger alert that comes meanwhile shows for 2 s, then the vehicle alert again. They no longer show beside each other.

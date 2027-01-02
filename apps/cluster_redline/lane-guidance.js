@@ -36,7 +36,7 @@ function decode(value){
  return lanes.every(Boolean)?(toGo===null?{lanes}:{lanes,toGo}):null;
 }
 class LaneGuidance{
- constructor(clock,seen){this.clock=clock;this.seen=seen||null;this.sub=null;this.key=null;this.epoch=0;this.revision=0;this.pending=false;this.lastPoll=-Infinity;this.value=null;this.at=null;this.closed=false;this.confirmed=false;this.state='not_connected';this.available=false;}
+ constructor(clock){this.clock=clock;this.sub=null;this.key=null;this.epoch=0;this.revision=0;this.pending=false;this.lastPoll=-Infinity;this.value=null;this.at=null;this.closed=false;this.confirmed=false;this.state='not_connected';this.available=false;}
  attach(sub){if(!this.closed){this.sub=sub;this.context(null);}}
  context(key){
   const available=!!(this.sub&&this.sub.available===true&&!this.sub.error&&this.sub.proxy);
@@ -53,7 +53,7 @@ class LaneGuidance{
   this.pending=true;this.lastPoll=now;const epoch=this.epoch,revision=this.revision;
   const current=()=>!this.closed&&epoch===this.epoch&&key===this.key&&s===this.sub&&s.available===true&&!s.error;
   Promise.resolve().then(()=>s.proxy.getValue(FIELD,1000)).then(v=>{
-   if(!current())return;if(this.seen)this.seen(v);this.confirmed=true;if(revision===this.revision)this.accept(v);
+   if(!current())return;this.confirmed=true;if(revision===this.revision)this.accept(v);
   },()=>{if(current()){this.value=null;this.at=null;this.confirmed=false;this.state='read_failed';}}).then(()=>{this.pending=false;});
  }
  read(now,key){return !this.closed&&key!==null&&key===this.key&&this.sub&&this.sub.available===true&&!this.sub.error&&this.value&&this.at!==null&&now>=this.at&&now-this.at<=5000?Object.assign({visible:true},this.value):null;}
