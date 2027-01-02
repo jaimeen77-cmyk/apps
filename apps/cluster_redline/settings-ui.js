@@ -735,7 +735,7 @@ class SettingsPage{
    // (1.6.8) Danger alerts: in turn every 2 s in one place, its Position / size
    if(this.sub==='hudDanger'){cv.text(tr('One place for all. A cut-in or a pedestrian shows at once, alone; the others two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
     // (1.6.119, the user) a small note: where the two show
-    cv.text(tr('Cut-in, Pedestrian / cyclist: always here, also with the lane lines on. For up to 2 s it covers what is in this place.'),100,434,18,'#ffad45',{literal:true});
+    cv.text(tr('A new alert covers the ones before it for 2 s. A cut-in, pedestrian or cyclist shows here with the lane lines on too.'),100,434,18,'#ffad45',{literal:true});
     this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.fitText(cv,tr(OVERLAP_AT),454,488,19,'#a8b6c8',736);}
    this.backButton(cv,targets);}
   if(this.tab===0&&!this.sub)this.scopeLegend(cv);

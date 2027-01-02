@@ -25,6 +25,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 - The cut-in and pedestrian / cyclist warnings always show as a badge in the danger alerts' place, also with the lane lines on. Before, they came on the lane picture, or beside a vehicle alert that was on the place.
 - A vehicle alert or a phone message there is covered for up to 2 s and comes back after. The parking radar still comes first.
+- The other danger alerts and the vehicle alerts cover what was in the place for 2 s as well when they come; then they show in turn or beside each other as before.
 - The cluster's lane layout is as before. Not yet tried in a car.
 
 ## 1.8.5: a simplified look for the vehicle alerts to choose

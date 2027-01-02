@@ -6,8 +6,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user saw a cut-in away from the danger alerts' place while driving, and chose that it always shows there, covering what is there for its 2 s. Before, it was on the lane picture with the lane lines on, and beside a vehicle alert that was on the place.
 - Now the badge comes in the danger alerts' place with the lane lines on too, and does not step aside. A vehicle alert or a phone message under it is not seen for that time (2 s at most) and comes back after; what the vehicle alert hides stays hidden. The parking radar still comes first.
-- The HUD's lane picture no longer marks the cut-in, unless the badge cannot show (the parking radar on its place). The cluster's lane layout marks it as before. The other danger alerts still step beside a vehicle alert.
-- The notes in the settings and the phone app say so. Tested on a PC, not yet in a car. Tests: `road-danger`, `faint-parts`.
+- The HUD's lane picture no longer marks the cut-in, unless the badge cannot show (the parking radar on its place). The cluster's lane layout marks it as before.
+- The user: the other alerts alike. A danger alert that comes (tyre pressure, ice, cold tyres, warm-up, rest, battery, DPF) covers the ones already there, a vehicle alert and a message for 2 s, alone in the place; a vehicle alert that comes on a danger alert covers it the same way. Then all as before: in turn, beside each other. One back within 3 s is not new. A cut-in or a pedestrian goes before them all, and those covered get their 10 s in full (`Newest`, `only` in `danger-hud.js`).
+- The notes in the settings and the phone app say so. Tested on a PC, not yet in a car. Tests: `danger`, `road-danger`, `worker-car-alerts`, `faint-parts`.
 
 ## HUD Redline 1.8.5 (the speed and camera badge, simplified, to choose; phone app 1.67, helper 0.15.81)
 

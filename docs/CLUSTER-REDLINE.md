@@ -564,6 +564,7 @@ Basic → Alerts → **Danger alerts** has seven. Tap a row to open its screen; 
 
 ![Danger alerts taking turns](../screenshots/cluster_redline/manual/hud-danger-turns-en.gif)
 
+- An alert that comes **covers** the ones already there, a vehicle alert too, **for 2 s** and shows alone; then they show in turn or beside each other as before (1.8.7). A vehicle alert that comes does the same.
 - **Cut-in**, **Pedestrian / cyclist** (1.6.119, both on by default): always a badge here (the road user, how far, from which side), also with the lane lines on (1.8.7). It covers a vehicle alert or a message in this place meanwhile. Off: no badge and no sound. It shows for up to 2 s. While one shows it comes alone, before the other danger alerts. The sound is off by default and set on the same screen. Needs the lead-car helper.
 - They all use **one place** on the HUD. One alone is a large badge; **two at once are two lines of one badge**; **from three on they
   come two at a time, in turn every 2 s**, dots in the badge saying which (1.7.11, above).
