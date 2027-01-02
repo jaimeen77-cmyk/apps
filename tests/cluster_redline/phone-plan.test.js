@@ -66,7 +66,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-')), copy = (o) => JSON.
         assert(favKeys([]).includes('greetPlan') && !favKeys([]).includes('planClearAt')); assert.deepStrictEqual([P.settings({}).greetPlan, P.settings({ greetPlan: 'off' }).greetPlan, P.settings({ planClearAt: 5 }).planClearAt], ['on', 'off', 5]);
         const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't'), scr = (n) => { const cv = new Canvas(1600, 520); page.draw(cv, '', { plan: { at: Date.now() - 7200000, left: 2 } }); if (n) shot(n, cv); return (id) => cv.targets.find((t) => t.id === id).run(); };
         vals.driverProfiles = 'on'; page.open = 'driver'; scr('settings-off'); vals.hudMsg = 'on'; scr('settings')('greetPlan-off'); assert(vals.greetPlan === 'off' && vals.planClearAt > 0); vals.planClearAt = 0; scr()('greetPlan-off'); assert.strictEqual(vals.planClearAt, 0); scr()('greetPlan-on'); assert.strictEqual(vals.planClearAt, 0);
-        page.open = 'carPhone'; scr()('msg-off'); assert(vals.hudMsg === 'off' && vals.planClearAt > 0);
+        page.open = 'phoneApp'; scr()('msg-off'); assert(vals.hudMsg === 'off' && vals.planClearAt > 0);
     }
     fs.readdirSync(tmp).forEach((f) => fs.unlinkSync(path.join(tmp, f))); fs.rmdirSync(tmp);
     console.log('PASS: the phone\'s schedule (1.6.73, helper 0.15.6, app 1.4): kept, under the greeting on the HUD and the cluster, a change after it once, the settings');

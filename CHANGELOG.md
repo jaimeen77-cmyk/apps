@@ -6,10 +6,17 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user ended the MSA work. `apps/msa_check`, its Store package and its test are gone; what the car showed is in `docs/START-STOP-INVESTIGATION.ko.md`. A copy installed on a car stays until it is removed there.
 
-## HUD Redline 1.8.14 (the parking radar: less CPU, the same picture; phone app and helper unchanged)
+## HUD Redline 1.8.16 (the parking radar: less CPU, the same picture; phone app and helper unchanged)
 
 - In the car 1.8.13 left the radar at 13 to 15 % of a core: while parking the sectors change colour often, and each change worked out every sector's shape again. Each shape is now worked out once while the radar shows and only coloured after that (`pdc-draw.js` `stamp`); let go when it hides (about 1 MB).
 - On a PC (Node 8.16.2), a simulated 30 s parking: 331 ms of drawing instead of 800 (1.8.12: 1545), a third of the garbage collections. 900 pictures with random distances in six sizes are the same as 1.8.13's, pixel for pixel. Not measured in a car. Test: `quiet-repaints`.
+
+## HUD Redline 1.8.15 (Phone link on from the start; helper 0.15.85, phone app unchanged)
+
+- The user: cafe readers get stuck at linking the phone; Phone link is on from the start. `hudMsg` is `on` unless it was switched off (`display-config.js`): a car where Off was pressed stays off, one where it was never touched comes on. The phone is still registered once with the QR or the digits, and the key still shows on that screen only. The page on port 18889 (private addresses only) and the roller's reader now run on every car with the helper.
+- The user: Phone link's Off / On on the Android app download screen (`drawPhoneApp`), no longer under Car settings > Phone link, which keeps the weather, the battery, the QR and the digits; while the link is off, both Phone link screens lead there. The controller starts on what is set.
+- Helper 0.15.85: the page's firewall rule was made once, when the page opened. It is now looked for every 30 s and made again when it is gone, and the rule's changes wait for each other: a page closed and opened again at once could lose the new rule to the old one's removal (`share.js`). Whether a car really drops the rule is not known; `message.log` says so when it happens.
+- Tested on a PC with the real phone app code over a virtual Wi-Fi, not yet in a car. Tests: `phone-auto`.
 
 ## HUD Redline 1.8.13 (less memory on a BC press, less CPU; phone app and helper unchanged)
 

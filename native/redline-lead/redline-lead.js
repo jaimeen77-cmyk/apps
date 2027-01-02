@@ -165,7 +165,8 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.82 (app 1.8.7): the phone app 1.68 only
 // 0.15.83 (app 1.8.9): the phone app 1.69 only
 // 0.15.84 (app 1.8.10): the phone app 1.70 only
-const VERSION = '0.15.84', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.85 (app 1.8.15): the phone page's firewall rule looked for every 30 s and made again when it is gone (share.js)
+const VERSION = '0.15.85', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

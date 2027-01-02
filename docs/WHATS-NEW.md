@@ -21,9 +21,16 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.8.14: the parking radar uses less CPU
+## 1.8.16: the parking radar uses less CPU
 
 - Each sector's shape is worked out once and then only coloured. The picture is the same. Measured on a PC, not yet in a car.
+
+## 1.8.15: Phone link is on from the start
+
+- Phone link no longer has to be switched on: **Basic settings → Android app download** shows the QR code and the digits at once. The phone is still registered once, as before. A car where **Off** was pressed stays off.
+- Phone link's **Off / On** moved to **Basic settings → Android app download**. The Phone link screen under Car settings keeps the weather, the phone's battery and the QR code.
+- Should the phone's way in (a rule in the car's firewall) go away meanwhile, the helper opens it again within 30 seconds. Before, the phone app could say "not connected" until Phone link was switched off and on. Whether a car really removes it is not known; tested on a PC only.
+- The lead-car helper 0.15.85 comes with it. The phone app stays 1.70.
 
 ## 1.8.13: less memory when BC is pressed again and again
 

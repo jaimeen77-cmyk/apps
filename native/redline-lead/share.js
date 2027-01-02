@@ -13,7 +13,7 @@ const http = require('http'), fs = require('fs'), os = require('os'), path = req
 const { Services } = require('./services');
 const GIFS = require('./gifs'), SETUP = require('./setup'), CAMS = require('./cams'), SCREEN = require('./screen-in'), PICK = require('./pick');
 // 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
-const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share', RULE_AGAIN_MS = 5000;
+const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share', RULE_AGAIN_MS = 5000, RULE_LOOK_MS = 30000;
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
 // the only folder: an OAP app's data folder; the only files in it
 const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
@@ -30,6 +30,8 @@ function partOf(n) { const m = /^([a-z-]+\.log)(?:\.([1-9]\d?))?$/.exec(String(n
 // (0.5.0's form, kept for the check: a file must be one of FILES in such a folder)
 const ALLOWED = /^\/var\/opt\/public\/oap\/oap_\d+\/data\/(nav-probe|road-alerts|economy|ar)\.log$/;
 function nft(args) { return new Promise((resolve, reject) => child.execFile('nft', args, { timeout: 3000 }, (e, out, err) => (e ? reject(new Error(String(err || e.message).trim())) : resolve(String(out))))); }
+/** Whether the page's rule is in the firewall now. */
+async function ruleThere() { return (await nft(['list', 'chain'].concat(CHAIN))).indexOf('comment "' + TAG + '"') >= 0; }
 async function ruleOff() {
     const out = await nft(['-a', 'list', 'chain'].concat(CHAIN));
     const handles = out.split('\n').filter((l) => /comment "redline-lead-(share|clips)"/.test(l)).map((l) => (/# handle (\d+)\s*$/.exec(l) || [])[1]).filter(Boolean);
@@ -88,7 +90,7 @@ function tar(entries) {
     return Buffer.concat(parts);
 }
 class Share {
-    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); this.logs = true; this.gif = false; this.setup = false; this.report = false; this.cams = false; this.screen = false; this.camsBusy = false; this.readPlain = readPlain; this.used = {}; }
+    constructor(log, services, opts) { this.log = log || (() => {}); this.fw = Object.assign({ on: ruleOn, off: ruleOff, there: ruleThere, again: RULE_AGAIN_MS, look: RULE_LOOK_MS }, opts); this.turn = Promise.resolve(); this.looking = null; this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); this.logs = true; this.gif = false; this.setup = false; this.report = false; this.cams = false; this.screen = false; this.camsBusy = false; this.readPlain = readPlain; this.used = {}; }
     // c: the app's command ({share, dir} or 0.5.0's {share, file}). 0.13.0: {logs: false} without the logs (QR log
     // collection off), {gif: true} the phone's My GIFs page (gifs.js) open for uploads, {gifUsed: {scene: name}}
     sync(on, c) {
@@ -105,15 +107,29 @@ class Share {
             s.on('error', (e) => { this.error = String(e.code || e.message); this.log('share: ' + this.error); });
             s.listen(PORT, '0.0.0.0'); this.server = s; this.error = null;
             // (0.15.12) tried again: at the engine's start the firewall's own list may not be there yet
-            const allow = (left) => ruleOn().then(() => { if (this.server === s) this.rule = 'on'; else ruleOff().catch(() => {}); }, (e) => {
+            const allow = (left) => this.inTurn(() => (this.server === s ? this.fw.on() : null)).then(() => { if (this.server === s) this.rule = 'on'; }, (e) => {
                 if (this.server !== s) return; this.rule = 'error: ' + e.message.slice(0, 80); this.log('share firewall: ' + e.message);
-                if (left > 0) { const t = setTimeout(() => { if (this.server === s) allow(left - 1); }, RULE_AGAIN_MS); if (t.unref) t.unref(); } });
+                if (left > 0) { const t = setTimeout(() => { if (this.server === s) allow(left - 1); }, this.fw.again); if (t.unref) t.unref(); } });
             allow(24);
+            this.looking = setInterval(() => this.keepRule(s), this.fw.look); if (this.looking.unref) this.looking.unref();
         } else if (!on && this.server) {
-            try { this.server.close(); } catch (e) {} this.server = null;
+            try { this.server.close(); } catch (e) {} this.server = null; clearInterval(this.looking); this.looking = null;
             if (this.services) this.services.cache = null;   // (0.9.0) the list made for the phone is not kept
-            ruleOff().then(() => { this.rule = null; }, () => { this.rule = null; });
+            const gone = () => { if (!this.server) this.rule = null; };
+            this.inTurn(() => this.fw.off()).then(gone, gone);
         }
+    }
+    /** One firewall change after another: a page closed and opened again at once must not lose its new rule to the old one's removal. */
+    inTurn(f) { const p = this.turn.then(f); this.turn = p.catch(() => {}); return p; }
+    /** (0.15.85, the user: registered, Android Auto connected, and yet "not connected") the rule was made once, when the page
+     *  opened; should the car make its firewall's list anew, no phone came in until Phone link was switched off and on. Looked
+     *  for every RULE_LOOK_MS while the page is open, and made again when it is gone. */
+    keepRule(s) {
+        if (this.server !== s) return Promise.resolve(false);
+        return this.inTurn(() => this.fw.there().then((there) => {
+            if (there || this.server !== s) return false;
+            return this.fw.on().then(() => { this.rule = 'on'; this.log('share firewall: the rule was gone, made again'); if (this.messages) this.messages.note('car', 'firewall: the way in was gone, opened again'); return true; });
+        })).catch((e) => { this.log('share firewall: ' + e.message); return false; });   // looked for again the next time
     }
     // (0.14.29) every part of the logs there now: {'ar.log': [{file, part, size}]}, the newest first
     parts() {

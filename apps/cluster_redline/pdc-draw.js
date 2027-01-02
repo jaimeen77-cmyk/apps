@@ -23,7 +23,7 @@ function halfPath(cx, cy, hw, R, L1, s, v) {
     for (let x = hw - R; x >= 0; x -= 0.5) pts.push([cx + s * x, cy, 0, v]);
     return pts;
 }
-// (1.8.14) every sector's shape is worked out once and kept with the overlay: which pixels it covers and how much of each
+// (1.8.16) every sector's shape is worked out once and kept with the overlay: which pixels it covers and how much of each
 // (marks). Another colour then only blends it, as the canvas does (_blend), so the picture is the same to the pixel.
 // Working the shapes out again at each change took most of the radar's time and left the garbage of it. paint(sc): draws it
 // on sc, white; marks null (no hold): drawn straight.

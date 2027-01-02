@@ -22,7 +22,7 @@ class PdcOverlay {
     // makes room only then.
     usable(cfg) { return !cfg.hudPdcHidden && !(this.layer && this.client.refused && this.client.refused(this.layer.ref)); }
     refusal() { return this.layer && this.client.refusal ? this.client.refusal(this.layer.ref) : null; }
-    hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; l.body = l.marks = null; l.marksK = l.bodyK = null; } }   // (1.8.14) what pdc-draw.js kept (about 1 MB) only while it shows
+    hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; l.body = l.marks = null; l.marksK = l.bodyK = null; } }   // (1.8.16) what pdc-draw.js kept (about 1 MB) only while it shows
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
 module.exports = { PdcOverlay };

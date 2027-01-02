@@ -12,7 +12,7 @@ const SUBMENUS=Object.assign({carAll:Object.keys(GROUPS)},GROUPS),PARENT={};Obje
 const CLUSTER_ONLY=['clusterMusicNone'];
 const act=(key,label)=>({key,label,type:'action'}),pick=(key,label,options)=>({key,label,type:'choice',options:options.map(o=>[o[0],tr(o[1])])}),ONOFF=[['on','On'],['off','Off']];
 const ITEMS={carAll:act('carAll','Car settings'),cgCar:act('cgCar','Car and units'),cgApp:act('cgApp','App and driver'),cgSound:act('cgSound','Sounds, phone, music'),cgHud:act('cgHud','HUD and cluster'),cgNav:act('cgNav','Cameras and turn zoom map'),
- carGap:act('carGap','Lead-car distance: correction and unit'),carPhone:act('carPhone','Phone link: on / off, weather, battery'),carLyrics:act('carLyrics','Lyrics timing and fetching'),carAcc:act('carAcc','Stock ACC area'),carRuns:act('carRuns','0-100 runs'),
+ carGap:act('carGap','Lead-car distance: correction and unit'),carPhone:act('carPhone','Phone link: weather, battery, QR'),carLyrics:act('carLyrics','Lyrics timing and fetching'),carAcc:act('carAcc','Stock ACC area'),carRuns:act('carRuns','0-100 runs'),
  carNavs:act('carNavs','Turn zoom map: navigation app'),carCal:act('carCal','Turn zoom map: calibration')};
 // the choices, their words in the language now
 const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8','iDrive 8']]),clockZone:()=>pick('clockZone','Clock time',[['utc9','UTC+9 (Korea)'],['unit','Head unit time']]),musicUsbMore:()=>pick('musicUsbMore','Centre-box USB music',ONOFF),
@@ -83,19 +83,19 @@ const M={
   const r=hh&&hh.raw||{},f=v=>v===null||v===undefined?'-':String(v);cv.text(tr('From the car')+': '+tr('received')+' '+(hh&&hh.received||0)+' · gap '+f(r.gap)+(typeof r.gapM==='number'?' ('+r.gapM.toFixed(1)+' m)':'')+' · gapX '+f(r.gapX),100,428,16,DIM,LIT);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);},
 
- // ---- the phone link itself: on / off, the QR and the digits, what of the phone is no feature of a screen
+ // ---- what the phone link takes from the phone and no screen has as its own, the QR and the digits; (1.8.15, the user) its
+ // Off / On are on Android app download (settings-ui.js drawPhoneApp)
  drawCarPhone(cv,cfg,targets){const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,r=m&&m.roller,p=this.liveState&&this.liveState.phoneLink;
   cv.text(tr('Phone link'),100,126,32,RED,LIT);
-  [['off','Off'],['on','On']].forEach((q,i)=>this.button(cv,local,tr(q[1]),84+i*186,146,176,56,()=>{if(q[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',q[0]);},(cfg.hudMsg||'off')===q[0],'msg-'+q[0]));
-  cv.text(tr('Taken from the phone'),100,232,20,WHITE,LIT);
+  cv.text(tr('Taken from the phone'),100,182,20,WHITE,LIT);
   // the weather switched on: its badge too, if that is off (it can be switched off again under Weather)
-  o.links.filter(l=>/^link(Weather|Battery)$/.test(l[0])).forEach((l,i)=>this.button(cv,local,tr(l[1]),84+i*236,244,226,56,()=>{const to=cfg[l[0]]==='on'?'off':'on';if(l[0]==='linkWeather'&&to==='on'&&(cfg.hudWeather||'off')==='off')this.settings.set('hudWeather','always');set(l[0],to);},on&&cfg[l[0]]==='on','link-'+l[0].slice(4).toLowerCase()));
-  [tr('Weather: now, rain and snow ahead. The car\'s rough place goes to Open-Meteo. Battery: once at 15 %'),tr('Android: connect the phone to the car\'s Wi-Fi, scan the QR, install the app, press Connect')].forEach((l,i)=>this.fitText(cv,l,100,328+i*26,18,SOFT,1010));
+  o.links.filter(l=>/^link(Weather|Battery)$/.test(l[0])).forEach((l,i)=>this.button(cv,local,tr(l[1]),84+i*236,198,226,56,()=>{const to=cfg[l[0]]==='on'?'off':'on';if(l[0]==='linkWeather'&&to==='on'&&(cfg.hudWeather||'off')==='off')this.settings.set('hudWeather','always');set(l[0],to);},on&&cfg[l[0]]==='on','link-'+l[0].slice(4).toLowerCase()));
+  [tr('Weather: now, rain and snow ahead. The car\'s rough place goes to Open-Meteo. Battery: once at 15 %'),tr('Android: connect the phone to the car\'s Wi-Fi, scan the QR, install the app, press Connect')].forEach((l,i)=>this.fitText(cv,l,100,300+i*26,18,SOFT,1010));
   let why='';if(on)why=this.pageQr(cv,local,'msg#k='+(m&&m.key||''),'msg',!!(m&&m.key));
   const old=on&&!why&&!m,ago=v=>v<60000?tr('just now'):this.agoText(Date.now()-v),heard=p&&typeof p.age==='number'&&p.age<600000?[tr('Phone connected')].concat(cfg.linkWeather!=='on'?[]:typeof p.weather==='number'?[tr('Weather')+' '+ago(p.weather)]:[tr('no weather yet')],typeof p.battery==='number'?[tr('Phone battery')+' '+p.battery+'%']:[]).join(' · ')+' · ':'',
-   say=!on?tr('Turn it on to see the QR.'):old?tr('Lead-car helper 0.15.0 needed (update the app in the Store)'):why||(!m.on?tr('opening the page'):heard+tr('Received')+' '+(m.count||0)+(m.bad?' · '+tr('not paired')+' '+m.bad:'')+' · '+tr('Roller')+' '+(r&&r.rx?r.rx:r&&r.child==='registered'&&r.avail!==false?tr('waiting'):tr('not available in this car')));
-  cv.text(say,100,392,19,AMBER,LIT);
-  if(on&&m&&m.gate===false)cv.text(tr('The car\'s own list may open with the roller too (Controller gate 1.3.0 not found).'),100,418,16,DIM,LIT);
+   say=!on?'':old?tr('Lead-car helper 0.15.0 needed (update the app in the Store)'):why||(!m.on?tr('opening the page'):heard+tr('Received')+' '+(m.count||0)+(m.bad?' · '+tr('not paired')+' '+m.bad:'')+' · '+tr('Roller')+' '+(r&&r.rx?r.rx:r&&r.child==='registered'&&r.avail!==false?tr('waiting'):tr('not available in this car')));
+  if(on)cv.text(say,100,372,19,AMBER,LIT);else this.button(cv,local,tr('Phone link is off. Switch it on')+': '+tr('Android app download')+' ›',84,350,760,64,()=>this.carGo(null,'phoneApp'),false,'go-phoneApp',22);
+  if(on&&m&&m.gate===false)cv.text(tr('The car\'s own list may open with the roller too (Controller gate 1.3.0 not found).'),100,400,16,DIM,LIT);
   // (1.6.91, the user) without the QR: the digits for the phone app's Find the car (helper 0.15.14, pair.js)
   const dg=on&&!why&&m&&m.key&&m.digits;
   if(dg){cv.text(tr(dg.paired?'Phone registered':dg.code?'No QR? Find the car in the phone app, then type':'Wrong too often: open this screen again'),790,178,18,dg.paired?GREEN:SOFT,{align:'center',literal:true});

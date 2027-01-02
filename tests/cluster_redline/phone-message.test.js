@@ -124,10 +124,10 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
     fs.writeFileSync(path.join(d, M.IFACE.replace(/\./g, '_') + '.json'), JSON.stringify({ serviceId: 0xb505, version: { major: 1 }, fields: { statusRotarySteps: { notifier: { id: 0x8007, eventGroups: [7] } }, statusRotaryPress: { notifier: { id: 0x8008, eventGroups: [8] } } } }));
     assert.deepStrictEqual(m.specs(tmp), ['0xb505:1:1:7:0x8007:f', '0xb505:1:1:8:0x8008:f'], 'the numbers from the car'); assert.deepStrictEqual(m.specs(path.join(tmp, 'none')), []);
 }
-// the settings: off by default, kept values, the screen
+// the settings: on by default (1.8.15), kept values, the screen
 {
     const { settings } = require(root + '/policy'), { SettingsPage } = require(root + '/settings-ui'), { Canvas } = require(root + '/kit/canvas'), spec = require(root + '/kit/app-spec.json'), v = {};
-    assert.strictEqual(settings({}).hudMsg, 'off'); assert.strictEqual(settings({ hudMsg: 'on' }).hudMsg, 'on'); assert.strictEqual(settings({ hudMsg: 'x' }).hudMsg, 'off');
+    assert.strictEqual(settings({}).hudMsg, 'on'); assert.strictEqual(settings({ hudMsg: 'off' }).hudMsg, 'off'); assert.strictEqual(settings({ hudMsg: 'on' }).hudMsg, 'on'); assert.strictEqual(settings({ hudMsg: 'x' }).hudMsg, 'on');
     const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; } }, null, 't'); p.carGo('cgSound', 'carPhone'); p.activate(); assert.strictEqual(p.open, 'carPhone'); assert(v.msgPageUntil > Date.now());
     const go = (id) => { const c = new Canvas(1600, 520); p.draw(c, '', { navShare: { state: 'connected', listening: true, urls: [{ url: 'http://192.168.1.1:18889/' }], msg: { on: true, key: 'k'.repeat(43), count: 1, bad: 0, roller: { rx: 2, child: 'registered' }, gate: false } } }); if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, c.png()); return c; };
     const texts = []; const t0 = Canvas.prototype.text; Canvas.prototype.text = function (x) { texts.push(String(x)); return t0.apply(this, arguments); }; v.hudMsg = 'on'; go(); Canvas.prototype.text = t0;

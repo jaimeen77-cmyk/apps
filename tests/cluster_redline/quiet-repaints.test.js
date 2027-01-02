@@ -27,7 +27,7 @@ assert(kept>drawn,'most small moves repaint nothing: '+kept+' kept, '+drawn+' dr
 {const D=require(J+'pdc-draw'),far=[253,253,253,253,253,253];for(const [w,h] of [[240,264],[300,330],[151,166]]){const hold={};let n=7;const rnd=()=>{n=(n*48271)%2147483647;return n/2147483647;};
   for(let i=0;i<60;i++){const near=30+Math.floor(rnd()*6)*(i%3?1:25),v={front:[253,253,near,90,80,254,253,253],rear:[253,120,60+(i>>3)*9,253,near,253,253,253],left:i%20>14?[40,253,253,253,253,70]:far,right:far,m:near,gear:'RDN'[i%3],glow:i%2===1};
    assert(pic(D.drawSized(v,w,h,hold)).equals(pic(D.drawSized(v,w,h))),'radar '+w+' '+i);}}}
-// (1.8.14) the sectors' shapes worked out once: any colours after any others, the same picture; let go when it hides
+// (1.8.16) the sectors' shapes worked out once: any colours after any others, the same picture; let go when it hides
 {const D=require(J+'pdc-draw');let n=3;const rnd=()=>(n=n*48271%2147483647)/2147483647,pick=k=>Array.from({length:k},()=>[253,254,30,55,70,90,120,149,200][Math.floor(rnd()*9)]);
  for(const [w,h] of [[240,264],[151,166],[300,200]]){const hold={};let size=0;for(let i=0;i<60;i++){const v={front:pick(8),rear:pick(8),left:pick(6),right:pick(6),gear:'RDN'[i%3],glow:i%2===1},near=[].concat(v.front,v.rear,v.left,v.right).filter(x=>x<253);v.m=near.length?Math.min(...near):null;
    assert(pic(D.drawSized(v,w,h,hold)).equals(pic(D.drawSized(v,w,h))),'sectors '+w+' '+i);}
