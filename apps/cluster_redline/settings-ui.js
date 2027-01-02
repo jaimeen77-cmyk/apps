@@ -282,6 +282,9 @@ const CHIP_NAMES={Turn:'Signals both',TurnLeft:'Signal left',TurnRight:'Signal r
 const FEAT_ROWS=[[['Navigation',['Direction','Text','Lanes','Dest','Light','ZoomMap']],['Danger alerts',['Danger','CarAlert','Door']]],
  [['Drive assist',['Turn','TurnLeft','TurnRight','Blind','BlindLeft','BlindRight','Headway','LaneLines','Acc','Pdc']]],[['Others',['Launch','Weather','Music','Kakao','Sms','Tel']]]];
 const CHIP_TIGHT={'Gearbox mode':'Gear mode','G-force meter':'G meter'};
+// (1.8.12, the user: the CPU) a page with a QR code is drawn twice a second: the code made once for each address, the last four kept
+const QR_KEPT=new Map();
+function qrOf(url){let c=QR_KEPT.get(url);if(!c){c=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});if(QR_KEPT.size>=4)QR_KEPT.delete(QR_KEPT.keys().next().value);QR_KEPT.set(url,c);}return c;}
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();this.arrangeReset=null;this.deco=null;}
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
@@ -1022,7 +1025,7 @@ class SettingsPage{
   cv.text(tr('GIFs in the car')+': '+(g.on?g.count+' · '+kb(g.bytes||0):'-')+' ('+tr('see and delete them on the phone page')+')',100,350,19,'#c1cddd',{literal:true});
   cv.text(tr('One at most 6 MB and 640 × 360 · other sizes fitted to 320 × 180 · GIFs only · at most 30'),100,390,17,'#91a1b6',{literal:true});
   if(x&&x.listening&&urls.length){
-   const k=(this.shareIndex||0)%urls.length,url=urls[k].url+'gif';let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
+   const k=(this.shareIndex||0)%urls.length,url=urls[k].url+'gif';let code=null;try{code=qrOf(url);}catch(e){}
    if(code){const box=220,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
     for(let yy=0;yy<code.size;yy++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,yy))cv.fillRect(x0+(xx+4)*m,y0+(yy+4)*m,m,m,'#000000');
     const m2=/^http:\/\/([^:/]+)(:\d+\/gif)$/.exec(url),host=m2?m2[1]:url,rest=m2?m2[2]:'',hw=cv.textWidth(host,24,{literal:true}),pw=cv.textWidth(rest,24,{literal:true}),hx=1300-(hw+pw)/2,y1=y0+side+30;
@@ -1744,7 +1747,7 @@ class SettingsPage{
   const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;
   this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),84,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
-   const k=(this.shareIndex||0)%urls.length,url=urls[k].url;let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
+   const k=(this.shareIndex||0)%urls.length,url=urls[k].url;let code=null;try{code=qrOf(url);}catch(e){}
    if(code){const box=200,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
     for(let y=0;y<code.size;y++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,y))cv.fillRect(x0+(xx+4)*m,y0+(y+4)*m,m,m,'#000000');
     // (1.4.15, the user: the phone opened another app's page, "Invalid link") the address large, its port marked, the
@@ -1786,7 +1789,7 @@ class SettingsPage{
  }
  // a QR code, its top middle at cx, y0, at most max wide; its side, 0: none
  drawQr(cv,url,cx,y0,max){
-  let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}if(!code)return 0;
+  let code=null;try{code=qrOf(url);}catch(e){}if(!code)return 0;
   const m=Math.floor(max/(code.size+8)),side=m*(code.size+8),x0=Math.round(cx-side/2);cv.fillRect(x0,y0,side,side,'#ffffff');
   for(let yy=0;yy<code.size;yy++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,yy))cv.fillRect(x0+(xx+4)*m,y0+(yy+4)*m,m,m,'#000000');
   return side;}

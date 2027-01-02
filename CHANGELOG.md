@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.8.12 (less CPU, nothing else changed; phone app and helper unchanged)
+
+- The user: less CPU from mistakes in the code, no feature made worse. Three things worked out again and again are not any more:
+  - a repaint of a HUD layout made a whole frame about ten times to ask where its parts are; they are found by the settings they depend on (`redline-hud.js` `bounds`), and the modules a repaint asks for dozens of times are looked up once.
+  - a settings page with a QR code made the code again twice a second; now once for each address.
+  - the worker's status was put together twice a second with nobody reading it; now when it is read.
+- On a PC (Node 8.16.2, as the car's) a repaint for a new rpm takes about 31 % less in Dial, 28 % in Ramp, 22 % in Needle, 16 % in Digital, 2 % in the app's own layout; the whole app 5 to 9 % less in Ramp. 132 pictures (every design, HUD and cluster) are the same as before, pixel for pixel. Not measured in a car. Test: `cpu-repeats`.
+
 ## HUD Redline 1.8.11 (the start's alerts by Comfort's carOn; phone app and helper unchanged)
 
 - The user: the alerts of an engine start (tyre pressure, temperature, ice) came at auto start-stop restarts too; a car with IterioDev's Comfort goes by carOn.
